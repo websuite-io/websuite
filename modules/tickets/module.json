@@ -1,0 +1,14 @@
+{
+  "name": "tickets",
+  "label": "Tickets",
+  "version": "0.7.0",
+  "stage": "beta",
+  "requires_core": ">=1.0.2,<2.0",
+  "kind": "app",
+  "depends_on": ["crm"],
+  "permissions": ["db", "public"],
+  "npm_dependencies": ["@lucide/svelte", "svelte-sonner"],
+  "extension_points": [],
+  "public_api": [],
+  "a11y_pages": ["/tickets", "/tickets/ticket/{tickets_tickets}", "/tickets/einstellungen"]
+}

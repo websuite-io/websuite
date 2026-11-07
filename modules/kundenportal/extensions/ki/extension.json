@@ -1,0 +1,28 @@
+{
+  "name": "ki",
+  "module": "kundenportal",
+  "label": "KI im Portal",
+  "label_en": "AI in the portal",
+  "version": "0.1.0",
+  "stage": "beta",
+  "requires_core": ">=1.3.1,<2.0",
+  "requires_module": ">=0.4,<1.0",
+  "depends_on": [
+    "ki"
+  ],
+  "summary": "„Fragen Sie uns“: Kunden fragen die KI im Portal - sie antwortet nur aus den Daten der eigenen Organisation und den Antworten, die das Team pflegt.",
+  "summary_en": "“Ask us”: customers ask the AI in the portal - it answers only from their own organisation's data and the answers the team maintains.",
+  "description": "Ein Chat unten rechts im Kunden-Portal, ab Werk aus. Die KI sieht nur, was der Zugang auch im Portal sieht (Leistungen, Projekte, Rechnungen mit Recht, Anliegen mit öffentlichem Verlauf, Ansprechpartner) und den Text „Antworten für Kunden“ aus den Einstellungen. Sie führt nichts aus, erfindet keine Preise oder Zusagen und verweist im Zweifel auf ein neues Anliegen. Unterhaltungen werden nicht gespeichert; gezählt wird nur für die Bremse (5 je Minute, Tageslimit je Zugang und je Organisation).",
+  "description_en": "A chat at the bottom right of the customer portal, off by default. The AI sees only what the account sees in the portal (services, projects, invoices with the right, requests with public history, contact person) and the text “Answers for customers” from the settings. It performs no actions, invents no prices or promises and refers to a new request when unsure. Conversations are not stored; only counted for the rate limit (5 per minute, daily limit per account and per organisation).",
+  "icon": "Sparkles",
+  "category": "Kunden-Portal",
+  "author": "OpenMoto",
+  "permissions": [
+    "portal",
+    "network"
+  ],
+  "npm_dependencies": [
+    "@lucide/svelte",
+    "svelte-sonner"
+  ]
+}

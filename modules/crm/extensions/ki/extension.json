@@ -1,0 +1,20 @@
+{
+  "name": "ki",
+  "module": "crm",
+  "label": "KI-Vorschläge im CRM",
+  "label_en": "AI suggestions in the CRM",
+  "version": "0.1.0",
+  "stage": "beta",
+  "requires_core": ">=1.3.1,<2.0",
+  "requires_module": ">=0.6,<1.0",
+  "depends_on": ["ki"],
+  "summary": "Ein Knopf beim Schreiben einer E-Mail an eine Organisation: die KI schlägt den Text vor.",
+  "summary_en": "A button when writing an email to an organization: the AI suggests the text.",
+  "description": "Vor dem Senden steht da, was an die KI geht: Name, Status, Art, Branche und Ort der Organisation, der Ansprechpartner und die Kontakte mit Rolle (ohne Telefon und E-Mail) und die letzten Einträge der Chronik (Anrufe, E-Mails, Notizen). Den Vorschlag übernimmt man oder verwirft ihn; gespeichert wird er nicht. Nur mit dem Recht „KI benutzen“.",
+  "description_en": "Before sending you see what goes to the AI: name, status, type, industry and city of the organization, the contact person and the contacts with their role (without phone and email) and the latest chronicle entries (calls, emails, notes). You accept or discard the suggestion; it is not stored. Only with the right “Use the AI”.",
+  "icon": "Sparkles",
+  "category": "CRM",
+  "author": "OpenMoto",
+  "permissions": ["network"],
+  "npm_dependencies": []
+}

@@ -1,0 +1,20 @@
+{
+  "name": "libreworkspace",
+  "module": "ki",
+  "label": "KI von Libre Workspace",
+  "label_en": "AI from Libre Workspace",
+  "version": "0.1.0",
+  "stage": "beta",
+  "requires_core": ">=1.3.1,<2.0",
+  "requires_module": ">=0.1,<1.0",
+  "depends_on": ["libreworkspace"],
+  "summary": "Der Chat spricht mit dem KI-Gateway von Libre Workspace - mit Adresse, Schlüssel und Stufe des angemeldeten Kontos.",
+  "summary_en": "The chat talks to the AI gateway of Libre Workspace - with the address, key and tier of the signed-in account.",
+  "description": "Wer sich über Libre Workspace anmeldet und dort eine KI-Stufe hat (nicht „none“), chattet ohne eigene Verbindung. Eine in den Einstellungen der KI gewählte Verbindung geht vor. Der Schlüssel bleibt auf dem Server.",
+  "description_en": "Whoever signs in via Libre Workspace and has an AI tier there (not “none”) chats without a connection of their own. A connection chosen in the AI settings takes precedence. The key stays on the server.",
+  "icon": "Sparkles",
+  "category": "KI",
+  "author": "OpenMoto",
+  "permissions": ["network"],
+  "npm_dependencies": []
+}

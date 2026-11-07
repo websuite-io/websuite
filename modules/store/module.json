@@ -1,0 +1,13 @@
+{
+  "name": "store",
+  "label": "Store",
+  "version": "0.2.0",
+  "stage": "beta",
+  "requires_core": ">=1.0.2,<2.0",
+  "kind": "app",
+  "depends_on": [],
+  "permissions": ["network"],
+  "npm_dependencies": ["@lucide/svelte", "svelte-sonner"],
+  "extension_points": [],
+  "public_api": []
+}

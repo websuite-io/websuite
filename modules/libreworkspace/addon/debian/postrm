@@ -1,0 +1,8 @@
+#!/bin/bash
+# Nach dem Entfernen des Pakets: das Logo der Kachel weg. Die Installation selbst entfernt
+# Module verwalten → Deinstallieren (remove_websuite.sh), nicht apt.
+set -e
+case "$1" in
+  remove|purge) rm -f /var/www/libre-workspace-static/lac/icons/websuite.png ;;
+esac
+exit 0

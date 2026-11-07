@@ -1,0 +1,17 @@
+{
+  "name": "umami",
+  "module": "kampagnen",
+  "label": "Besucher aus Umami",
+  "label_en": "Visitors from Umami",
+  "version": "0.2.0",
+  "requires_core": ">=1.3,<2.0",
+  "requires_module": ">=0.4,<1.0",
+  "depends_on": ["webseiten"],
+  "summary": "Besucher je Kampagne in der Übersicht und der Weg einer Organisation über die eigenen Seiten - aus Umami.",
+  "summary_en": "Visitors per campaign in the overview and an organisation's path across your own pages – from Umami.",
+  "icon": "ChartColumn",
+  "category": "Kampagnen",
+  "author": "OpenMoto",
+  "permissions": [],
+  "npm_dependencies": ["@lucide/svelte", "svelte-sonner"]
+}

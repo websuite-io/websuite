@@ -1,0 +1,69 @@
+{
+  "trigger": {
+    "name": "trigger",
+    "type": "PIECE_TRIGGER",
+    "displayName": "Status geändert",
+    "settings": {
+      "pieceName": "@activepieces/piece-webhook",
+      "pieceVersion": "~0.1.42",
+      "triggerName": "catch_webhook",
+      "input": {
+        "authType": "none"
+      },
+      "propertySettings": {}
+    },
+    "nextAction": {
+      "name": "step_1",
+      "type": "ROUTER",
+      "displayName": "Jetzt Kunde?",
+      "settings": {
+        "branches": [
+          {
+            "branchName": "Kunde",
+            "branchType": "CONDITION",
+            "conditions": [
+              [
+                {
+                  "operator": "TEXT_EXACTLY_MATCHES",
+                  "firstValue": "{{trigger.body.data.status_to}}",
+                  "secondValue": "kunde",
+                  "caseSensitive": true
+                }
+              ]
+            ]
+          },
+          {
+            "branchName": "Sonst",
+            "branchType": "FALLBACK"
+          }
+        ],
+        "executionType": "EXECUTE_FIRST_MATCH"
+      },
+      "children": [
+        {
+          "name": "step_2",
+          "type": "PIECE",
+          "displayName": "Team benachrichtigen",
+          "settings": {
+            "pieceName": "@activepieces/piece-smtp",
+            "pieceVersion": "~0.4.9",
+            "actionName": "send-email",
+            "input": {
+              "auth": "{{connections['smtp']}}",
+              "from": "websuite@example.org",
+              "to": [
+                "team@example.org"
+              ],
+              "subject": "Neuer Kunde: {{trigger.body.data.name}}",
+              "body_type": "plain_text",
+              "body": "{{trigger.body.data.name}} ({{trigger.body.data.display_id}}) ist jetzt Kunde.\n\nQuelle: {{trigger.body.data.source}}\nAnsprechpartner: {{trigger.body.data.contact_name}} {{trigger.body.data.contact_email}}\nBetreut von: {{trigger.body.data.assigned_to}}",
+              "attachments": []
+            },
+            "propertySettings": {}
+          }
+        },
+        null
+      ]
+    }
+  }
+}

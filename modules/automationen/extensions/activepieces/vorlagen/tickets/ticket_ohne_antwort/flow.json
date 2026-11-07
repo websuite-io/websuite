@@ -1,0 +1,73 @@
+{
+  "trigger": {
+    "name": "trigger",
+    "type": "PIECE_TRIGGER",
+    "displayName": "Werktags um 9",
+    "settings": {
+      "pieceName": "@activepieces/piece-schedule",
+      "pieceVersion": "~0.1.22",
+      "triggerName": "cron_expression",
+      "input": {
+        "cronExpression": "0 9 * * 1-5",
+        "timezone": "Europe/Berlin"
+      },
+      "propertySettings": {}
+    },
+    "nextAction": {
+      "name": "step_1",
+      "type": "PIECE",
+      "displayName": "Offene Tickets ohne Antwort",
+      "settings": {
+        "pieceName": "@activepieces/piece-http",
+        "pieceVersion": "~0.11.19",
+        "actionName": "send_request",
+        "input": {
+          "method": "GET",
+          "url": "__WEBSUITE_URL__/api/db/tickets_tickets",
+          "headers": {
+            "Authorization": "Bearer {{connections.websuite.secret_text}}"
+          },
+          "queryParams": {
+            "status": "eq.open",
+            "updated_at": "lt.{{new Date(Date.now() - 2 * 86400000).toISOString()}}",
+            "limit": "200"
+          },
+          "authType": "NONE",
+          "body_type": "none",
+          "failureMode": "continue_none"
+        },
+        "propertySettings": {}
+      },
+      "nextAction": {
+        "name": "step_2",
+        "type": "LOOP_ON_ITEMS",
+        "displayName": "Je Ticket",
+        "settings": {
+          "items": "{{step_1.body}}"
+        },
+        "firstLoopAction": {
+          "name": "step_3",
+          "type": "PIECE",
+          "displayName": "Team erinnern",
+          "settings": {
+            "pieceName": "@activepieces/piece-smtp",
+            "pieceVersion": "~0.4.9",
+            "actionName": "send-email",
+            "input": {
+              "auth": "{{connections['smtp']}}",
+              "from": "websuite@example.org",
+              "to": [
+                "team@example.org"
+              ],
+              "subject": "Ticket {{step_2.item.display_id}} wartet seit zwei Tagen: {{step_2.item.title}}",
+              "body_type": "plain_text",
+              "body": "Ticket {{step_2.item.display_id}}: {{step_2.item.title}}\nOrganisation: {{step_2.item.organization_name || '–'}}\nZuletzt geändert: {{step_2.item.updated_at}}",
+              "attachments": []
+            },
+            "propertySettings": {}
+          }
+        }
+      }
+    }
+  }
+}

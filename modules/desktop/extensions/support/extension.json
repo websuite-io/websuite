@@ -1,0 +1,16 @@
+{
+  "name": "support",
+  "module": "desktop",
+  "label": "Links und Support",
+  "label_en": "Links and support",
+  "version": "0.1.0",
+  "requires_core": ">=1.3,<2.0",
+  "requires_module": ">=0.2,<2.0",
+  "summary": "Rechts in der Kopfzeile: eigene Links und wie man den Support erreicht - für alle gleich, gepflegt von Administratoren.",
+  "summary_en": "On the right of the header: your own links and how to reach support – the same for everyone, maintained by administrators.",
+  "icon": "Link",
+  "category": "Desktop",
+  "author": "OpenMoto",
+  "permissions": [],
+  "npm_dependencies": ["@lucide/svelte"]
+}

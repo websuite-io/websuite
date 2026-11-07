@@ -1,0 +1,19 @@
+{
+  "name": "kpi",
+  "label": "KPI",
+  "version": "0.2.0",
+  "stage": "beta",
+  "requires_core": ">=1.3,<2.0",
+  "kind": "app",
+  "access": "admin",
+  "depends_on": [],
+  "permissions": [
+    "db"
+  ],
+  "npm_dependencies": [
+    "@lucide/svelte",
+    "svelte-sonner",
+    "layerchart"
+  ],
+  "a11y_pages": ["/kpi", "/kpi/neu"]
+}

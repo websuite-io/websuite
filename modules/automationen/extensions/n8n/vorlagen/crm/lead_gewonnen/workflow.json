@@ -1,0 +1,55 @@
+{
+  "nodes": [
+    {
+      "id": "7c1d5a1f-3b62-4d66-8a1b-2e8f2d1b0001",
+      "name": "Status geändert",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "__WEBHOOK_PATH__",
+      "parameters": {"httpMethod": "POST", "path": "__WEBHOOK_PATH__", "options": {}}
+    },
+    {
+      "id": "7c1d5a1f-3b62-4d66-8a1b-2e8f2d1b0002",
+      "name": "Jetzt Kunde?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [240, 0],
+      "parameters": {
+        "conditions": {
+          "options": {"caseSensitive": true, "leftValue": "", "typeValidation": "loose"},
+          "conditions": [
+            {
+              "id": "kunde",
+              "leftValue": "={{ $json.body.data.status_to }}",
+              "rightValue": "kunde",
+              "operator": {"type": "string", "operation": "equals"}
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "7c1d5a1f-3b62-4d66-8a1b-2e8f2d1b0003",
+      "name": "Team benachrichtigen",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [480, -100],
+      "parameters": {
+        "fromEmail": "websuite@example.org",
+        "toEmail": "team@example.org",
+        "subject": "=Neuer Kunde: {{ $json.body.data.name }}",
+        "emailFormat": "text",
+        "text": "={{ $json.body.data.name }} ({{ $json.body.data.display_id }}) ist jetzt Kunde.\n\nQuelle: {{ $json.body.data.source }}\nAnsprechpartner: {{ $json.body.data.contact_name }} {{ $json.body.data.contact_email }}\nBetreut von: {{ $json.body.data.assigned_to }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Status geändert": {"main": [[{"node": "Jetzt Kunde?", "type": "main", "index": 0}]]},
+    "Jetzt Kunde?": {"main": [[{"node": "Team benachrichtigen", "type": "main", "index": 0}], []]}
+  },
+  "settings": {"executionOrder": "v1"}
+}

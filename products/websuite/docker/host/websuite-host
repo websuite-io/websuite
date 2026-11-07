@@ -1,0 +1,784 @@
+#!/usr/bin/env bash
+#
+# WebSuite in Docker auf dem Server - was der Container selbst nicht kann (er hat keinen Zugriff
+# auf Docker, und so soll es bleiben): Sicherung, Update mit Rueckweg, Anbindung an Libre Workspace.
+#
+#   sudo websuite-host setup [--dir /srv/websuite] [--no-auto]   einrichten - je Installation einmal
+#   sudo websuite-host [--dir DIR] backup                       Datenbank und Dateien sichern
+#   sudo websuite-host [--dir DIR] update                       Sicherung, neues Image, pruefen, sonst zurueck
+#   sudo websuite-host [--dir DIR] status                       Container, Image, letzte Sicherung, Timer
+#
+# Mehrere Installationen (etwa /srv/websuite und /srv/websuite-demo, jede mit eigenem
+# COMPOSE_PROJECT_NAME in ihrer .env): `setup --dir` merkt sich jede; ohne --dir gelten backup,
+# update und status fuer alle, nacheinander - scheitert eine, laufen die anderen trotzdem.
+#   sudo websuite-host ext-install <quelle>                     Erweiterung von Libre Workspace einspielen
+#                                                               oder erneuern (<quelle>: Archiv .tar.gz des
+#                                                               Repositorys oder dessen Ordner)
+#   sudo websuite-host cockpit --adresse https://cockpit.example.org [--netze "100.64.0.0/10"]
+#                                                               Cockpit (Terminal, Logs, Dienste) und PCP
+#                                                               einrichten, nur auf 127.0.0.1; gibt den
+#                                                               Block fuer Caddy aus (nur private Netze)
+#   sudo websuite-host protokoll [--tage 90]                    Anmeldungen, Befehle (auditd) und
+#                                                               sudo-Sitzungen aufzeichnen, Banner, Aufbewahrung
+#   sudo websuite-host protokoll --weiterleiten log.example.org:6514 --ca ca.pem --cert server.pem
+#                                --key server.key [--name log.example.org | --fingerabdruck SHA256:..]
+#                                [--puffer 2048]                Audit-Log, Anmeldungen und sudo per TLS an einen
+#                                                               anderen Server (rsyslog, Puffer auf der Platte)
+#   sudo websuite-host protokoll --aus                          Weitergabe abschalten
+#
+# `setup` legt eine root-eigene Kopie nach /usr/local/sbin/websuite-host, merkt sich den Ordner der
+# Compose-Datei (/etc/websuite-host.conf) und richtet ein:
+#   - nachts um 03:30 `update` (systemd-Timer websuite-update.timer; aus mit --no-auto),
+#   - vor jeder Sicherung von Libre Workspace `backup` (stop_additional_services.sh), sonst nachts
+#     vor dem Update - Ziel /var/backups/websuite,
+#   - die Erweiterung von Libre Workspace auch auf der Docker-Bruecke, damit WebSuite im Container
+#     sie erreicht (Server-App, Gesundheit) - nur wenn sie installiert ist.
+#
+# `update`: Sicherung; Image holen; ist es neu, Container ersetzen und bis zu 10 Minuten warten, bis
+# websuite „healthy“ meldet. Sonst: altes Image zurueck, Datenbank aus der Sicherung, neu starten.
+
+set -euo pipefail
+
+CONF=/etc/websuite-host.conf
+BACKUPS=/var/backups/websuite
+SELF=/usr/local/sbin/websuite-host
+HOOK=/var/lib/libre-workspace/portal/stop_additional_services.sh
+EXT_UNIT=libreworkspace-modulstack-ext
+
+say() { printf '\n== %s\n' "$*"; }
+fail() { echo "websuite-host: $*" >&2; exit 1; }
+[ "$(id -u)" -eq 0 ] || fail "bitte als root (sudo) aufrufen."
+
+DIR=/srv/websuite
+DIRS=""
+[ -f "$CONF" ] && . "$CONF"
+[ -n "$DIRS" ] || DIRS="$DIR"
+ONLY=""
+if [ "${1:-}" = --dir ]; then ONLY="$(cd "$2" && pwd)"; shift 2; fi
+
+compose() { (cd "$DIR" && docker compose "$@"); }
+image_ref() { compose config --images 2>/dev/null | grep -m1 '/websuite:' || compose config --images | head -1; }
+image_id() { docker image inspect --format '{{.Id}}' "$1" 2>/dev/null || true; }
+project() { compose config --format json | python3 -c 'import json,sys; print(json.load(sys.stdin)["name"])'; }
+
+# Ein Befehl fuer jede Installation (oder nur --dir); der Fehler einer stoppt die anderen nicht.
+each() {
+  local fn="$1" d rc=0
+  for d in ${ONLY:-$DIRS}; do
+    say "$d"
+    ( DIR="$d"; "$fn" ) || rc=1
+  done
+  return $rc
+}
+
+backup() {
+  [ -f "$DIR/compose.yaml" ] || fail "keine compose.yaml in $DIR."
+  local project; project="$(project)"
+  local BACKUPS="$BACKUPS/$project"
+  install -d -m 700 "$BACKUPS"
+  say "Datenbank"
+  if compose exec -T websuite-db sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' >"$BACKUPS/websuite-db.dump.neu"; then
+    mv "$BACKUPS/websuite-db.dump.neu" "$BACKUPS/websuite-db.dump"
+  else
+    rm -f "$BACKUPS/websuite-db.dump.neu"; fail "Dump der Datenbank gescheitert."
+  fi
+  say "Dateien (Einstellungen, Module, Uploads)"
+  docker run --rm -v "${project}_websuite-data:/v/data:ro" -v "${project}_websuite-media:/v/media:ro" \
+    -v "$BACKUPS:/sicherung" alpine:3 tar czf /sicherung/websuite-dateien.tar.gz.neu -C /v .
+  mv "$BACKUPS/websuite-dateien.tar.gz.neu" "$BACKUPS/websuite-dateien.tar.gz"
+  cp "$DIR/.env" "$BACKUPS/env"; cp "$DIR/compose.yaml" "$BACKUPS/compose.yaml"
+  [ -f "$DIR/compose.override.yaml" ] && cp "$DIR/compose.override.yaml" "$BACKUPS/" || true
+  chmod 600 "$BACKUPS"/*
+  date -Is >"$BACKUPS/stand"
+  echo "Sicherung in $BACKUPS"
+}
+
+healthy() {
+  local id state i
+  for i in $(seq 1 60); do
+    id="$(compose ps -q websuite)"
+    state="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$id" 2>/dev/null || true)"
+    [ "$state" = healthy ] && return 0
+    [ "$state" = unhealthy ] && return 1
+    sleep 10
+  done
+  return 1
+}
+
+update() {
+  local ref old new
+  ref="$(image_ref)"; [ -n "$ref" ] || fail "kein Image in $DIR/compose.yaml."
+  old="$(image_id "$ref")"
+  local project; project="$(project)"
+  local keep="websuite-host/vorher:$project"
+  backup
+  say "Neues Image: $ref"
+  compose pull --quiet websuite websuite-scheduler || fail "Image nicht geladen - nichts geaendert."
+  new="$(image_id "$ref")"
+  if [ -n "$old" ] && [ "$old" = "$new" ]; then echo "Schon aktuell."; return 0; fi
+  [ -n "$old" ] && docker tag "$old" "$keep"
+  compose up -d
+  if healthy; then
+    echo "Aktualisiert."; docker image rm "$keep" >/dev/null 2>&1 || true; return 0
+  fi
+  echo "Neues Image antwortet nicht - zurueck auf das alte." >&2
+  [ -n "$old" ] || fail "kein altes Image zum Zurueckgehen."
+  compose stop websuite websuite-scheduler
+  docker tag "$keep" "$ref"
+  compose exec -T websuite-db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists' <"$BACKUPS/$project/websuite-db.dump" \
+    || echo "Zurueckspielen der Datenbank meldete Fehler - bitte pruefen." >&2
+  compose up -d
+  healthy && fail "zurueck auf dem alten Stand; das neue Image hat nicht funktioniert." \
+          || fail "auch der alte Stand antwortet nicht - Protokoll: docker compose logs websuite"
+}
+
+ext_docker() {
+  systemctl cat "$EXT_UNIT" >/dev/null 2>&1 || { echo "Erweiterung von Libre Workspace nicht installiert - uebersprungen."; return 0; }
+  local addr
+  addr="$(ip -4 -o addr show docker0 2>/dev/null | awk '{print $4}' | cut -d/ -f1 | head -1)"
+  [ -n "$addr" ] || { echo "Keine Docker-Bruecke docker0 - Erweiterung bleibt auf 127.0.0.1."; return 0; }
+  install -d "/etc/systemd/system/$EXT_UNIT.service.d"
+  printf '[Service]\nEnvironment=MODULSTACK_EXT_BIND_DOCKER=%s\n' "$addr" >"/etc/systemd/system/$EXT_UNIT.service.d/docker.conf"
+  systemctl daemon-reload
+  systemctl restart "$EXT_UNIT"
+  echo "Erweiterung hoert jetzt auch auf $addr (nur fuer Container auf diesem Server)."
+  echo "In $DIR/.env: WEBSUITE_LW_EXT_URL=http://host.docker.internal:${MODULSTACK_EXT_PORT:-11124}"
+  echo "Schluessel (ersetzt einen alten): /usr/lib/libre-workspace-modulstack/bin/libreworkspace-modulstack-key"
+}
+
+# Die Erweiterung von Libre Workspace aus dem Repository - wie setup-modulstack, Schritt 4. Der
+# Schluessel liegt unter /etc und bleibt; ohne Schluessel wird einer erzeugt und einmal gezeigt.
+ext_install() {
+  local src="${1:-}" work="" ext=/usr/lib/libre-workspace-modulstack
+  [ -n "$src" ] || fail "Quelle fehlt: Archiv (.tar.gz) oder Ordner des Repositorys."
+  [ -d /usr/lib/libre-workspace/portal ] || fail "kein Libre Workspace auf diesem Server."
+  if [ -f "$src" ]; then
+    work="$(mktemp -d)"; tar xzf "$src" -C "$work"
+    src="$(dirname "$(find "$work" -maxdepth 5 -type d -path '*/modules/libreworkspace/server' | head -1)")"
+    src="${src%/modules/libreworkspace}"
+  fi
+  [ -d "$src/modules/libreworkspace/server/websuite" ] || fail "keine Erweiterung in $src gefunden."
+  rm -rf "$ext.next" && cp -r "$src/modules/libreworkspace/server" "$ext.next"
+  rm -rf "$ext" && mv "$ext.next" "$ext"
+  chmod 755 "$ext"/bin/*
+  install -m 644 "$ext/systemd/$EXT_UNIT.service" \
+    "$ext/systemd/libreworkspace-modulstack-backups-cleanup.service" \
+    "$ext/systemd/libreworkspace-modulstack-backups-cleanup.timer" /etc/systemd/system/
+  systemctl daemon-reload
+  systemctl enable --quiet "$EXT_UNIT"
+  systemctl enable --quiet --now libreworkspace-modulstack-backups-cleanup.timer
+  [ -n "$work" ] && rm -rf "$work"
+  ext_docker
+  if [ ! -s /etc/libre-workspace/modulstack/extension.key ]; then
+    say "Neuer Schluessel - in $DIR/.env als WEBSUITE_LW_EXT_KEY eintragen"
+    "$ext/bin/libreworkspace-modulstack-key"
+  fi
+}
+
+setup() {
+  local auto=1
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --dir) DIR="$(cd "$2" && pwd)"; shift 2 ;;
+      --no-auto) auto=0; shift ;;
+      *) fail "unbekannte Option: $1" ;;
+    esac
+  done
+  [ -f "$DIR/compose.yaml" ] || fail "keine compose.yaml in $DIR (--dir angeben)."
+  [ "$(readlink -f "$0")" = "$SELF" ] || install -m 755 -o root -g root "$0" "$SELF"
+  case " $DIRS " in *" $DIR "*) ;; *) DIRS="$(echo "$DIRS $DIR" | xargs)" ;; esac
+  # Die erste setup-Installation ohne Liste: alte Datei hatte nur DIR.
+  [ -f "$CONF" ] || DIRS="$DIR"
+  printf 'DIRS=%q\n' "$DIRS" >"$CONF"; chmod 644 "$CONF"
+  echo "Installationen: $DIRS"
+
+  say "Nächtliches Update"
+  cat >/etc/systemd/system/websuite-update.service <<UNIT
+[Unit]
+Description=WebSuite (Docker): Sicherung und Update
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=$SELF update
+UNIT
+  cat >/etc/systemd/system/websuite-update.timer <<'UNIT'
+[Unit]
+Description=WebSuite (Docker): nachts aktualisieren
+
+[Timer]
+OnCalendar=*-*-* 03:30
+RandomizedDelaySec=15m
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+UNIT
+  systemctl daemon-reload
+  if [ "$auto" -eq 1 ]; then systemctl enable --now websuite-update.timer; echo "an (03:30)"; else systemctl disable --now websuite-update.timer 2>/dev/null || true; echo "aus"; fi
+
+  say "Sicherung von Libre Workspace"
+  if [ -d "$(dirname "$HOOK")" ]; then
+    touch "$HOOK"
+    sed -i '/^# >>> WebSuite/,/^# <<< WebSuite/d' "$HOOK"
+    cat >>"$HOOK" <<HOOKTEXT
+# >>> WebSuite Docker (websuite-host setup, wird ersetzt - nicht von Hand aendern)
+$SELF backup || echo "WebSuite: Sicherung gescheitert" >&2
+# <<< WebSuite
+HOOKTEXT
+    echo "Vor jeder Sicherung von Libre Workspace: $SELF backup -> $BACKUPS"
+  else
+    echo "Kein Libre Workspace - Sicherung nur vor jedem Update (oder selbst: $SELF backup)."
+  fi
+
+  say "Erweiterung von Libre Workspace"
+  ext_docker
+}
+
+# --------------------------------------------------------------------------- #
+# Cockpit (Server 0.1.5): Terminal, Logs, Dienste und Platten im Browser - nur hinter Caddy, nur
+# aus privaten Netzen. Die WebSuite verlinkt nur dorthin und kennt keine Zugangsdaten.
+# --------------------------------------------------------------------------- #
+
+# Eine Datei nur ersetzen, wenn sich etwas aendert - die alte vorher sichern (wiederholbar).
+# Drittes Argument: Ordner fuer die Sicherung - fuer Ordner, die jede Datei lesen (/etc/logrotate.d).
+put_file() {
+  local target="$1" mode="${2:-644}" aside="${3:-}" tmp saved
+  tmp="$(mktemp)"; cat >"$tmp"
+  if [ -f "$target" ] && cmp -s "$tmp" "$target"; then rm -f "$tmp"; echo "  unveraendert: $target"; return 1; fi
+  if [ -f "$target" ]; then
+    saved="$target.vor-websuite-$(date +%Y%m%d-%H%M%S)"
+    if [ -n "$aside" ]; then install -d -m 700 "$aside"; saved="$aside/$(basename "$target").vor-websuite-$(date +%Y%m%d-%H%M%S)"; fi
+    cp -p "$target" "$saved"; echo "  gesichert: $target -> $saved"
+  fi
+  install -d "$(dirname "$target")"
+  install -m "$mode" -o root -g root "$tmp" "$target"; rm -f "$tmp"
+  echo "  geschrieben: $target"
+  return 0
+}
+
+# Passt der ganze Wert auf das Muster? Nicht mit grep - grep prueft jede Zeile fuer sich, ein Wert mit
+# Zeilenumbruch kaeme mit einer passenden zweiten Zeile durch (und landete in einer Konfiguration).
+valid() {
+  local pattern="$1" value="$2"
+  case "$value" in *$'\n'*|*$'\r'*) return 1 ;; esac
+  [[ $value =~ $pattern ]]
+}
+
+need_debian() {
+  command -v apt-get >/dev/null 2>&1 || fail "nur fuer Debian (apt-get fehlt)."
+}
+
+# Hoert ein Port nur auf 127.0.0.1 / ::1? (leer = hoert gar nicht)
+listen_check() {
+  local port="$1" addrs
+  addrs="$(ss -Hltn "sport = :$port" 2>/dev/null | awk '{print $4}' | sed 's/:[0-9]*$//' | sort -u | xargs)"
+  if [ -z "$addrs" ]; then echo "  Port $port: hoert nicht"; return 0; fi
+  for a in $addrs; do
+    case "$a" in 127.0.0.1|\[::1\]|::1) ;; *) echo "  WARNUNG Port $port hoert auf $a - sollte nur 127.0.0.1 sein"; return 1 ;; esac
+  done
+  echo "  Port $port: nur lokal ($addrs)"
+}
+
+# pmcd und pmproxy nur auf 127.0.0.1: Option -i in ihrer .options-Datei (Debian: /etc/pcp/<dienst>/).
+pcp_local() {
+  local svc="$1" file="/etc/pcp/$1/$1.options"
+  [ -f "$file" ] || { echo "  $file fehlt - $svc bleibt, wie es ist"; return 0; }
+  if grep -Eq '^[[:space:]]*-i[[:space:]]' "$file"; then
+    echo "  $svc: -i schon gesetzt ($file)"
+  else
+    cp -p "$file" "$file.vor-websuite-$(date +%Y%m%d-%H%M%S)"
+    printf '\n# WebSuite (websuite-host cockpit): nur auf diesem Rechner\n-i 127.0.0.1\n' >>"$file"
+    echo "  $svc: nur 127.0.0.1 ($file)"
+  fi
+}
+
+cockpit() {
+  local url="" nets="" host
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --adresse) url="${2:-}"; shift 2 ;;
+      --netze) nets="${2:-}"; shift 2 ;;
+      *) fail "unbekannte Option: $1" ;;
+    esac
+  done
+  need_debian
+  [ -n "$url" ] || fail "--adresse https://cockpit.example.org fehlt (die Adresse, unter der Caddy Cockpit zeigt)."
+  url="${url%/}"
+  valid '^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?$' "$url" || fail "--adresse: nur https://name[:port], ohne Pfad."
+  host="${url#https://}"
+  for n in $nets; do
+    valid '^[0-9a-fA-F:.]+/[0-9]{1,3}$' "$n" || fail "--netze: '$n' ist kein Netz (etwa 10.8.0.0/24)."
+  done
+
+  say "Pakete: cockpit, cockpit-pcp (Verlaeufe, bringt PCP mit)"
+  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends cockpit cockpit-pcp
+
+  say "Cockpit: /etc/cockpit/cockpit.conf"
+  # TLS endet in Caddy; Cockpit hoert nur auf 127.0.0.1 und glaubt dem Kopf X-Forwarded-Proto.
+  put_file /etc/cockpit/cockpit.conf <<CONF || true
+# WebSuite (websuite-host cockpit) - wird bei jedem Aufruf neu geschrieben, die alte Datei gesichert.
+[WebService]
+Origins = $url wss://$host
+ProtocolHeader = X-Forwarded-Proto
+ForwardedForHeader = X-Forwarded-For
+AllowUnencrypted = true
+LoginTitle = Server – WebSuite
+LoginTo = false
+
+[Session]
+Banner = /etc/issue.net
+IdleTimeout = 15
+CONF
+
+  say "Cockpit nur auf 127.0.0.1:9090"
+  put_file /etc/systemd/system/cockpit.socket.d/websuite-lokal.conf <<'UNIT' || true
+[Socket]
+ListenStream=
+ListenStream=127.0.0.1:9090
+FreeBind=yes
+UNIT
+  systemctl daemon-reload
+  systemctl enable --quiet cockpit.socket
+  systemctl restart cockpit.socket
+  systemctl try-restart cockpit.service 2>/dev/null || true
+
+  say "PCP (Messdaten fuer Verlaeufe)"
+  pcp_local pmcd
+  pcp_local pmproxy
+  systemctl enable --quiet --now pmcd pmlogger 2>/dev/null || echo "  WARNUNG pmcd/pmlogger nicht gestartet"
+  systemctl enable --quiet pmproxy 2>/dev/null || true
+  systemctl restart pmcd pmproxy 2>/dev/null || true
+  for s in pmcd pmlogger pmproxy cockpit.socket; do
+    printf '  %-15s %s\n' "$s" "$(systemctl is-active "$s" 2>/dev/null || true)"
+  done
+  sleep 1
+  listen_check 9090 || true
+  listen_check 44321 || true
+  listen_check 44322 || true
+
+  say "Caddy - diesen Block in die Caddy-Konfiguration (bei Libre Workspace /etc/caddy/Caddyfile)"
+  cat <<CADDY
+
+$host {
+	# Nur aus privaten Netzen und dem VPN - Cockpit gehoert nie offen ins Internet.
+	@intern remote_ip private_ranges${nets:+ $nets}
+	handle @intern {
+		# Websockets reicht reverse_proxy von selbst durch.
+		reverse_proxy 127.0.0.1:9090
+	}
+	respond "Nur aus dem internen Netz oder dem VPN." 403
+}
+
+CADDY
+  echo "Danach: caddy validate --config /etc/caddy/Caddyfile && systemctl reload caddy"
+  echo
+  echo "Anmelden mit einem Linux-Konto dieses Servers mit sudo (eigener Admin-Benutzer, nicht root):"
+  echo "  adduser admin-name && usermod -aG sudo admin-name"
+  echo "In der WebSuite: Server -> Einstellungen -> Cockpit, Adresse $url"
+}
+
+# --------------------------------------------------------------------------- #
+# Protokoll (Server 0.1.5, Stufe 3): Anmeldungen, jeder Befehl (auditd), Ein- und Ausgabe der
+# Sitzungen mit sudo (sudo-I/O). Die WebSuite liest es ueber die Erweiterung - nur lesend.
+# --------------------------------------------------------------------------- #
+
+PROTO_CONF=/etc/websuite-protokoll.conf
+SUDO_IO=/var/log/sudo-io
+
+audit_rules() {
+  local archs="b64" a exe
+  [ "$(uname -m)" = x86_64 ] && archs="b64 b32"
+  echo "## WebSuite (websuite-host protokoll) - wird bei jedem Aufruf neu geschrieben."
+  echo "## Laerm: was die Erweiterung neben Libre Workspace selbst als root ohne Anmeldung aufruft."
+  echo "## Gilt nur fuer uid 0 ohne Anmeldung - www-data oder ein Benutzer in einem Container bleibt drin."
+  for a in $archs; do
+    for exe in /usr/bin/docker /usr/bin/systemctl /usr/bin/journalctl /usr/sbin/smartctl /usr/bin/apt \
+               /usr/bin/pmrep /usr/sbin/lvm /usr/sbin/ausearch /usr/sbin/auditctl /usr/bin/sudoreplay; do
+      [ -e "$exe" ] && echo "-a never,exit -F arch=$a -S execve -F auid=unset -F uid=0 -F exe=$exe"
+    done
+  done
+  echo "## Befehle angemeldeter Benutzer (SSH, Cockpit, Konsole) - auch root nach der Anmeldung"
+  for a in $archs; do
+    echo "-a always,exit -F arch=$a -S execve -F auid>=1000 -F auid!=unset -k exec_user"
+    echo "-a always,exit -F arch=$a -S execve -F auid=0 -k exec_user"
+  done
+  echo "## Befehle von Diensten und Containern (www-data, Docker) - ohne Anmeldung"
+  for a in $archs; do
+    echo "-a always,exit -F arch=$a -S execve -F auid=unset -k exec_service"
+  done
+  echo "## Anmeldungen"
+  for f in /var/log/lastlog /var/log/faillog /var/run/faillock; do [ -e "$f" ] && echo "-w $f -p wa -k login"; done
+  echo "## Konten, sudo, SSH, Cron, systemd"
+  for f in /etc/passwd /etc/shadow /etc/group /etc/gshadow; do echo "-w $f -p wa -k konto"; done
+  echo "-w /etc/sudoers -p wa -k sudo"
+  [ -d /etc/sudoers.d ] && echo "-w /etc/sudoers.d/ -p wa -k sudo"
+  echo "-w /etc/ssh/sshd_config -p wa -k ssh"
+  [ -d /etc/ssh/sshd_config.d ] && echo "-w /etc/ssh/sshd_config.d/ -p wa -k ssh"
+  [ -d /root/.ssh ] && echo "-w /root/.ssh/ -p wa -k ssh"
+  for d in /home/*/.ssh; do [ -d "$d" ] && echo "-w $d/ -p wa -k ssh"; done
+  echo "-w /etc/crontab -p wa -k cron"
+  for d in /etc/cron.d /etc/cron.daily /etc/cron.hourly /var/spool/cron; do [ -d "$d" ] && echo "-w $d/ -p wa -k cron"; done
+  echo "-w /etc/systemd/system/ -p wa -k systemd"
+  true
+}
+
+protokoll() {
+  local days=90 fwd="" fwd_off="" ca="" cert="" key="" peer="" fp="" buffer=2048
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --aus) fwd_off=1; shift; continue ;;
+      --tage|--weiterleiten|--ca|--cert|--key|--name|--fingerabdruck|--puffer)
+        [ $# -ge 2 ] || fail "$1 braucht einen Wert." ;;
+      *) fail "unbekannte Option: $1" ;;
+    esac
+    case "$1" in
+      --tage) days="$2" ;;
+      --weiterleiten) fwd="$2" ;;
+      --ca) ca="$2" ;;
+      --cert) cert="$2" ;;
+      --key) key="$2" ;;
+      --name) peer="$2" ;;
+      --fingerabdruck) fp="$2" ;;
+      --puffer) buffer="$2" ;;
+    esac
+    shift 2
+  done
+  # Stufe 4: nur die Weitergabe einrichten oder abschalten - auditd und sudo bleiben, wie sie sind.
+  if [ -n "$fwd_off" ]; then
+    [ -z "$fwd" ] || fail "--aus und --weiterleiten zusammen? Bitte eins von beiden."
+    weiterleiten_aus; return
+  fi
+  if [ -n "$fwd" ]; then
+    weiterleiten "$fwd" "$ca" "$cert" "$key" "$peer" "$fp" "$buffer"; return
+  fi
+  [ -z "$ca$cert$key$peer$fp" ] || fail "--ca, --cert, --key, --name und --fingerabdruck gehoeren zu --weiterleiten."
+  valid '^[0-9]{1,4}$' "$days" && [ "$days" -ge 7 ] || fail "--tage: ganze Zahl ab 7."
+  need_debian
+  printf 'TAGE=%q\n' "$days" >"$PROTO_CONF"; chmod 644 "$PROTO_CONF"
+
+  say "Pakete: auditd"
+  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends auditd
+
+  say "Audit-Log: rotiert, 10 x 50 MB"
+  local conf=/etc/audit/auditd.conf
+  if [ -f "$conf" ]; then
+    cp -p "$conf" "$conf.vor-websuite-$(date +%Y%m%d)" 2>/dev/null || true
+    sed -i -E 's/^max_log_file *=.*/max_log_file = 50/; s/^num_logs *=.*/num_logs = 10/; s/^max_log_file_action *=.*/max_log_file_action = ROTATE/' "$conf"
+  fi
+
+  say "Regeln: /etc/audit/rules.d/50-websuite.rules, gesperrt mit -e 2"
+  audit_rules | put_file /etc/audit/rules.d/50-websuite.rules 640 || true
+  printf '## WebSuite: Regeln bis zum naechsten Neustart sperren\n-e 2\n' | put_file /etc/audit/rules.d/99-websuite-sperre.rules 640 || true
+  systemctl enable --quiet --now auditd
+  if auditctl -s 2>/dev/null | grep -q '^enabled 2'; then
+    echo "  Die Regeln sind gesperrt (-e 2) - die neuen gelten nach dem naechsten Neustart."
+  else
+    augenrules --load >/dev/null && echo "  geladen und gesperrt: $(auditctl -l | wc -l) Regeln"
+  fi
+
+  say "sudo: Ein- und Ausgabe aufzeichnen ($SUDO_IO)"
+  install -d -m 700 "$SUDO_IO"
+  local tmp; tmp="$(mktemp)"
+  printf '# WebSuite (websuite-host protokoll): Ein- und Ausgabe jeder sudo-Sitzung, Wiedergabe mit sudoreplay\nDefaults log_input, log_output\nDefaults iolog_dir=%s\n' "$SUDO_IO" >"$tmp"
+  visudo -cqf "$tmp" || { rm -f "$tmp"; fail "sudoers-Datei ungueltig - nichts geaendert."; }
+  put_file /etc/sudoers.d/websuite-protokoll 440 <"$tmp" || true
+  rm -f "$tmp"
+
+  say "Hinweis vor der Anmeldung (SSH und Cockpit)"
+  put_file /etc/issue.net <<'TEXT' || true
+Dieser Server wird protokolliert: Anmeldungen, ausgefuehrte Befehle und die Ein- und Ausgabe von
+Sitzungen mit sudo werden aufgezeichnet und bis zu 90 Tage aufbewahrt.
+This server is logged: logins, commands and the input and output of sudo sessions are recorded.
+TEXT
+  sed -i "s/bis zu [0-9]* Tage/bis zu $days Tage/" /etc/issue.net
+  if [ -d /etc/ssh/sshd_config.d ]; then
+    if printf 'Banner /etc/issue.net\n' | put_file /etc/ssh/sshd_config.d/50-websuite-banner.conf; then
+      if sshd -t; then
+        systemctl reload ssh 2>/dev/null || systemctl reload sshd 2>/dev/null || true
+      else
+        echo "  WARNUNG sshd -t meldet einen Fehler - SSH nicht neu geladen"
+      fi
+    fi
+  fi
+
+  say "Aufbewahrung: $days Tage"
+  printf '[Journal]\nMaxRetentionSec=%sday\n' "$days" | put_file /etc/systemd/journald.conf.d/50-websuite.conf \
+    && systemctl restart systemd-journald || true
+  put_file /etc/systemd/system/websuite-protokoll-aufraeumen.service <<UNIT || true
+[Unit]
+Description=WebSuite: alte Aufzeichnungen von sudo loeschen
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/find $SUDO_IO -mindepth 1 -type f -mtime +$days -delete
+ExecStart=/usr/bin/find $SUDO_IO -mindepth 1 -type d -empty -delete
+UNIT
+  put_file /etc/systemd/system/websuite-protokoll-aufraeumen.timer <<'UNIT' || true
+[Unit]
+Description=WebSuite: alte Aufzeichnungen von sudo taeglich loeschen
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+UNIT
+  systemctl daemon-reload
+  systemctl enable --quiet --now websuite-protokoll-aufraeumen.timer
+  echo
+  echo "In der WebSuite: Server -> Protokoll (Erweiterung „Protokoll“ in Server -> Einstellungen einschalten)."
+  echo "Wichtig: Mitarbeitende informieren (Banner steht); Rechtsgrundlage festhalten - siehe README."
+}
+
+# --------------------------------------------------------------------------- #
+# Weitergabe an einen anderen Server (Server 0.1.5, Stufe 4): rsyslog schickt das Audit-Log (imfile),
+# Anmeldungen und sudo aus dem Journal (imjournal) per TLS mit gegenseitiger Pruefung (gtls) an einen
+# anderen Server. Ist das Ziel weg, puffert rsyslog auf der Platte (Disk-Queue mit Grenze) und schickt
+# den Rest hinterher. Die Erweiterung neben Libre Workspace liest nur den Zustand (impstats, Dateien
+# der Warteschlange) - einrichten geht nur hier, als root auf dem Server, nie aus der WebSuite.
+# --------------------------------------------------------------------------- #
+
+FWD_CONF=/etc/websuite-weiterleiten.conf
+FWD_RSYSLOG=/etc/rsyslog.d/60-websuite-weiterleiten.conf
+FWD_TLS=/etc/websuite-weiterleiten
+FWD_STATS_DIR=/var/log/websuite-weiterleiten
+FWD_SPOOL=/var/spool/rsyslog
+FWD_QUEUE=websuite_fern
+FWD_ROTATE=/etc/logrotate.d/websuite-weiterleiten
+FWD_ASIDE=/var/backups/websuite-host
+# Programme aus dem Journal, die mitgehen: Anmeldungen (SSH, Cockpit, Konsole), sudo/su, Pruefnachricht.
+FWD_PROGRAMS='"sshd", "sshd-session", "cockpit-session", "cockpit-ws", "sudo", "su", "login", "systemd-logind", "websuite-host"'
+
+# Ist ein rsyslog-Modul schon an anderer Stelle geladen (nicht in unserer Datei)?
+rsyslog_loaded() {
+  local mod="$1" f
+  for f in /etc/rsyslog.conf /etc/rsyslog.d/*.conf; do
+    [ -f "$f" ] && [ "$f" != "$FWD_RSYSLOG" ] || continue
+    grep -Eqs "^[[:space:]]*(module\(load=\"$mod\"|\\\$ModLoad[[:space:]]+$mod)" "$f" && return 0
+  done
+  return 1
+}
+
+# rsyslog ab 8.2108 kennt StreamDriver.CAFile/CertFile/KeyFile je Aktion.
+rsyslog_new_enough() {
+  local v major minor
+  v="$(rsyslogd -v 2>/dev/null | head -1 | grep -Eo '[0-9]+\.[0-9]+\.[0-9]+' | head -1 || true)"
+  [ -n "$v" ] || return 1
+  major="${v%%.*}"; minor="${v#*.}"; minor="${minor%%.*}"
+  [ "$major" -gt 8 ] || { [ "$major" -eq 8 ] && [ "$minor" -ge 2108 ]; }
+}
+
+# Die neuen Zertifikate verwerfen (feste Namen, kein Muster).
+fwd_discard() {
+  rm -f -- /etc/websuite-weiterleiten/ca.pem.neu /etc/websuite-weiterleiten/client.pem.neu \
+    /etc/websuite-weiterleiten/client.key.neu
+}
+
+# Eine PEM-Datei pruefen und root-eigen nach $FWD_TLS kopieren (als <name>.neu).
+fwd_copy() {
+  local src="$1" name="$2" mode="$3" kind="$4"
+  [ -f "$src" ] && [ -r "$src" ] || { fwd_discard; fail "$kind: Datei '$src' fehlt oder ist nicht lesbar."; }
+  case "$kind" in
+    --key) openssl pkey -noout -in "$src" 2>/dev/null || { fwd_discard; fail "--key: '$src' ist kein privater Schluessel (PEM)."; } ;;
+    *) openssl x509 -noout -in "$src" 2>/dev/null || { fwd_discard; fail "$kind: '$src' ist kein Zertifikat (PEM)."; } ;;
+  esac
+  install -m "$mode" -o root -g root "$src" "$FWD_TLS/$name.neu"
+}
+
+weiterleiten() {
+  local target="$1" ca="$2" cert="$3" key="$4" peer="$5" fp="$6" buffer="$7"
+  local host port auth peers had=""
+  # Werte pruefen, bevor irgendetwas geschrieben wird - sie landen in der Konfiguration von rsyslog.
+  valid '^([A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?|\[[0-9A-Fa-f:.]{2,45}\]):[0-9]{1,5}$' "$target" \
+    || fail "--weiterleiten: bitte name:port oder [ipv6]:port (etwa log.example.org:6514)."
+  host="${target%:*}"; port="${target##*:}"
+  [ "$port" -ge 1 ] && [ "$port" -le 65535 ] || fail "--weiterleiten: Port 1-65535."
+  [ -n "$ca" ] && [ -n "$cert" ] && [ -n "$key" ] || fail "--ca, --cert und --key sind Pflicht (TLS mit gegenseitiger Pruefung)."
+  valid '^[0-9]{2,6}$' "$buffer" && [ "$buffer" -ge 64 ] && [ "$buffer" -le 500000 ] \
+    || fail "--puffer: MB von 64 bis 500000."
+  if [ -n "$fp" ]; then
+    [ -z "$peer" ] || fail "--name oder --fingerabdruck, nicht beides."
+    valid '^SHA(1|256):([0-9A-Fa-f]{2}:){19,31}[0-9A-Fa-f]{2}$' "$fp" \
+      || fail "--fingerabdruck: etwa SHA256:AB:CD:... (openssl x509 -noout -fingerprint -sha256 -in ziel.pem)."
+    auth="x509/fingerprint"; peers="$(printf '%s' "$fp" | tr 'a-f' 'A-F')"
+  else
+    if [ -z "$peer" ]; then
+      # Bei einer IP kein Name zum Pruefen - dann muss er dabeistehen.
+      case "$host" in
+        \[*) fail "--weiterleiten mit IP: bitte --name (Name im Zertifikat des Ziels) oder --fingerabdruck." ;;
+        *[!0-9.]*) peer="$host" ;;
+        *) fail "--weiterleiten mit IP: bitte --name (Name im Zertifikat des Ziels) oder --fingerabdruck." ;;
+      esac
+    fi
+    valid '^(\*\.)?[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$' "$peer" \
+      || fail "--name: ein Name wie log.example.org."
+    auth="x509/name"; peers="$peer"
+  fi
+  need_debian
+  command -v openssl >/dev/null 2>&1 || DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends openssl
+
+  say "Zertifikate pruefen ($FWD_TLS)"
+  install -d -m 700 -o root -g root "$FWD_TLS"
+  fwd_copy "$ca" ca.pem 644 --ca
+  fwd_copy "$cert" client.pem 644 --cert
+  fwd_copy "$key" client.key 600 --key
+  [ "$(openssl x509 -noout -pubkey -in "$FWD_TLS/client.pem.neu" | sha256sum)" = \
+    "$(openssl pkey -pubout -in "$FWD_TLS/client.key.neu" | sha256sum)" ] \
+    || { fwd_discard; fail "--cert und --key gehoeren nicht zusammen."; }
+  openssl verify -CAfile "$FWD_TLS/ca.pem.neu" "$FWD_TLS/client.pem.neu" >/dev/null 2>&1 \
+    || { fwd_discard; fail "--cert ist nicht von --ca unterschrieben."; }
+  openssl x509 -noout -checkend 2592000 -in "$FWD_TLS/client.pem.neu" >/dev/null \
+    || echo "  WARNUNG: das Zertifikat dieses Servers laeuft in weniger als 30 Tagen ab."
+  local f
+  for f in ca.pem client.pem client.key; do
+    if [ -f "$FWD_TLS/$f" ] && ! cmp -s "$FWD_TLS/$f" "$FWD_TLS/$f.neu"; then
+      cp -p "$FWD_TLS/$f" "$FWD_TLS/$f.vor-websuite-$(date +%Y%m%d-%H%M%S)"; echo "  gesichert: $FWD_TLS/$f"
+    fi
+    mv -f "$FWD_TLS/$f.neu" "$FWD_TLS/$f"
+  done
+  echo "  geprueft: Zertifikat und Schluessel passen, von der CA unterschrieben"
+
+  say "Pakete: rsyslog, rsyslog-gnutls"
+  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends rsyslog rsyslog-gnutls
+  rsyslog_new_enough || fail "rsyslog ist zu alt (ab 8.2108, Debian 12) - nichts an rsyslog geaendert."
+  # Gibt rsyslog seine Rechte ab (Ubuntu: syslog), liest er weder das Audit-Log noch den Schluessel.
+  if grep -Eqs '^[[:space:]]*(\$PrivDropToUser|global\(.*privdrop\.user)' /etc/rsyslog.conf /etc/rsyslog.d/*.conf; then
+    fail "rsyslog laeuft hier ohne Root-Rechte (PrivDropToUser) - das Audit-Log und der Schluessel waeren nicht lesbar. Nur Debian mit rsyslog als root."
+  fi
+  if rsyslog_loaded impstats; then
+    fail "impstats ist schon in einer anderen Datei unter /etc/rsyslog* geladen - dort entfernen (die Zaehler gehen sonst nicht nach $FWD_STATS_DIR)."
+  fi
+  [ -d "$FWD_SPOOL" ] || install -d -m 700 -o root -g root "$FWD_SPOOL"
+  install -d -m 700 -o root -g root "$FWD_STATS_DIR"
+
+  say "rsyslog: $FWD_RSYSLOG"
+  local journal_load="" journal_rule imfile_load=""
+  if rsyslog_loaded imjournal; then
+    # Schon anderswo geladen: nur filtern, nichts anhalten.
+    journal_rule="if \$programname == [$FWD_PROGRAMS] then call websuite_fern"
+  else
+    journal_load="module(load=\"imjournal\" StateFile=\"$FWD_SPOOL/websuite-imjournal.state\" IgnorePreviousMessages=\"on\" Ratelimit.Interval=\"0\")"
+    # Aus dem Journal nur, was weitergeht - der Rest kommt wie bisher ueber imuxsock (keine Doppel).
+    journal_rule="if \$inputname == \"imjournal\" then {
+  if \$programname == [$FWD_PROGRAMS] then call websuite_fern
+  stop
+}"
+  fi
+  rsyslog_loaded imfile || imfile_load='module(load="imfile")'
+  if [ -f "$FWD_RSYSLOG" ]; then had="$(mktemp)"; cp -p "$FWD_RSYSLOG" "$had"; fi
+  put_file "$FWD_RSYSLOG" 644 "$FWD_ASIDE" <<CONF || true
+# WebSuite (websuite-host protokoll --weiterleiten) - wird bei jedem Aufruf neu geschrieben.
+# Ziel $host:$port per TLS (gtls), Ziel geprueft mit $auth ($peers), Puffer bis $buffer MB auf der Platte.
+# Abschalten: websuite-host protokoll --aus
+
+# Zaehler je Minute - liest die Erweiterung neben Libre Workspace (Gesundheit, Alarm wenn es haengt).
+module(load="impstats" interval="60" severity="7" format="json" resetCounters="off"
+       log.syslog="off" log.file="$FWD_STATS_DIR/stats.json")
+$journal_load
+$imfile_load
+
+ruleset(name="websuite_fern") {
+  action(type="omfwd" name="$FWD_QUEUE" target="$host" port="$port" protocol="tcp"
+         template="RSYSLOG_SyslogProtocol23Format" TCP_Framing="octet-counted"
+         StreamDriver="gtls" StreamDriverMode="1" StreamDriverAuthMode="$auth"
+         StreamDriverPermittedPeers="$peers"
+         StreamDriver.CAFile="$FWD_TLS/ca.pem" StreamDriver.CertFile="$FWD_TLS/client.pem"
+         StreamDriver.KeyFile="$FWD_TLS/client.key"
+         queue.type="LinkedList" queue.size="10000" queue.filename="$FWD_QUEUE"
+         queue.spoolDirectory="$FWD_SPOOL" queue.maxDiskSpace="${buffer}m" queue.maxFileSize="32m"
+         queue.saveOnShutdown="on" queue.checkpointInterval="100" queue.timeoutEnqueue="10000"
+         action.resumeRetryCount="-1" action.resumeInterval="10" action.reportSuspension="on")
+}
+
+# Audit-Log (auditd, Regeln von websuite-host protokoll) - Zeile fuer Zeile, Stand in $FWD_SPOOL.
+input(type="imfile" File="/var/log/audit/audit.log" Tag="auditd:" Facility="local6" Severity="info"
+      ruleset="websuite_fern" reopenOnTruncate="on" freshStartTail="off" PersistStateInterval="100")
+
+# Anmeldungen (SSH, Cockpit), sudo (mit Kennung der Aufzeichnung) und su aus dem Journal.
+$journal_rule
+CONF
+  if ! rsyslogd -N1 >/dev/null 2>&1; then
+    if [ -n "$had" ]; then cp -p "$had" "$FWD_RSYSLOG"; else rm -f -- /etc/rsyslog.d/60-websuite-weiterleiten.conf; fi
+    [ -z "$had" ] || rm -f -- "$had"
+    rsyslogd -N1 2>&1 | tail -5 >&2 || true
+    fail "rsyslog lehnt die Konfiguration ab - die vorherige ist wieder da."
+  fi
+  [ -z "$had" ] || rm -f -- "$had"
+  echo "  rsyslogd -N1: in Ordnung"
+
+  say "Zaehler rotieren ($FWD_ROTATE)"
+  put_file "$FWD_ROTATE" 644 "$FWD_ASIDE" <<ROTATE || true
+$FWD_STATS_DIR/stats.json {
+	daily
+	rotate 3
+	missingok
+	notifempty
+	compress
+	copytruncate
+}
+ROTATE
+
+  say "Einstellung fuer die Erweiterung ($FWD_CONF)"
+  {
+    echo "# WebSuite (websuite-host protokoll --weiterleiten) - liest die Erweiterung neben Libre Workspace."
+    printf 'ZIEL=%s\n' "$target"
+    printf 'PARTNER=%s\n' "$peers"
+    printf 'PUFFER_MB=%s\n' "$buffer"
+    printf 'ZAEHLER=%s\n' "$FWD_STATS_DIR/stats.json"
+    printf 'PUFFER_ORDNER=%s\n' "$FWD_SPOOL"
+    printf 'WARTESCHLANGE=%s\n' "$FWD_QUEUE"
+    printf 'INTERVALL=%s\n' 60
+  } | put_file "$FWD_CONF" 644 || true
+
+  systemctl enable --quiet rsyslog
+  systemctl restart rsyslog
+  sleep 2
+  logger -t websuite-host "Weitergabe an $target eingerichtet - Pruefnachricht von $(hostname -f 2>/dev/null || hostname)"
+  printf '  rsyslog: %s\n' "$(systemctl is-active rsyslog 2>/dev/null || true)"
+  echo
+  echo "Pruefen: auf dem Ziel kommt eine Zeile von websuite-host an; hier nach 1-2 Minuten:"
+  echo "  tail -n 3 $FWD_STATS_DIR/stats.json        (\"$FWD_QUEUE\": processed steigt, queue size bleibt klein)"
+  echo "  journalctl -u rsyslog -n 20                (Fehler bei TLS stehen hier)"
+  echo "In der WebSuite: Server -> Gesundheit, Abschnitt Sicherheit (Erweiterung „Protokoll“)."
+  echo "Auf dem Ziel den Port $port per Firewall nur fuer die IP dieses Servers oeffnen - siehe README."
+}
+
+weiterleiten_aus() {
+  say "Weitergabe abschalten"
+  local f changed=""
+  for f in "$FWD_RSYSLOG" "$FWD_ROTATE" "$FWD_CONF"; do
+    [ -f "$f" ] || continue
+    install -d -m 700 "$FWD_ASIDE"
+    mv -f "$f" "$FWD_ASIDE/$(basename "$f").vor-websuite-$(date +%Y%m%d-%H%M%S)"
+    changed=1
+    echo "  abgeschaltet (Datei liegt in $FWD_ASIDE): $f"
+  done
+  if [ -n "$changed" ] && systemctl is-active --quiet rsyslog 2>/dev/null; then
+    systemctl restart rsyslog
+    echo "  rsyslog neu gestartet"
+  fi
+  [ -n "$changed" ] || echo "  war nicht eingerichtet"
+  echo "Was noch im Puffer lag ($FWD_SPOOL/$FWD_QUEUE.*), bleibt liegen; die Zertifikate in $FWD_TLS auch."
+}
+
+status() {
+  echo "Ordner: $DIR (Projekt $(project))"
+  compose ps
+  echo; echo "Image: $(image_ref)"
+  echo "Letzte Sicherung: $(cat "$BACKUPS/$(project)/stand" 2>/dev/null || echo keine)"
+}
+
+cmd="${1:-}"; shift || true
+case "$cmd" in
+  setup) setup "$@" ;;
+  backup) each backup ;;
+  update) each update ;;
+  status) each status; systemctl list-timers websuite-update.timer --no-pager 2>/dev/null | head -2 || true ;;
+  ext-install) ext_install "$@" ;;
+  cockpit) cockpit "$@" ;;
+  protokoll) protokoll "$@" ;;
+  *) sed -n '3,38p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+esac

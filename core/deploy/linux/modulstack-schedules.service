@@ -1,0 +1,18 @@
+# modulstack.app: die Zeitplaene der Module (run_schedules --loop) - eingerichtet von install.sh.
+[Unit]
+Description=modulstack.app (Zeitplaene der Module)
+After=network.target postgresql.service modulstack.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=modulstack
+Group=modulstack
+WorkingDirectory=/opt/modulstack
+EnvironmentFile=/etc/modulstack/modulstack.env
+ExecStart=/opt/modulstack/.venv/bin/python core/backend/manage.py run_schedules --loop
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

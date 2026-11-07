@@ -1,0 +1,18 @@
+{
+  "name": "leistungen",
+  "module": "kundenportal",
+  "label": "Leistungen im Portal",
+  "label_en": "Services in the portal",
+  "version": "0.1.0",
+  "stage": "beta",
+  "requires_core": ">=1.3,<2.0",
+  "requires_module": ">=0.4,<1.0",
+  "depends_on": ["leistungen", "projekte"],
+  "summary": "Kunden sehen, was sie gekauft haben - Server, Webseite, Wartung - mit Preis, Zahlungsart und Laufzeit, nach Projekten geordnet.",
+  "summary_en": "Customers see what they bought - server, website, maintenance - with price, billing and term, grouped by project.",
+  "icon": "Package",
+  "category": "Kunden-Portal",
+  "author": "OpenMoto",
+  "permissions": ["portal"],
+  "npm_dependencies": ["@lucide/svelte"]
+}

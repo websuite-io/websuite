@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zugriff freigeben – {{ product }}</title>
+  <style>
+    :root {
+      --bg: oklch(0.9696 0 0); --card: #fff; --fg: oklch(0.1467 0 0);
+      --muted: oklch(0.55 0.01 50); --border: oklch(0.9 0.004 50);
+      --primary: oklch(0.6959 0.1973 42.04); --primary-fg: #fff;
+      --danger: oklch(0.58 0.2 27);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: oklch(0.2041 0 0); --card: oklch(0.248 0 0); --fg: oklch(0.97 0 0);
+        --muted: oklch(0.72 0 0); --border: oklch(0.3406 0 0); }
+    }
+    * { box-sizing: border-box; }
+    input[type=radio] { accent-color: var(--primary); }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px;
+      background: var(--bg); color: var(--fg);
+      font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    .card { width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 28px; box-shadow: 0 1px 3px rgb(0 0 0 / 0.06); }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; margin-bottom: 20px; }
+    .logo { width: 28px; height: 28px; border-radius: 8px; background: var(--primary); display: grid;
+      place-items: center; color: var(--primary-fg); font-weight: 700; }
+    h1 { font-size: 20px; margin: 0 0 6px; }
+    p { margin: 0 0 16px; color: var(--muted); }
+    strong { color: var(--fg); }
+    label { display: block; font-size: 13px; font-weight: 500; margin: 12px 0 6px; }
+    input[type=text], input[type=password] { width: 100%; padding: 9px 11px; border-radius: 8px;
+      border: 1px solid var(--border); background: transparent; color: inherit; font: inherit; }
+    input:focus { outline: 2px solid color-mix(in oklch, var(--primary) 40%, transparent); border-color: var(--primary); }
+    fieldset { border: 0; padding: 0; margin: 16px 0 0; }
+    .choice { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; margin-top: 8px;
+      border: 1px solid var(--border); border-radius: 10px; cursor: pointer; }
+    .choice:has(input:checked) { border-color: var(--primary); background: color-mix(in oklch, var(--primary) 6%, transparent); }
+    .choice small { display: block; color: var(--muted); font-size: 12px; }
+    .actions { display: flex; gap: 8px; margin-top: 22px; }
+    button { flex: 1; padding: 10px 14px; border-radius: 8px; font: inherit; font-weight: 500; cursor: pointer;
+      border: 1px solid var(--border); background: transparent; color: inherit; }
+    button.primary { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
+    .error { color: var(--danger); font-size: 13px; margin: 12px 0 0; }
+    .who { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand"><span class="logo">{{ product|slice:":1"|upper }}</span> {{ product }}</div>
+    {% if fatal %}
+      <h1>Freigabe nicht möglich</h1>
+      <p>{{ fatal }}</p>
+    {% else %}
+      <h1>Zugriff freigeben?</h1>
+      <p><strong>{{ client_name }}</strong> ({{ client_host }}) möchte auf deine Skripte und das CRM in {{ product }} zugreifen.</p>
+      <form method="post" action="">
+        {% csrf_token %}
+        {% for name, value in hidden.items %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+
+        {% if user %}
+          <p class="who">Angemeldet als <strong>{{ user.get_username }}</strong></p>
+          {% if needs_reauth %}
+            {% if reauth_oidc_url %}
+              <p><a href="{{ reauth_oidc_url }}">Noch einmal beim Anmeldedienst anmelden</a>, dann freigeben.</p>
+            {% else %}
+              <label for="password">Passwort – zur Bestätigung noch einmal</label>
+              <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
+            {% endif %}
+          {% endif %}
+        {% else %}
+          {% if oidc_url %}
+            <p><a href="{{ oidc_url }}">{{ oidc_label }}</a> – oder mit lokalem Konto:</p>
+          {% endif %}
+          <label for="username">Benutzername</label>
+          <input id="username" name="username" type="text" autocomplete="username" required autofocus>
+          <label for="password">Passwort</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+        {% endif %}
+
+        <fieldset>
+          <legend class="who">Berechtigung</legend>
+          <label class="choice">
+            <input type="radio" name="granted_scope" value="write" {% if scope == "write" %}checked{% endif %}>
+            <span>Lesen und schreiben<small>Skripte und CRM-Einträge ansehen, anlegen und ändern.</small></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="granted_scope" value="read" {% if scope == "read" %}checked{% endif %}>
+            <span>Nur lesen<small>Nichts wird verändert.</small></span>
+          </label>
+        </fieldset>
+
+        {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+        <div class="actions">
+          <button type="submit" name="decision" value="deny" formnovalidate>Ablehnen</button>
+          <button type="submit" name="decision" value="allow" class="primary">Erlauben</button>
+        </div>
+      </form>
+      <p class="who" style="margin-top:16px">Widerrufen kannst du den Zugriff jederzeit unter Einstellungen → Verbindungen → API und MCP.</p>
+    {% endif %}
+  </main>
+</body>
+</html>

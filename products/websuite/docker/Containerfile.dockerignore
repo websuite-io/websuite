@@ -1,0 +1,31 @@
+# Was ins Image darf - eine Positivliste, damit nichts Lokales hineinrutscht (.env, Datenbank,
+# Berichte, core/data). Gilt fuer `docker build -f products/websuite/docker/Containerfile .`
+# (BuildKit liest `<Containerfile>.dockerignore` neben dem Containerfile).
+*
+!core
+!modules
+!products
+!src
+!static
+!docs
+!licenses
+!package.json
+!package-lock.json
+!tsconfig.json
+!vite.config.ts
+!LICENSE
+!COPYRIGHT.md
+!README.md
+!SECURITY.md
+
+# Erzeugt, lokal oder geheim - nie ins Image.
+core/data
+core/native/target
+src/routes/(module)
+products/websuite/docker/.env
+products/websuite/docker/compose.override.yaml
+**/node_modules
+**/__pycache__
+**/*.pyc
+**/.DS_Store
+**/.pytest_cache

@@ -1,0 +1,34 @@
+{
+  "extends": "$app/tsconfig",
+  "compilerOptions": {
+    "sourceMap": true,
+    "strict": true
+  },
+  "include": [
+    "./.svelte-kit/ambient.d.ts",
+    "./.svelte-kit/non-ambient.d.ts",
+    "./.svelte-kit/./types/**/$types.d.ts",
+    "vite.config.js",
+    "vite.config.ts",
+    "src/**/*.js",
+    "src/**/*.ts",
+    "src/**/*.svelte",
+    "tests/**/*.js",
+    "tests/**/*.ts",
+    "tests/**/*.svelte",
+    "core/**/*.js",
+    "core/**/*.ts",
+    "core/**/*.svelte",
+    "modules/**/*.js",
+    "modules/**/*.ts",
+    "modules/**/*.svelte",
+    "products/**/*.js",
+    "products/**/*.ts",
+    "products/**/*.svelte"
+  ],
+  "exclude": [
+    "modules/*/routes/**",
+    "modules/*/extensions/*/routes/**",
+    "modules/*/server/**"
+  ]
+}

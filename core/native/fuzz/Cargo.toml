@@ -1,0 +1,67 @@
+# Fuzzing der Parser in modulstack_safe (Regel: docs/roadmap/v1-3-10/rust.md) - `npm run native -- fuzz [ziel] [sekunden]`.
+# Braucht die Nightly-Werkzeugkette und cargo-fuzz (`rustup toolchain install nightly`, `brew install cargo-fuzz`).
+[package]
+name = "modulstack_safe-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+modulstack_safe = { path = "../modulstack_safe" }
+
+# Eigener Workspace: die Fuzzer gehoeren nicht zum Bau des Core.
+[workspace]
+members = ["."]
+
+[[bin]]
+name = "csv"
+path = "fuzz_targets/csv.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "xlsx"
+path = "fuzz_targets/xlsx.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "xml_scan"
+path = "fuzz_targets/xml_scan.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "vcard"
+path = "fuzz_targets/vcard.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "docx"
+path = "fuzz_targets/docx.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "sshsig"
+path = "fuzz_targets/sshsig.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "update"
+path = "fuzz_targets/update.rs"
+test = false
+doc = false
+bench = false

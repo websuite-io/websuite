@@ -1,0 +1,17 @@
+{
+  "name": "nextcloud_deck",
+  "module": "tickets",
+  "label": "Nextcloud Deck",
+  "version": "0.2.0",
+  "requires_core": ">=1.0.2,<2.0",
+  "requires_module": ">=0.2,<1.0",
+  "summary": "Tickets aus einem Deck-Board: Karten mit dem Label eines Kunden werden zu seinen Tickets",
+  "summary_en": "Tickets from a Deck board: cards with a customer's label become their tickets",
+  "description": "Deck bleibt die Quelle: die WebSuite holt die Karten eines Boards, ordnet Spalten einem Status und Labels einer Organisation zu und zeigt sie im Kunden-Portal. Neue Tickets und Antworten aus dem Portal gehen als Karte und Kommentar nach Deck, ihre Dateien an die Karte und in den Nextcloud-Ordner des Kunden (Inbox).",
+  "description_en": "Deck stays the source: WebSuite fetches the cards of a board, maps columns to a status and labels to an organisation and shows them in the customer portal. New tickets and replies from the portal go to Deck as a card and comment; their files go to the card and into the customer's Nextcloud folder (Inbox).",
+  "icon": "Kanban",
+  "category": "Tickets",
+  "author": "OpenMoto",
+  "permissions": ["network"],
+  "npm_dependencies": ["lucide-svelte", "svelte-sonner"]
+}

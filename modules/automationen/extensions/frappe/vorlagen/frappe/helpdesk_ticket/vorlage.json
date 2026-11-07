@@ -1,0 +1,8 @@
+{
+  "version": "1.0.0",
+  "name": "WebSuite: Neues Ticket im Helpdesk → Mail",
+  "needs": ["frappe"],
+  "events": ["frappe.hd_ticket.after_insert"],
+  "frappe_triggers": [{"doctype": "HD Ticket", "event": "after_insert"}],
+  "setup": []
+}

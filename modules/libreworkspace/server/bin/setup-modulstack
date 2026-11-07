@@ -1,0 +1,185 @@
+#!/usr/bin/env bash
+#
+# WebSuite (auf modulstack.app) neben Libre Workspace einrichten - auf dessen Server, mit dessen Caddy.
+#
+#   sudo setup-modulstack --source <git-adresse-oder-pfad> [--branch main] [--name websuite] [--prebuilt DIR]
+#
+# Liest die Domain aus /etc/libre-workspace/libre-workspace.env und
+#   1. installiert WebSuite mit core/deploy/linux/install.sh unter <name>.$DOMAIN - oder, wenn
+#      das Portal nur unter einer IP steht, unter derselben IP auf :23817 (Caddy-Block in
+#      /etc/caddy/Caddyfile; bei int.de und ohne Domain mit eigenem Zertifikat),
+#   2. traegt <name>.$DOMAIN in den DNS von Libre Workspace ein (Samba, /etc/hosts),
+#   3. legt einen OIDC-Client in Libre Workspace an - Anmeldung mit dem Konto von Libre Workspace,
+#   4. richtet die Erweiterung von Libre Workspace ein (libreworkspace-modulstack-ext) und
+#      hinterlegt ihren Schluessel,
+#   5. haengt sich in die naechtliche Sicherung von Libre Workspace: vor jedem Lauf ein Dump der
+#      Datenbank nach /var/backups/websuite (stop_additional_services.sh) - PostgreSQL haelt
+#      Libre Workspace nicht an, eine Kopie der laufenden Dateien waere nicht verlaesslich.
+# `--prebuilt DIR` reicht die fertige Oberflaeche an install.sh durch (DIR/app, DIR/docs) - auf dem
+# Server wird dann nichts gebaut. `--channel beta|alpha|release` reicht den Kanal durch.
+# `--lang de|en`: Sprache im Terminal (sonst MODULSTACK_LANG von get.sh, sonst die Shell), reicht
+# sie an install.sh weiter. `--ext-port N`: Port der Erweiterung, wenn 11124 belegt ist (wird gemerkt). Ein zweiter Aufruf aktualisiert und behaelt Client, Schluessel
+# und Daten.
+
+set -euo pipefail
+
+SOURCE=""; BRANCH="main"; NAME="websuite"; PREBUILT=(); CHANNEL=(); EXT_PORT=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --source) SOURCE="$2"; shift 2 ;;
+    --branch) BRANCH="$2"; shift 2 ;;
+    --name) NAME="$2"; shift 2 ;;
+    --prebuilt) PREBUILT=(--prebuilt "$(cd "$2" && pwd)"); shift 2 ;;
+    --channel) CHANNEL=(--channel "$2"); shift 2 ;;
+    --ext-port) EXT_PORT="$2"; shift 2 ;;
+    --lang) MODULSTACK_LANG="$2"; shift 2 ;;
+    -h|--help) sed -n '3,24p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) echo "Unknown option / Unbekannte Option: $1" >&2; exit 2 ;;
+  esac
+done
+
+# Sprache der Meldungen: --lang, sonst MODULSTACK_LANG (Umgebung oder Einstellungsdatei), sonst die
+# Shell; ohne Angabe Englisch.
+[ -n "${MODULSTACK_LANG:-}" ] || MODULSTACK_LANG="$(sed -n 's/^MODULSTACK_LANG="\{0,1\}\([a-z]*\).*/\1/p' /etc/modulstack/modulstack.env 2>/dev/null | head -1 || true)"
+case "${MODULSTACK_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}" in de*) MODULSTACK_LANG=de ;; *) MODULSTACK_LANG=en ;; esac
+export MODULSTACK_LANG
+m() { if [ "$MODULSTACK_LANG" = de ]; then printf '%s' "$1"; else printf '%s' "$2"; fi; }
+
+say() { printf '\n→ %s\n' "$*"; }
+fail() { echo "$(m Abbruch Aborted): $*" >&2; exit 1; }
+
+[ "$(id -u)" -eq 0 ] || fail "$(m "bitte als root (sudo) aufrufen." "please run as root (sudo).")"
+[ -n "$SOURCE" ] || fail "--source $(m fehlt. "is missing.")"
+LW_ENV=/etc/libre-workspace/libre-workspace.env
+[ -f "$LW_ENV" ] || fail "$LW_ENV $(m "fehlt - ist Libre Workspace eingerichtet?" "is missing - is Libre Workspace set up?")"
+DOMAIN="$(. "$LW_ENV"; echo "${DOMAIN:-}")"
+[ -n "$DOMAIN" ] || fail "DOMAIN $(m "fehlt in" "is missing in") $LW_ENV."
+ENVFILE=/etc/modulstack/modulstack.env
+
+# Wo das Portal von Libre Workspace steht - die Zeile nach `# PORTAL-ENTRY` im Caddyfile:
+# `portal.example.org {` mit Domain, `https://192.168.1.5:23816 {` ohne.
+PORTAL="$(awk '/# PORTAL-ENTRY/ {getline; print $1; exit}' /etc/caddy/Caddyfile)"
+[ -n "$PORTAL" ] || fail "$(m "Das Portal von Libre Workspace steht nicht im Caddyfile" "The Libre Workspace portal is not in the Caddyfile") (# PORTAL-ENTRY)."
+case "$PORTAL" in http*://*) ;; *) PORTAL="https://$PORTAL" ;; esac
+if [[ "$PORTAL" =~ ^https?://[0-9.]+(:[0-9]+)?$ ]]; then
+  # Ohne Domain: neben dem Portal (:23816) auf :23817, mit eigenem Zertifikat. Die IP im Caddyfile
+  # kann veraltet sein (etwa nach dem Klonen einer VM) - es gilt die aktuelle des Servers.
+  PORT="$(echo "$PORTAL" | sed -nE 's#.*:([0-9]+)$#\1#p')"
+  PORTAL="https://$(hostname -I | awk '{print $1}')${PORT:+:$PORT}"
+  ADDRESS=":23817"; PUBLIC="https://$(echo "$PORTAL" | sed -E 's#https?://([0-9.]+).*#\1#'):23817"
+else
+  ADDRESS="$NAME.$DOMAIN"; PUBLIC="https://$ADDRESS"
+fi
+
+# Den Code holen, um an install.sh zu kommen (install.sh klont danach selbst nach /opt/modulstack).
+WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
+git -c safe.directory='*' -c advice.detachedHead=false clone --quiet --depth 1 --branch "$BRANCH" "$SOURCE" "$WORK/src"
+
+TLS=()
+[ "$DOMAIN" = "int.de" ] && [ "${ADDRESS#:}" = "$ADDRESS" ] && TLS=(--tls-internal)
+
+say "WebSuite $(m unter at) $PUBLIC"
+bash "$WORK/src/core/deploy/linux/install.sh" --source "$SOURCE" --branch "$BRANCH" --address "$ADDRESS" \
+  --caddyfile /etc/caddy/Caddyfile "${TLS[@]}" "${PREBUILT[@]}" "${CHANNEL[@]}"
+# Die Adresse, die die Installation wirklich eingetragen hat (sie nimmt die IP des Servers).
+PUBLIC="$(sed -n 's/^MODULSTACK_PUBLIC_URL="\(.*\)"$/\1/p' "$ENVFILE")"
+
+if [ "${ADDRESS#:}" = "$ADDRESS" ] && command -v libre-workspace-register-domain >/dev/null; then
+  say "DNS: $ADDRESS"
+  libre-workspace-register-domain "$ADDRESS" || echo "$(m "DNS-Eintrag nicht gesetzt - bei eigener Domain im DNS des Anbieters eintragen." "DNS record not set - with your own domain, add it at your DNS provider.")"
+fi
+
+say "$(m "Anmeldung ueber Libre Workspace" "Sign-in via Libre Workspace") (OIDC)"
+# Die WebSuite fragt das Portal im Hintergrund (Schluessel, Code gegen Token). Zeigt dessen Name vom
+# Server aus ins Leere - alter Eintrag im Samba-DNS, keine Weiterleitung von innen an die eigene
+# oeffentliche Adresse -, findet sie es lokal ueber /etc/hosts (Caddy liefert es dort aus).
+PORTAL_HOST="$(echo "$PORTAL" | sed -E 's#https?://([^/:]+).*#\1#')"
+if [[ ! "$PORTAL_HOST" =~ ^[0-9.]+$ ]]; then
+  WELL_KNOWN="$PORTAL/openid/.well-known/openid-configuration"
+  if ! curl -fsk -o /dev/null --max-time 10 "$WELL_KNOWN" \
+     && curl -fsk -o /dev/null --max-time 10 --resolve "$PORTAL_HOST:443:127.0.0.1" "$WELL_KNOWN"; then
+    OLD_IP="$(getent hosts "$PORTAL_HOST" | awk '{print $1}' | head -1 || true)"
+    sed -i "/# WebSuite: Portal lokal/d" /etc/hosts
+    echo "127.0.0.1 $PORTAL_HOST  # WebSuite: Portal lokal erreichen (Anmeldung)" >>/etc/hosts
+    echo "$PORTAL_HOST $(m "ist vom Server aus nicht erreichbar (zeigt auf ${OLD_IP:-nichts}) - lokal eingetragen in /etc/hosts." "is not reachable from the server (points to ${OLD_IP:-nothing}) - added locally to /etc/hosts.")"
+  fi
+fi
+set_env() {  # Schluessel setzen oder ersetzen, Wert in Anfuehrungszeichen
+  if grep -q "^$1=" "$ENVFILE"; then sed -i "s|^$1=.*|$1=\"$2\"|" "$ENVFILE"; else echo "$1=\"$2\"" >>"$ENVFILE"; fi
+}
+if grep -q '^MODULSTACK_OIDC_CLIENT_ID=' "$ENVFILE"; then
+  echo "$(m "Schon eingerichtet." "Already set up.")"
+elif command -v libre-workspace-add-oidc-client >/dev/null; then
+  CLIENT_ID="modulstack-$(openssl rand -hex 6)"
+  CLIENT_SECRET="$(openssl rand -hex 32)"
+  libre-workspace-add-oidc-client "WebSuite" "$CLIENT_ID" "$CLIENT_SECRET" "$PUBLIC/api/auth/oidc/callback" >/dev/null
+  set_env MODULSTACK_OIDC_ISSUER "$PORTAL/openid"
+  set_env MODULSTACK_OIDC_CLIENT_ID "$CLIENT_ID"
+  set_env MODULSTACK_OIDC_CLIENT_SECRET "$CLIENT_SECRET"
+  echo "Client $CLIENT_ID $(m angelegt. created.)"
+else
+  echo "libre-workspace-add-oidc-client $(m "fehlt - Anmeldung nur mit lokalen Konten." "is missing - sign-in only with local accounts.")"
+fi
+
+say "$(m "Erweiterung von Libre Workspace" "Libre Workspace extension")"
+# Aus demselben Stand wie WebSuite; bei jedem Aufruf neu, damit beide zusammenpassen.
+EXT=/usr/lib/libre-workspace-modulstack
+rm -rf "$EXT.next" && cp -r "$WORK/src/modules/libreworkspace/server" "$EXT.next"
+rm -rf "$EXT" && mv "$EXT.next" "$EXT"
+chmod 755 "$EXT"/bin/*
+install -m 644 "$EXT/systemd/libreworkspace-modulstack-ext.service" \
+  "$EXT/systemd/libreworkspace-modulstack-backups-cleanup.service" \
+  "$EXT/systemd/libreworkspace-modulstack-backups-cleanup.timer" /etc/systemd/system/
+# Der Port der Erweiterung: angegeben, sonst der gemerkte, sonst 11124 - als Ergaenzung der Unit.
+DROPIN=/etc/systemd/system/libreworkspace-modulstack-ext.service.d/port.conf
+[ -n "$EXT_PORT" ] || EXT_PORT="$(sed -n 's/^Environment=MODULSTACK_EXT_PORT=//p' "$DROPIN" 2>/dev/null || true)"
+[ -n "$EXT_PORT" ] || EXT_PORT=11124
+[[ "$EXT_PORT" =~ ^[0-9]+$ ]] || fail "--ext-port $(m "muss eine Zahl sein." "must be a number.")"
+install -d "$(dirname "$DROPIN")"
+printf '[Service]\nEnvironment=MODULSTACK_EXT_PORT=%s\n' "$EXT_PORT" >"$DROPIN"
+systemctl daemon-reload
+systemctl enable --quiet libreworkspace-modulstack-ext
+# Haengt eine zum Durchsuchen eingehaengte Sicherung nach zehn Minuten ohne Zugriff wieder aus.
+systemctl enable --quiet --now libreworkspace-modulstack-backups-cleanup.timer
+systemctl restart libreworkspace-modulstack-ext
+if ! grep -q '^MODULSTACK_LW_EXT_KEY=' "$ENVFILE"; then
+  KEY="$("$EXT/bin/libreworkspace-modulstack-key" | sed -n "s/.*MODULSTACK_LW_EXT_KEY=//p")"
+  set_env MODULSTACK_LW_EXT_KEY "$KEY"
+  echo "$(m "Eingerichtet, Schluessel hinterlegt." "Set up, key stored.")"
+else
+  echo "$(m Aktualisiert. Updated.)"
+fi
+set_env MODULSTACK_LW_EXT_URL "http://127.0.0.1:$EXT_PORT"
+# Das Portal fuer Links in die Verwaltung - dasselbe, an dem die Anmeldung haengt.
+set_env MODULSTACK_LW_PORTAL_URL "$PORTAL"
+for _ in $(seq 1 20); do
+  curl -fs -o /dev/null -H "Authorization: Bearer $(sed -n 's/^MODULSTACK_LW_EXT_KEY="\(.*\)"$/\1/p' "$ENVFILE")" \
+    "http://127.0.0.1:$EXT_PORT/api/v2/status/" && { echo "$(m "Erweiterung antwortet" "Extension answers") (Port $EXT_PORT)."; break; }
+  sleep 1
+done
+
+say "$(m "Sicherung von Libre Workspace" "Libre Workspace backup")"
+# Libre Workspace ruft die Datei vor jeder Sicherung auf. Unser Abschnitt steht zwischen Markern und
+# wird bei jedem Aufruf ersetzt; was sonst darin steht, bleibt.
+HOOK=/var/lib/libre-workspace/portal/stop_additional_services.sh
+touch "$HOOK"
+sed -i '/^# >>> WebSuite/,/^# <<< WebSuite/d' "$HOOK"
+cat >>"$HOOK" <<'HOOK'
+# >>> WebSuite (setup-modulstack, wird ersetzt - nicht von Hand aendern)
+# Eine zum Durchsuchen eingehaengte Sicherung sperrt das Repository - vorher aushaengen.
+/usr/lib/libre-workspace-modulstack/bin/libreworkspace-modulstack-backups-cleanup --now || true
+# Die Datenbank der WebSuite als Dump in die Sicherung: in sich stimmig, die WebSuite laeuft weiter.
+# Zurueckspielen: docs/backend/betrieb.md, „Sicherung“.
+install -d -m 700 /var/backups/websuite
+if sudo -u postgres pg_dump -Fc modulstack >/var/backups/websuite/modulstack.pgdump.neu; then
+  chmod 600 /var/backups/websuite/modulstack.pgdump.neu
+  mv /var/backups/websuite/modulstack.pgdump.neu /var/backups/websuite/modulstack.pgdump
+else
+  echo "WebSuite: Dump der Datenbank gescheitert" >&2
+fi
+# <<< WebSuite
+HOOK
+echo "$(m "Vor jeder Sicherung: Dump nach" "Before every backup: dump to") /var/backups/websuite/modulstack.pgdump."
+
+systemctl restart modulstack.service modulstack-schedules.service
+say "$(m Fertig Done): $PUBLIC"

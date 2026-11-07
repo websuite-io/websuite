@@ -1,0 +1,19 @@
+{
+  "name": "libreworkspace",
+  "label": "Server",
+  "label_en": "Server",
+  "version": "0.1.5",
+  "stage": "beta",
+  "requires_core": ">=1.0.2,<2.0",
+  "kind": "app",
+  "access": "admin",
+  "depends_on": [],
+  "permissions": ["db"],
+  "npm_dependencies": [
+    "@lucide/svelte",
+    "svelte-sonner",
+    "layerchart"
+  ],
+  "extension_points": [],
+  "public_api": ["AiAccess", "AiUnavailable", "ExtensionUnavailable", "ai_access", "ai_subject", "extension_get", "register_monitor_source"]
+}

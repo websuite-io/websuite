@@ -1,0 +1,57 @@
+{
+  "nodes": [
+    {
+      "id": "8d2e6b20-4c73-4e77-9b2c-3f9a3e2c0001",
+      "name": "Montags um 8",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0],
+      "parameters": {"rule": {"interval": [{"field": "cronExpression", "expression": "0 8 * * 1"}]}}
+    },
+    {
+      "id": "8d2e6b20-4c73-4e77-9b2c-3f9a3e2c0002",
+      "name": "Offene Organisationen ohne Kontakt",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 0],
+      "credentials": {"httpHeaderAuth": {"id": "__CREDENTIAL_ID__", "name": "__CREDENTIAL_NAME__"}},
+      "parameters": {
+        "url": "__WEBSUITE_URL__/api/db/crm_organizations",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {"name": "status", "value": "in.(lead,quali_call,quali_call_followup,mehrwert_call,mehrwert_call_followup,closing_call,closing_call_followup)"},
+            {"name": "last_contacted_at", "value": "=lt.{{ $now.minus({ days: 14 }).toISO() }}"},
+            {"name": "limit", "value": "200"}
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "8d2e6b20-4c73-4e77-9b2c-3f9a3e2c0003",
+      "name": "Erinnerung in die Chronik",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 0],
+      "credentials": {"httpHeaderAuth": {"id": "__CREDENTIAL_ID__", "name": "__CREDENTIAL_NAME__"}},
+      "parameters": {
+        "method": "POST",
+        "url": "__WEBSUITE_URL__/api/db/crm_activities",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ organization_id: $json.id, contact_id: $json.contact_id, kind: 'note', summary: 'Erinnerung: seit 14 Tagen kein Kontakt' }) }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Montags um 8": {"main": [[{"node": "Offene Organisationen ohne Kontakt", "type": "main", "index": 0}]]},
+    "Offene Organisationen ohne Kontakt": {"main": [[{"node": "Erinnerung in die Chronik", "type": "main", "index": 0}]]}
+  },
+  "settings": {"executionOrder": "v1"}
+}

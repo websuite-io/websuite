@@ -1,0 +1,59 @@
+{
+  "name": "websuite",
+  "aliases": ["modulstack_app"],
+  "label": "WebSuite",
+  "version": "0.8.1",
+  "stage": "beta",
+  "homepage": "https://websuite.io",
+  "modules": [
+    "dashboard",
+    "desktop",
+    "scripts",
+    "crm",
+    "tickets",
+    "projekte",
+    "leistungen",
+    "erpnext",
+    "frappe",
+    "webseiten",
+    "kampagnen",
+    "kundenportal",
+    "libreworkspace",
+    "store",
+    "doku",
+    "automationen", "kpi", "zugaenge", "ki",
+    "demo",
+    "mail"
+  ],
+  "required": [
+    "dashboard",
+    "desktop",
+    "store"
+  ],
+  "extensions": [],
+  "legal": {
+    "source_url": "https://github.com/websuite-io",
+    "terms": "licenses/ADDITIONAL-TERMS.md",
+    "trademarks": "licenses/TRADEMARKS.md",
+    "commercial": "licenses/COMMERCIAL-LICENSING.md"
+  },
+  "oidc": {
+    "name": "Libre Workspace",
+    "scopes": "openid profile email groups admin",
+    "admin_group": "admin"
+  },
+  "brand": {
+    "name": "WebSuite",
+    "description": "WebSuite – Vertrieb, Schulung und Betrieb in einer Oberfläche.",
+    "icon": "brand/icon.png",
+    "icon_dark": "brand/icon-dark.png",
+    "logo_light": "brand/logo-light.png",
+    "logo_dark": "brand/logo-dark.png",
+    "favicon": "brand/favicon.png",
+    "apple_touch_icon": "brand/apple-touch-icon.png",
+    "icon_192": "brand/icon-192.png",
+    "icon_512": "brand/icon-512.png",
+    "color": "#0077ED",
+    "color_dark": "#4AA0FF"
+  }
+}

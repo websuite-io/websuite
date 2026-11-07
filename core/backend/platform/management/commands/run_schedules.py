@@ -1,0 +1,40 @@
+"""
+Die Zeitplaene der Module ausfuehren (`platform/schedules.py`).
+
+    manage.py run_schedules              einmal: was faellig ist (systemd-Timer je Minute)
+    manage.py run_schedules --loop       als Dienst: jede Minute nachsehen (dev.sh, Container)
+    manage.py run_schedules --only NAME  diese eine Aufgabe, faellig oder nicht („Jetzt ausfuehren“)
+"""
+
+import time
+
+from django.core.management.base import BaseCommand, CommandError
+
+from core.backend.platform import schedules
+from core.backend.registry.state import is_enabled
+
+
+class Command(BaseCommand):
+    help = "Führt die fälligen Aufgaben der Module aus."
+
+    def add_arguments(self, parser):
+        parser.add_argument("--loop", action="store_true", help="Weiterlaufen und jede Minute nachsehen.")
+        parser.add_argument("--only", help="Nur diese Aufgabe, auch wenn sie nicht fällig ist.")
+        parser.add_argument("--by", default="zeitplan", help="Wer gestartet hat - steht beim letzten Lauf.")
+
+    def handle(self, *args, **options):
+        if options["only"]:
+            schedule = schedules.find(options["only"])
+            if schedule is None:
+                raise CommandError(f"Keine Aufgabe {options['only']!r}.")
+            if not is_enabled(schedule.module):
+                raise CommandError(f"{schedule.module} ist abgeschaltet - {schedule.name} läuft nicht.")
+            if not schedules.run(schedule, by=options["by"]):
+                self.stdout.write(f"{schedule.name} läuft schon.")
+            return
+        while True:
+            for name in schedules.run_due():
+                self.stdout.write(f"{name}: {schedules.last_run(name).get('state')}")
+            if not options["loop"]:
+                return
+            time.sleep(60)

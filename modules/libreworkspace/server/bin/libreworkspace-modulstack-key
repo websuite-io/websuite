@@ -1,0 +1,26 @@
+#!/bin/bash
+# Erzeugt den Schluessel, mit dem WebSuite die Erweiterung aufruft.
+#
+# Gespeichert wird nur sein SHA-256 (nur fuer root lesbar). Der Schluessel selbst
+# erscheint genau einmal hier und gehoert in die Umgebung von WebSuite:
+#   MODULSTACK_LW_EXT_KEY=<schluessel>
+# Ein zweiter Aufruf ersetzt den alten Schluessel.
+
+set -euo pipefail
+
+KEY_FILE="${MODULSTACK_KEY_FILE:-/etc/libre-workspace/modulstack/extension.key}"
+
+if [ "$(id -u)" -ne 0 ]; then
+    echo "Bitte als root ausführen." >&2
+    exit 1
+fi
+
+umask 077
+mkdir -p "$(dirname "$KEY_FILE")"
+KEY="lwms_$(head -c 32 /dev/urandom | base64 | tr -d '/+=\n')"
+printf '%s' "$KEY" | sha256sum | cut -d' ' -f1 > "$KEY_FILE"
+chmod 600 "$KEY_FILE"
+
+echo "Schlüssel für WebSuite (wird nicht noch einmal gezeigt):"
+echo
+echo "  MODULSTACK_LW_EXT_KEY=$KEY"

@@ -1,0 +1,8 @@
+{
+  "version": "1.0.0",
+  "name": "WebSuite: Rechnung gebucht → Mail",
+  "needs": ["frappe"],
+  "events": ["frappe.sales_invoice.on_submit"],
+  "frappe_triggers": [{"doctype": "Sales Invoice", "event": "on_submit"}],
+  "setup": []
+}

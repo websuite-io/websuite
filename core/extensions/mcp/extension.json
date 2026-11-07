@@ -1,0 +1,14 @@
+{
+  "name": "mcp",
+  "module": "core",
+  "label": "MCP",
+  "version": "1.3.1",
+  "requires_core": ">=1.3,<2.0",
+  "summary": "KI-Assistenten (Claude Code, claude.ai) nutzen die Werkzeuge der Module über MCP",
+  "summary_en": "AI assistants (Claude Code, claude.ai) use the modules' tools via MCP",
+  "description": "Der Endpunkt /mcp und die Anmeldung über OAuth für Dienste wie claude.ai. Die Werkzeuge bringen die Module mit; ohne diese Erweiterung erreicht sie kein Assistent.",
+  "description_en": "The /mcp endpoint and sign-in via OAuth for services such as claude.ai. The tools come with the modules; without this extension no assistant reaches them.",
+  "icon": "Puzzle",
+  "category": "Schnittstellen",
+  "author": "OpenMoto"
+}

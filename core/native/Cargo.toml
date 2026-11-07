@@ -1,0 +1,26 @@
+# Rust im Core (Plan: docs/roadmap/v1-3-10/rust.md). Drei Pakete:
+#   modulstack_safe    reines Rust, ohne `unsafe` - hier steht die Logik (Parser, Pruefungen)
+#   modulstack_native  die Grenze zu Python (PyO3) - ruft modulstack_safe, faengt Panics
+#   modulstack_update  das Programm `modulstack-update-tool` fuer den Update-Dienst (root)
+# Der Core kennt kein Modul - auch hier nicht.
+[workspace]
+resolver = "3"
+members = ["modulstack_safe", "modulstack_native", "modulstack_update"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+rust-version = "1.95"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+
+[profile.release]
+lto = true
+codegen-units = 1

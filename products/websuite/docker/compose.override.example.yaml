@@ -1,0 +1,39 @@
+# Eigene Ergaenzungen zu compose.yaml - kopieren nach `compose.override.yaml` und anpassen.
+# Compose liest compose.override.yaml automatisch dazu (`docker compose up -d`); compose.yaml bleibt
+# unveraendert und laesst sich beim naechsten Update einfach ersetzen.
+# Pruefen, was herauskommt: docker compose config
+#
+# Nur die Bloecke behalten, die gebraucht werden - jeder steht fuer sich.
+
+services:
+  websuite:
+    # --- Eigener Port, von anderen Rechnern erreichbar (statt 127.0.0.1:8090) ---------------
+    ports: !override
+      - "0.0.0.0:8100:8080"
+
+    # --- Zusaetzliches Volume, etwa ein Ordner fuer Austauschdateien -------------------------
+    volumes:
+      - /srv/websuite-austausch:/data/austausch
+
+    # --- Hinter Traefik (statt websuite-proxy); Netz `traefik` gibt es schon ----------------
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: traefik
+      traefik.http.routers.websuite.rule: Host(`websuite.example.org`)
+      traefik.http.routers.websuite.entrypoints: websecure
+      traefik.http.routers.websuite.tls.certresolver: letsencrypt
+      traefik.http.services.websuite.loadbalancer.server.port: "8080"
+    networks: [websuite, traefik]
+
+    # --- Externe Datenbank (dazu unten websuite-db abschalten) -------------------------------
+    # In .env: WEBSUITE_DB_HOST, WEBSUITE_DB_PORT, WEBSUITE_DB_NAME, WEBSUITE_DB_USER und
+    # WEBSUITE_DB_PASSWORD der eigenen Datenbank. Hier nur die Abhaengigkeit von websuite-db weg:
+    depends_on: !reset {}
+
+  # --- Externe Datenbank: websuite-db nicht starten (ein Profil, das nie aktiv ist) ---------
+  websuite-db:
+    profiles: [nie]
+
+networks:
+  traefik:
+    external: true

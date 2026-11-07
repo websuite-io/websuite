@@ -1,0 +1,15 @@
+{
+  "name": "updates",
+  "module": "core",
+  "label": "Updates aus der App",
+  "label_en": "Updates from the app",
+  "version": "1.3.1",
+  "requires_core": ">=1.3,<2.0",
+  "summary": "Kanal wählen und den Server aus Einstellungen → Über aktualisieren",
+  "summary_en": "Choose the channel and update the server from Settings → About",
+  "description": "Kanal wählen und aktualisieren unter Einstellungen → Über – nachts automatisch oder sofort. Braucht einen dafür eingerichteten Server; im Container kommen Updates mit einem neuen Image. Aus: keine Updates aus der App, der Server aktualisiert weiter wie eingestellt.",
+  "description_en": "Choose the channel and update under Settings → About – automatically at night or right away. Needs a server set up for it; in a container, updates come with a new image. Off: no updates from the app; the server keeps updating as configured.",
+  "icon": "Package",
+  "category": "Betrieb",
+  "author": "OpenMoto"
+}

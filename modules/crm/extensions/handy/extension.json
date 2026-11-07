@@ -1,0 +1,16 @@
+{
+  "name": "handy",
+  "module": "crm",
+  "label": "Handy-Liste",
+  "label_en": "Phone list",
+  "version": "0.1.0",
+  "requires_core": ">=1.3,<2.0",
+  "requires_module": ">=0.6,<1.0",
+  "summary": "Die offenen Leads als schlanke Liste fürs Handy, mit Anruf-Knopf – zum Telefonieren unterwegs.",
+  "summary_en": "Open leads as a slim list for the phone, with a call button – for calling on the go.",
+  "icon": "Smartphone",
+  "category": "CRM",
+  "author": "OpenMoto",
+  "permissions": ["db"],
+  "npm_dependencies": ["@lucide/svelte", "svelte-sonner"]
+}

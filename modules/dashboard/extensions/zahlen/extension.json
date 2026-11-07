@@ -1,0 +1,16 @@
+{
+  "name": "zahlen",
+  "module": "dashboard",
+  "label": "Kennzahlen und Aktivität",
+  "label_en": "Metrics and activity",
+  "version": "0.1.0",
+  "requires_core": ">=1.3,<2.0",
+  "requires_module": ">=0.4,<2.0",
+  "summary": "Kennzahl, Verlauf und Aktivität mit echten Werten aus dem Ereignisspeicher - gezählt wird, was in den Modulen geschieht.",
+  "summary_en": "Metric, trend and activity with real values from the event store – counting what happens in the modules.",
+  "icon": "ChartColumn",
+  "category": "Dashboard",
+  "author": "OpenMoto",
+  "permissions": [],
+  "npm_dependencies": ["layerchart", "@lucide/svelte"]
+}

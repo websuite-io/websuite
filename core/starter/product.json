@@ -1,0 +1,15 @@
+{
+  "name": "starter",
+  "label": "Starter",
+  "version": "0.1.0",
+  "stage": "beta",
+  "modules": [],
+  "required": [],
+  "extensions": [],
+  "brand": {
+    "name": "Meine App",
+    "description": "Eine eigene App auf modulstack.app.",
+    "color": "#0077ED",
+    "color_dark": "#4AA0FF"
+  }
+}

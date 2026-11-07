@@ -1,0 +1,24 @@
+# n8n fuer Automationen - installiert ueber Libre Workspace als eigene App
+# (`register_app_template` in backend/apps.py). __SECRET_…__ setzt die WebSuite beim Installieren
+# ein, ${DOMAIN} steht in der .env daneben (Libre Workspace schreibt sie).
+services:
+  n8n:
+    image: n8nio/n8n:2.44.5
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:12781:5678"
+    environment:
+      N8N_HOST: n8n.${DOMAIN}
+      N8N_PROTOCOL: https
+      N8N_EDITOR_BASE_URL: https://n8n.${DOMAIN}/
+      WEBHOOK_URL: https://n8n.${DOMAIN}/
+      N8N_PROXY_HOPS: "1"
+      N8N_ENCRYPTION_KEY: __SECRET_ENCRYPTION_KEY__
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      GENERIC_TIMEZONE: Europe/Berlin
+      TZ: Europe/Berlin
+    volumes:
+      - data:/home/node/.n8n
+volumes:
+  data:

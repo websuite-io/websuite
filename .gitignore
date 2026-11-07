@@ -1,0 +1,65 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# SvelteKit
+.svelte-kit
+build
+.env
+# Erzeugt aus modules/*/routes/ (core/tools/sync-routes.mjs) - geändert wird im Modul.
+src/routes/(module)/
+
+# MkDocs (baut nach build/docs)
+__pycache__
+.venv-docs
+
+# Python und Betrieb
+.venv
+*.pyc
+.pytest_cache
+# Datenbank und Dateien des Betriebs (core/data/) - und nirgends eine SQLite-Datei: darin stehen
+# Konten und Daten. (core/data/db_1.sqlite3 war bis 20.10.2026 getrackt.)
+*.sqlite3
+*.sqlite3-journal
+data/
+
+# Daten eines zweiten Arbeitsordners (lokal)
+/data/
+
+# Lokale Berichte des Sicherheits-Reviews - Einzelheiten zu offenen Luecken nie ins Repository.
+*sicherheit*review*.md
+*security*report*.md
+
+# Rust (core/native): Bauergebnisse
+core/native/target/
+core/native/fuzz/target/
+core/native/fuzz/corpus/
+core/native/fuzz/artifacts/
+
+
+# Nur lokal: die Beta auf dem Mac (prod.sh, Caddyfile.beta, ihre Anleitung) und persoenliche Aufgaben.
+/prod.sh
+/Caddyfile.beta
+docs/websuite/beta.md
+docs/roadmap/v1-3/aufgaben.md

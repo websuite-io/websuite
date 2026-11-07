@@ -1,0 +1,21 @@
+{
+  "name": "mail",
+  "module": "tickets",
+  "label": "Tickets per Mail",
+  "label_en": "Tickets by mail",
+  "version": "0.1.0",
+  "stage": "beta",
+  "requires_core": ">=1.3,<2.0",
+  "requires_module": ">=0.3,<1.0",
+  "summary": "Mails an ein Support-Postfach werden Tickets an der Organisation des Absenders; Antworten des Kunden landen im Verlauf, Antworten an den Kunden gehen als Mail hinaus.",
+  "summary_en": "Mails to a support mailbox become tickets at the sender's organisation; customer replies land in the history, replies to the customer go out as mail.",
+  "icon": "Mail",
+  "category": "Tickets",
+  "author": "OpenMoto",
+  "depends_on": ["mail"],
+  "permissions": ["db", "network"],
+  "npm_dependencies": [
+    "@lucide/svelte",
+    "svelte-sonner"
+  ]
+}

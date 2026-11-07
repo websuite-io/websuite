@@ -1,0 +1,14 @@
+{
+  "name": "webhooks",
+  "module": "core",
+  "label": "Webhooks",
+  "version": "1.3.1",
+  "requires_core": ">=1.3,<2.0",
+  "summary": "Ereignisse der Module an andere Programme schicken, etwa an n8n",
+  "summary_en": "Send module events to other programs, n8n for example",
+  "description": "Abonnements unter Einstellungen → Verbindungen → Webhooks; jede Zustellung unterschrieben und bei Fehlern bis zu einem Tag lang wiederholt. Aus: nichts geht mehr hinaus, die Abonnements bleiben. Automationen mit n8n oder Activepieces brauchen sie.",
+  "description_en": "Subscriptions under Settings → Connections → Webhooks; every delivery is signed and retried for up to a day on errors. Off: nothing goes out any more, the subscriptions stay. Automations with n8n or Activepieces need them.",
+  "icon": "Link",
+  "category": "Schnittstellen",
+  "author": "OpenMoto"
+}

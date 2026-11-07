@@ -1,0 +1,55 @@
+{
+  "nodes": [
+    {
+      "id": "6b0c4f0e-2a51-4c55-9f0a-1d7e1c0a0001",
+      "name": "Lead angelegt",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "__WEBHOOK_PATH__",
+      "parameters": {"httpMethod": "POST", "path": "__WEBHOOK_PATH__", "options": {}}
+    },
+    {
+      "id": "6b0c4f0e-2a51-4c55-9f0a-1d7e1c0a0002",
+      "name": "Mit Mailadresse?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [240, 0],
+      "parameters": {
+        "conditions": {
+          "options": {"caseSensitive": true, "leftValue": "", "typeValidation": "loose"},
+          "conditions": [
+            {
+              "id": "mit-mail",
+              "leftValue": "={{ $json.body.data.contact_email }}",
+              "rightValue": "",
+              "operator": {"type": "string", "operation": "notEmpty", "singleValue": true}
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "6b0c4f0e-2a51-4c55-9f0a-1d7e1c0a0003",
+      "name": "Begrüßung senden",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [480, -100],
+      "parameters": {
+        "fromEmail": "vertrieb@example.org",
+        "toEmail": "={{ $json.body.data.contact_email }}",
+        "subject": "Danke für Ihre Anfrage",
+        "emailFormat": "text",
+        "text": "=Hallo {{ $json.body.data.contact_name || 'zusammen' }},\n\nvielen Dank für Ihre Anfrage. Wir melden uns in Kürze bei Ihnen.\n\nViele Grüße",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Lead angelegt": {"main": [[{"node": "Mit Mailadresse?", "type": "main", "index": 0}]]},
+    "Mit Mailadresse?": {"main": [[{"node": "Begrüßung senden", "type": "main", "index": 0}], []]}
+  },
+  "settings": {"executionOrder": "v1"}
+}

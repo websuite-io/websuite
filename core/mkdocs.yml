@@ -1,0 +1,202 @@
+# Die Doku von modulstack.app (der Core) - ohne WebSuite und ohne Module. Die Doku der WebSuite
+# (products/websuite/mkdocs.yml) erbt alles hier und setzt Name, Seiten und Navigation darueber.
+# Bauen: .venv/bin/mkdocs build --strict -f core/mkdocs.yml (nach build/docs-core).
+# Die Navigation ist die der WebSuite ohne die Reiter „WebSuite“ und „Module“ - das prueft
+# core/tools/test_mkdocs_core.py. Pfade gelten relativ zu dieser Datei.
+site_name: modulstack.app
+site_description: "modulstack.app – der Core der WebSuite: Konzept, Architektur, Betrieb und Pläne"
+repo_url: https://forgejo.bit-tag.com/websuite-io/websuite
+repo_name: websuite-io/websuite
+edit_uri: _edit/main/docs/
+docs_dir: ../docs
+# Neben der App in build/, aber in einem eigenen Unterordner: der App-Build
+# leert seinen Zielordner vor jedem Lauf.
+site_dir: ../build/docs-core
+
+# Die Skizzen-Quellen und die draw.io-Datei gehören ins Repo, nicht in die Seite.
+# Links darauf schreibt core/tools/mkdocs_hooks.py auf Forgejo um.
+exclude_docs: |
+  requirements.txt
+  quelle/
+  *.drawio
+  websuite/
+  module/
+
+hooks:
+  - tools/mkdocs_hooks.py
+
+theme:
+  name: material
+  language: de
+  logo: assets/img/websuite-logo-weiss.png
+  favicon: assets/img/websuite-favicon.png
+  features:
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.path
+    - navigation.indexes
+    - navigation.top
+    - navigation.footer
+    - toc.follow
+    - search.highlight
+    - search.suggest
+    - content.code.copy
+    - content.action.view
+  palette:
+    - media: "(prefers-color-scheme)"
+      toggle:
+        icon: material/brightness-auto
+        name: Helles Design
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-7
+        name: Dunkles Design
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-4
+        name: Automatisch
+
+extra_css:
+  - assets/css/modulstack.css
+
+markdown_extensions:
+  - abbr
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  # Die Dokumente sind für GitHub/Forgejo geschrieben: Unterlisten mit zwei
+  # Leerzeichen Einzug und Anker wie dort (Umlaute bleiben, Satzzeichen fallen).
+  - mdx_truly_sane_lists:
+      nested_indent: 2
+      truly_sane: false
+  - toc:
+      permalink: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+
+validation:
+  links:
+    anchors: warn
+
+nav:
+  - Home:
+      - index.md
+      - Konzept:
+          - konzept/index.md
+          - Die fünf Schichten: konzept/schichten.md
+          - Sicherheit: konzept/sicherheit.md
+          - Modul und Plattform: konzept/modul-und-plattform.md
+          - Wo kommt Neues hin: konzept/neues-bauen.md
+          - Funktionen als Erweiterungen: konzept/erweiterungen.md
+          - Eine eigene App für einen Kunden: konzept/eigene-app.md
+      - Namen – WebSuite und modulstack.app: namen.md
+      - Architektur auf einen Blick: architektur.md
+      - Ordnerstruktur: ordnerstruktur.md
+      - Diese Doku: doku.md
+      - Befehle: befehle.md
+  - Frontend:
+      - frontend/index.md
+      - Technik:
+          - Module anmelden: frontend/module.md
+          - Design und Einstellungen: frontend/design.md
+          - Designrichtlinie: frontend/designrichtlinie.md
+          - Datentabelle: frontend/datentabelle.md
+          - Marke: frontend/marke.md
+          - Sprachen: frontend/sprachen.md
+          - Barrierefreiheit: frontend/barrierefreiheit.md
+      - Entwicklung: frontend/entwicklung.md
+  - Backend:
+      - backend/index.md
+      - Technik:
+          - Registry und Modulgrenze: backend/registry.md
+          - Verbindungen: backend/verbindungen.md
+          - MCP-Verbindungen: backend/mcp-verbindungen.md
+          - Zeitpläne: backend/zeitplaene.md
+          - Ereignisse und Webhooks: backend/ereignisse.md
+          - Portal-Konten: backend/portal-konten.md
+          - Fehler melden: backend/fehler-melden.md
+          - Datenmodell: backend/datenmodell.md
+          - Einstellungen und Sicherung: backend/einstellungen-und-sicherung.md
+          - Verlauf und Papierkorb: backend/verlauf-und-papierkorb.md
+          - Schnittstellen – API und MCP: backend/schnittstellen.md
+          - Anmeldung über OIDC: backend/anmeldung.md
+          - Module verwalten: backend/module-verwalten.md
+          - Erweiterungen des Core: backend/erweiterungen.md
+          - Leistung mit großen Daten: backend/leistung.md
+      - Entwicklung: backend/entwicklung.md
+      - Betrieb auf einem Server: backend/betrieb.md
+  - Roadmap:
+      - roadmap/index.md
+      - v1.3.10:
+          - roadmap/v1-3-10/index.md
+          - Rust im Core: roadmap/v1-3-10/rust.md
+      - v1.3.9: roadmap/v1-3-9/index.md
+      - v1.3.8: roadmap/v1-3-8/index.md
+      - v1.3.7: roadmap/v1-3-7/index.md
+      - v1.3.6: roadmap/v1-3-6/index.md
+      - v1.3.5: roadmap/v1-3-5/index.md
+      - v1.3.4: roadmap/v1-3-4/index.md
+      - v1.3.3: roadmap/v1-3-3/index.md
+      - v1.3.2:
+          - roadmap/v1-3-2/index.md
+          - Core und WebSuite trennen: roadmap/v1-3-2/core-und-websuite.md
+          - Datenzugriff der Module: roadmap/v1-3-2/datenzugriff.md
+          - Voll-Sicherung: roadmap/v1-3-2/voll-sicherung.md
+          - Einzel-Updates: roadmap/v1-3-2/einzel-updates.md
+          - Sicherheitshinweise: roadmap/v1-3-2/sicherheitshinweise.md
+          - Blockeditor: roadmap/v1-3-2/blockeditor.md
+      - v1.3.1:
+          - roadmap/v1-3-1/index.md
+          - Links und Apps: roadmap/v1-3-1/links.md
+      - v1.3:
+          - roadmap/v1-3/index.md
+          - WebSuite zusammenführen: roadmap/v1-3/websuite.md
+          - Module aus eigenen Repositories: roadmap/v1-3/repositories.md
+          - "Update-Kanäle: Alpha, Business, Community": roadmap/v1-3/kanaele.md
+          - "Editionen: Community und Business": roadmap/v1-3/editionen.md
+          - Rechte normaler Benutzer: roadmap/v1-3/rechte.md
+          - Lizenzen, Einrichtung und zwei Sprachen: roadmap/v1-3/lizenz-und-sprachen.md
+          - Testversion (Demo-Modus): roadmap/v1-3/testversion.md
+          - Demo auf dem eigenen Server: roadmap/v1-3/demo-server.md
+          - "Apps: verbinden oder installieren": roadmap/v1-3/apps.md
+          - Ereignisse und Webhooks: roadmap/v1-3/ereignisse.md
+          - Ereignisspeicher: roadmap/v1-3/ereignisspeicher.md
+          - "Module für Aufgaben, Apps als Anbieter": roadmap/v1-3/anbieter.md
+      - v1.2: roadmap/v1-2/index.md
+      - v1.1:
+          - roadmap/v1-1/index.md
+          - Betrieb: roadmap/v1-1/betrieb.md
+      - v1.0.2: roadmap/v1-0-2/index.md
+      - v1.0.1: roadmap/v1-0-1/index.md
+      - v1.0:
+          - roadmap/v1-0/index.md
+          - Plugins: roadmap/v1-0/plugins.md
+      - v0.8: roadmap/v0-8/index.md
+      - v0.7:
+          - roadmap/v0-7/index.md
+          - Sicherheit: roadmap/v0-7/sicherheit.md
+      - v0.6:
+          - roadmap/v0-6/index.md
+          - Einstellungen neu bauen: roadmap/v0-6/einstellungen.md
+      - Bekannte Fehler: roadmap/bekannte-fehler.md

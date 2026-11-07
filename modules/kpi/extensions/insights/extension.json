@@ -1,0 +1,24 @@
+{
+  "name": "insights",
+  "module": "kpi",
+  "label": "Frappe Insights",
+  "label_en": "Frappe Insights",
+  "version": "0.1.0",
+  "stage": "beta",
+  "requires_core": ">=1.3,<2.0",
+  "requires_module": ">=0.1,<1.0",
+  "summary": "Diagramme und Kennzahlen aus Frappe Insights auf dem Dashboard, Insights-Dashboards in der Liste der Auswertungen, Warnungen per Webhook.",
+  "summary_en": "Charts and numbers from Frappe Insights on the dashboard, Insights dashboards in the list of reports, alerts via webhook.",
+  "description": "Frappe Insights wertet die Daten in Frappe aus (ERPNext, Helpdesk, Frappe CRM, eigene Datenbanken). Die Erweiterung holt die Diagramme, die in Insights für alle freigegeben sind, über die Verbindung des Moduls Frappe und zeigt sie als Widgets „Insights-Diagramm“ und „Insights-Kennzahl“ - gezeichnet von der WebSuite. Insights-Dashboards stehen in der Liste der Auswertungen; eine Warnung aus Insights (Kanal Webhook) wird ein Ereignis, auf das Automationen und Benachrichtigungen reagieren.",
+  "description_en": "Frappe Insights analyses the data in Frappe (ERPNext, Helpdesk, Frappe CRM, own databases). The extension fetches the charts shared with everyone in Insights through the connection of the Frappe module and shows them as widgets \"Insights chart\" and \"Insights number\", drawn by WebSuite. Insights dashboards appear in the list of reports; an alert from Insights (channel Webhook) becomes an event that automations and notifications react to.",
+  "icon": "ChartColumn",
+  "category": "KPI",
+  "author": "OpenMoto",
+  "depends_on": ["frappe"],
+  "permissions": ["network", "public"],
+  "npm_dependencies": [
+    "@lucide/svelte",
+    "svelte-sonner",
+    "layerchart"
+  ]
+}

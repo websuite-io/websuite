@@ -1,0 +1,18 @@
+[package]
+name = "modulstack_update"
+description = "Helfer des Update-Dienstes (root): Kanaele, Auftrag der App, Stand - statt python3 als root."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[[bin]]
+name = "modulstack-update-tool"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+modulstack_safe = { path = "../modulstack_safe" }

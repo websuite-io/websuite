@@ -1,0 +1,4 @@
+# Wem modulstack.app vertraut - Schluessel, die Kataloge (und spaeter Hinweise) signieren duerfen.
+# Format von ssh-keygen (ALLOWED SIGNERS): <name> namespaces="<zweck>" <oeffentlicher schluessel>
+# Den eigenen eintragen (Anleitung: docs/backend/module-verwalten.md#katalog-signieren), etwa:
+# release@websuite namespaces="modulstack-katalog" ssh-ed25519 AAAAC3Nza... release@websuite

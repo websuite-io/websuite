@@ -1,0 +1,7 @@
+{
+  "version": "1.0.0",
+  "name": "WebSuite: Ticket zwei Tage ohne Antwort – Erinnerung",
+  "needs": ["tickets"],
+  "events": [],
+  "setup": ["smtp", "team"]
+}

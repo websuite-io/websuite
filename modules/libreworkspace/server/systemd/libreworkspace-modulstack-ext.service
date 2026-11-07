@@ -1,0 +1,16 @@
+[Unit]
+Description=Libre Workspace - Erweiterung fuer modulstack.app (WebSuite)
+# Neben dem Portal, nicht in ihm: Datenbank und Warteschlange sind dieselben.
+# Nach Docker: mit MODULSTACK_EXT_BIND_DOCKER hoert der Dienst auch auf der Docker-Bruecke.
+After=network.target libre-workspace-portal.service docker.service
+Wants=libre-workspace-portal.service
+
+[Service]
+Type=simple
+User=root
+ExecStart=/usr/lib/libre-workspace-modulstack/bin/libreworkspace-modulstack-ext
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

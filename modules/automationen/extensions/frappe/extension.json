@@ -1,0 +1,19 @@
+{
+  "name": "frappe",
+  "module": "automationen",
+  "label": "Frappe",
+  "version": "0.1.0",
+  "stage": "beta",
+  "requires_core": ">=1.3,<2.0",
+  "requires_module": ">=0.3,<1.0",
+  "summary": "Die Automationen aus Frappe (ERPNext, CRM, Helpdesk) sehen und schalten; Frappe als Auslöser und Ziel eigener Regeln",
+  "summary_en": "See and switch the automations in Frappe (ERPNext, CRM, Helpdesk); Frappe as trigger and target of your own rules",
+  "description": "Zeigt Benachrichtigungen, Zuweisungsregeln, Wiederholungen, Workflows, Server-Skripte und Zeitpläne aus Frappe neben den anderen Automationen. Legt Webhooks in Frappe an, damit Ereignisse dort (Rechnung gebucht, Ticket angelegt) als Ereignisse in der WebSuite ankommen, und bietet Aktionen für eigene Regeln: Dokument anlegen, Feld ändern, buchen, kommentieren.",
+  "description_en": "Shows notifications, assignment rules, auto repeats, workflows, server scripts and scheduled jobs from Frappe next to the other automations. Creates webhooks in Frappe so that events there (invoice submitted, ticket created) arrive as events in WebSuite, and offers actions for your own rules: create document, set field, submit, comment.",
+  "icon": "Workflow",
+  "category": "Automationen",
+  "author": "OpenMoto",
+  "depends_on": ["frappe"],
+  "permissions": ["network", "public"],
+  "npm_dependencies": ["@lucide/svelte", "svelte-sonner"]
+}

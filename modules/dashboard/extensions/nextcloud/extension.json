@@ -1,0 +1,18 @@
+{
+  "name": "nextcloud",
+  "module": "dashboard",
+  "label": "Deck-Aufgaben",
+  "label_en": "Deck tasks",
+  "version": "0.1.0",
+  "requires_core": ">=1.3,<2.0",
+  "requires_module": ">=0.1,<1.0",
+  "summary": "Die Karten eines Boards aus Nextcloud Deck auf dem Dashboard – wahlweise nur die mir zugewiesenen, mit Fälligkeit.",
+  "summary_en": "The cards of a Nextcloud Deck board on the dashboard – optionally only those assigned to me, with due dates.",
+  "description": "Liest über die Verbindung „Nextcloud“ (Einstellungen → Verbindungen → Dienste) und schreibt nichts. Unabhängig von den Tickets: wer Deck nur für Aufgaben nutzt, braucht das Ticket-Modul nicht.",
+  "description_en": "Reads through the “Nextcloud” connection (Settings → Connections → Services) and writes nothing. Independent of tickets: whoever uses Deck only for tasks does not need the tickets module.",
+  "icon": "Kanban",
+  "category": "Dashboard",
+  "author": "OpenMoto",
+  "permissions": ["network"],
+  "npm_dependencies": ["@lucide/svelte"]
+}

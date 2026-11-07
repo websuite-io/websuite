@@ -1,0 +1,14 @@
+{
+  "name": "doku",
+  "label": "Doku",
+  "label_en": "Docs",
+  "version": "0.1.0",
+  "stage": "beta",
+  "requires_core": ">=1.0.2,<2.0",
+  "kind": "app",
+  "depends_on": [],
+  "permissions": [],
+  "npm_dependencies": ["@lucide/svelte"],
+  "extension_points": [],
+  "public_api": []
+}

@@ -1,0 +1,11 @@
+{
+  "trigger": "event",
+  "event": "frappe.hd_ticket.after_insert",
+  "conditions": [],
+  "action": "email",
+  "config": {
+    "to": "{installer_email}",
+    "subject": "Neues Ticket {name} im Helpdesk: {subject}",
+    "text": "Von {raised_by}, Status {status}, Priorität {priority}."
+  }
+}

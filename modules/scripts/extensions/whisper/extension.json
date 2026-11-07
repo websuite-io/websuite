@@ -1,0 +1,16 @@
+{
+  "name": "whisper",
+  "module": "scripts",
+  "label": "Erkennung auf dem Gerät (Whisper)",
+  "label_en": "On-device recognition (Whisper)",
+  "version": "0.1.0",
+  "requires_core": ">=1.3,<2.0",
+  "requires_module": ">=0.12,<2.0",
+  "summary": "Spracherkennung, die auf diesem Rechner läuft – ohne Server, auch in Firefox. Lädt beim ersten Gebrauch ein Modell (40–250 MB).",
+  "summary_en": "Speech recognition that runs on this computer – no server, works in Firefox too. Downloads a model on first use (40–250 MB).",
+  "icon": "Headphones",
+  "category": "Skript",
+  "author": "OpenMoto",
+  "permissions": [],
+  "npm_dependencies": ["@huggingface/transformers"]
+}

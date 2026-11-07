@@ -1,0 +1,54 @@
+{
+  "nodes": [
+    {
+      "id": "a04f8d42-6e95-4a99-9d4e-5b1c5a4e0001",
+      "name": "Werktags um 9",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0],
+      "parameters": {"rule": {"interval": [{"field": "cronExpression", "expression": "0 9 * * 1-5"}]}}
+    },
+    {
+      "id": "a04f8d42-6e95-4a99-9d4e-5b1c5a4e0002",
+      "name": "Offene Tickets ohne Antwort",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 0],
+      "credentials": {"httpHeaderAuth": {"id": "__CREDENTIAL_ID__", "name": "__CREDENTIAL_NAME__"}},
+      "parameters": {
+        "url": "__WEBSUITE_URL__/api/db/tickets_tickets",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {"name": "status", "value": "eq.open"},
+            {"name": "updated_at", "value": "=lt.{{ $now.minus({ days: 2 }).toISO() }}"},
+            {"name": "limit", "value": "200"}
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a04f8d42-6e95-4a99-9d4e-5b1c5a4e0003",
+      "name": "Team erinnern",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [480, 0],
+      "parameters": {
+        "fromEmail": "websuite@example.org",
+        "toEmail": "team@example.org",
+        "subject": "=Ticket {{ $json.display_id }} wartet seit zwei Tagen: {{ $json.title }}",
+        "emailFormat": "text",
+        "text": "=Ticket {{ $json.display_id }}: {{ $json.title }}\nOrganisation: {{ $json.organization_name || '–' }}\nZuletzt geändert: {{ $json.updated_at }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Werktags um 9": {"main": [[{"node": "Offene Tickets ohne Antwort", "type": "main", "index": 0}]]},
+    "Offene Tickets ohne Antwort": {"main": [[{"node": "Team erinnern", "type": "main", "index": 0}]]}
+  },
+  "settings": {"executionOrder": "v1"}
+}

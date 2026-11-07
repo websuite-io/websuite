@@ -1,0 +1,17 @@
+{
+  "name": "nocodb",
+  "module": "projekte",
+  "label": "Aus NocoDB übernehmen",
+  "label_en": "Import from NocoDB",
+  "version": "0.1.0",
+  "requires_core": ">=1.3,<2.0",
+  "requires_module": ">=0.4,<1.0",
+  "depends_on": ["leistungen"],
+  "summary": "Projekte aus dem NocoDB-Spiegel des CRM übernehmen, mit ihrer Nummer PR{Id}, Organisation und Produkt (Befehl projekte_nocodb_import).",
+  "summary_en": "Import projects from the CRM's NocoDB mirror with their number PR{Id}, organisation and product (command projekte_nocodb_import).",
+  "icon": "Database",
+  "category": "Projekte",
+  "author": "OpenMoto",
+  "permissions": ["db"],
+  "npm_dependencies": []
+}

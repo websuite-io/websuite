@@ -1,0 +1,23 @@
+{
+  "name": "demo",
+  "label": "Demo",
+  "label_en": "Demo",
+  "version": "0.1.0",
+  "stage": "beta",
+  "requires_core": ">=1.3,<2.0",
+  "kind": "app",
+  "access": "admin",
+  "depends_on": [],
+  "permissions": [
+    "db",
+    "public"
+  ],
+  "npm_dependencies": [
+    "@lucide/svelte",
+    "svelte-sonner"
+  ],
+  "extension_points": [
+    "demo.settings"
+  ],
+  "public_api": []
+}

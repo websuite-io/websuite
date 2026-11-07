@@ -1,0 +1,13 @@
+# Das Image selbst bauen statt laden - aus der Wurzel des Repositorys (braucht etwa 4 GB Speicher):
+#   docker compose -f compose.yaml -f compose.build.yaml build
+#   docker compose -f compose.yaml -f compose.build.yaml up -d
+services:
+  websuite:
+    image: ${WEBSUITE_IMAGE:-websuite:local}
+    pull_policy: build
+    build:
+      context: ../../..
+      dockerfile: products/websuite/docker/Containerfile
+  websuite-scheduler:
+    image: ${WEBSUITE_IMAGE:-websuite:local}
+    pull_policy: never

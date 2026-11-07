@@ -1,0 +1,27 @@
+[package]
+name = "modulstack_native"
+description = "Die Grenze zwischen Python und Rust im Core (PyO3): ruft modulstack_safe, faengt Panics."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+# Nur Teil des Core, nie auf crates.io.
+publish = false
+
+[lib]
+name = "modulstack_native"
+crate-type = ["cdylib"]
+
+# Nicht die Lints des Workspace: PyO3 erzeugt an der Grenze `unsafe`. Hier ist es nur verboten,
+# selbst welches zu schreiben (`deny` statt `forbid`, damit die erzeugten Stellen es duerfen).
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+
+[dependencies]
+modulstack_safe = { path = "../modulstack_safe" }
+pyo3 = { version = "0.30.1", features = ["extension-module", "abi3-py313"] }

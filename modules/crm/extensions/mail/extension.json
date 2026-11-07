@@ -1,0 +1,20 @@
+{
+  "name": "mail",
+  "module": "crm",
+  "label": "Mails im CRM",
+  "label_en": "Mails in the CRM",
+  "version": "0.1.0",
+  "stage": "beta",
+  "requires_core": ">=1.3,<2.0",
+  "requires_module": ">=0.8,<1.0",
+  "summary": "Mails eines Kunden an seiner Organisation: neue Mails werden nach Absender (Kontakt, Adresse, Domain) zugeordnet, von Hand auch in der App Mail.",
+  "summary_en": "A customer's mails at their organisation: new mails are assigned by sender (contact, address, domain), by hand also in the Mail app.",
+  "icon": "Mail",
+  "category": "CRM",
+  "author": "OpenMoto",
+  "depends_on": ["mail"],
+  "permissions": ["db"],
+  "npm_dependencies": [
+    "@lucide/svelte"
+  ]
+}

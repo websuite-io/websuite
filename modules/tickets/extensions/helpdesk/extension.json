@@ -1,0 +1,19 @@
+{
+  "name": "helpdesk",
+  "module": "tickets",
+  "label": "Frappe Helpdesk",
+  "version": "0.1.0",
+  "stage": "beta",
+  "requires_core": ">=1.0.2,<2.0",
+  "depends_on": ["frappe"],
+  "requires_module": ">=0.2,<1.0",
+  "summary": "Tickets mit Frappe Helpdesk: das Team arbeitet im Helpdesk, Kunden im Portal der WebSuite",
+  "summary_en": "Tickets with Frappe Helpdesk: the team works in Helpdesk, customers in the WebSuite portal",
+  "description": "Helpdesk ist die Quelle: Tickets der Kunden, deren Helpdesk-Kunde einer Organisation zugeordnet ist, stehen in der WebSuite und im Kunden-Portal, mit allen Antworten an den Kunden. Neue Tickets und Antworten aus dem Portal gehen sofort in den Helpdesk. Ein Knopf am Ticket öffnet es im Helpdesk.",
+  "description_en": "Helpdesk is the source: tickets of customers whose Helpdesk customer is assigned to an organisation appear in WebSuite and in the customer portal, with all replies to the customer. New tickets and replies from the portal go to Helpdesk immediately. A button on the ticket opens it in Helpdesk.",
+  "icon": "Headphones",
+  "category": "Tickets",
+  "author": "OpenMoto",
+  "permissions": ["network"],
+  "npm_dependencies": ["lucide-svelte", "svelte-sonner"]
+}

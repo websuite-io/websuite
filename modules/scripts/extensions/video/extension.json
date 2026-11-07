@@ -1,0 +1,19 @@
+{
+  "name": "video",
+  "module": "scripts",
+  "label": "Video und Teleprompter",
+  "label_en": "Video and teleprompter",
+  "version": "0.1.0",
+  "stage": "beta",
+  "requires_core": ">=1.3,<2.0",
+  "requires_module": ">=0.13,<2.0",
+  "summary": "Den Text als Teleprompter ablaufen lassen – im eigenen Tempo, gespiegelt, groß – und sich dabei mit der Kamera aufnehmen.",
+  "summary_en": "Run the text as a teleprompter – at your own pace, mirrored, large – and record yourself with the camera while you read.",
+  "description": "Ein weiterer Modus am Skript: Der Text läuft von unten nach oben, das Tempo stellst du in Wörtern pro Minute ein, die Schrift wird so groß wie nötig, und für eine Spiegelscheibe lässt er sich spiegeln. Bedienen geht mit der Leertaste und den Pfeiltasten. Die Kamera geht erst an, wenn du zustimmst; die Aufnahme bleibt auf dem Gerät, bis du sie hochlädst, und dann sieht sie nur du.",
+  "description_en": "Another mode on the script: the text runs from bottom to top, you set the pace in words per minute, the font gets as large as needed, and it can be mirrored for a beam-splitter glass. Space and the arrow keys control it. The camera only turns on once you agree; the recording stays on the device until you upload it, and then only you can see it.",
+  "icon": "Mic",
+  "category": "Skript",
+  "author": "OpenMoto",
+  "permissions": ["media"],
+  "npm_dependencies": ["@lucide/svelte", "svelte-sonner"]
+}

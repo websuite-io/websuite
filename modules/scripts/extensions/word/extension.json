@@ -1,0 +1,16 @@
+{
+  "name": "word",
+  "module": "scripts",
+  "label": "Word",
+  "label_en": "Word",
+  "version": "0.1.0",
+  "requires_core": ">=1.3,<2.0",
+  "requires_module": ">=0.12,<2.0",
+  "summary": "Skripte aus Word-Dateien (.docx) einlesen, neue Fassungen aus Word übernehmen und als Word-Datei exportieren.",
+  "summary_en": "Read scripts from Word files (.docx), take new versions from Word and export them as Word files.",
+  "icon": "FileText",
+  "category": "Skript",
+  "author": "OpenMoto",
+  "permissions": [],
+  "npm_dependencies": ["jszip", "@xmldom/xmldom"]
+}

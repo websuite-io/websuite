@@ -1,0 +1,18 @@
+{
+  "name": "bausteine",
+  "module": "kundenportal",
+  "label": "Bausteine im Portal",
+  "label_en": "Assets in the portal",
+  "version": "0.1.0",
+  "stage": "beta",
+  "requires_core": ">=1.3,<2.0",
+  "requires_module": ">=0.6,<2.0",
+  "depends_on": ["projekte"],
+  "summary": "Das Team gibt die Fragen eines Bausteins (etwa Zielgruppe, Logo) frei, der Kunde beantwortet sie im Portal unter „Fragen für Sie“ und schickt sie an das Team. Braucht die Bausteine der Projekte.",
+  "summary_en": "The team shares the questions of an asset (such as target group, logo); the customer answers them in the portal under “Questions for you” and sends them to the team. Needs the assets of the projects.",
+  "icon": "ListChecks",
+  "category": "Kunden-Portal",
+  "author": "OpenMoto",
+  "permissions": ["portal"],
+  "npm_dependencies": ["@lucide/svelte", "svelte-sonner"]
+}

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="de" style="%sveltekit.env.PUBLIC_BRAND_STYLE%">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/png" href="%sveltekit.assets%/favicon.png?v=%sveltekit.env.PUBLIC_BRAND_VERSION%" />
+    <link rel="apple-touch-icon" href="%sveltekit.assets%/apple-touch-icon.png?v=%sveltekit.env.PUBLIC_BRAND_VERSION%" />
+    <!--
+      Installierbar, aber ohne Offline-Betrieb: Manifest und Symbole ja, ein
+      Service Worker nein - die Shell meldet vorhandene sogar ab. So kann der
+      Startbildschirm nie eine veraltete Fassung zeigen. Core 0.8.
+    -->
+    <link rel="manifest" href="%sveltekit.assets%/manifest.webmanifest?v=%sveltekit.env.PUBLIC_BRAND_VERSION%" />
+    <meta name="theme-color" content="#f4f4f4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#181614" media="(prefers-color-scheme: dark)" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="%sveltekit.env.PUBLIC_BRAND_NAME%" />
+    <title>%sveltekit.env.PUBLIC_BRAND_NAME%</title>
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    %sveltekit.head%
+    <script>
+      /*
+       * Thema und Akzent vor dem ersten Zeichnen setzen.
+       *
+       * Beides lag bisher in `onMount`, also blitzte bei jedem Laden kurz das
+       * helle Design auf, bevor das dunkle griff. Das ist der einzige Ort, an
+       * dem das früh genug geht - deshalb hier, klein und ohne Abhängigkeiten.
+       */
+      (() => {
+        try {
+          /*
+           * Die Helligkeit kennt drei Werte, nicht zwei.
+           *
+           * `system` ist eine echte Wahl und nicht die Abwesenheit einer: wer
+           * einmal hell oder dunkel gedrückt hat, muss zurückkommen können.
+           * Ein fehlender Wert bedeutet dasselbe wie `system` - so ist der
+           * erste Besuch derselbe Fall wie „folge dem System".
+           *
+           * Muss zeichengleich zu `resolveMode` in `stores/theme.ts` bleiben;
+           * ein Test führt dieses Skript aus und vergleicht beide.
+           */
+          const theme = localStorage.getItem('theme');
+          const dark =
+            theme === 'dark' ||
+            ((theme === 'system' || !theme) &&
+              matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) document.documentElement.classList.add('dark');
+
+          /*
+           * Die Hintergrundfarbe fuer das *erste* Zeichnen.
+           *
+           * Seit der Umstellung auf eine Einzelseiten-Anwendung traegt die
+           * ausgelieferte Huelle keinen `<link rel="stylesheet">` mehr - das CSS
+           * kommt erst, wenn das JavaScript laeuft. Bis dahin waere die Seite
+           * weiss, auch im Dunkelmodus: ein Aufblitzen genau der Art, die dieses
+           * Skript sonst verhindert.
+           *
+           * Deshalb hier zwei literale Werte statt `var(--background)` - die
+           * Variable gibt es in diesem Moment noch nicht. Dass sie zu `app.css`
+           * passen, prueft `designBootstrap.test.ts`; driften sie, faellt es
+           * dort auf und nicht erst im Betrieb.
+           */
+          document.documentElement.style.backgroundColor = dark
+            ? 'oklch(0.2 0.007 264)'
+            : 'oklch(0.955 0.005 264)';
+
+          const accent = localStorage.getItem('accent');
+          if (accent) document.documentElement.dataset.accent = accent;
+
+          /*
+           * Die Sprache - fuer `lang` und damit fuer Vorlesen und Silbentrennung.
+           * Die Texte selbst setzt die App (`core/frontend/i18n/`); muss zu
+           * `resolveLocale` passen: gewaehlt, sonst Browser, Deutsch nur fuer Deutsch.
+           */
+          const language = localStorage.getItem('language');
+          document.documentElement.lang =
+            language === 'de' || language === 'en'
+              ? language
+              : (navigator.language || 'de').toLowerCase().startsWith('de')
+                ? 'de'
+                : 'en';
+
+          /*
+           * Das eigene Design.
+           *
+           * Es liegt am Server, aber darauf kann hier niemand warten - deshalb
+           * die Kopie im Browser. `?design=aus` überspringt sie: wer sich mit
+           * freiem CSS die Oberfläche unbrauchbar gemacht hat, kommt so wieder
+           * an die Einstellungen.
+           */
+          if (new URLSearchParams(location.search).get('design') !== 'aus') {
+            const raw = localStorage.getItem('design-theme');
+            if (raw) {
+              const theme = JSON.parse(raw);
+              // Muss zeichengleich zu `themeToCss` bleiben; ein Test führt
+              // dieses Skript aus und vergleicht beide Ergebnisse.
+              //
+              // Die eine erlaubte Abweichung: Werte aus der Zeit vor oklch()
+              // werden übersprungen. Hier liegt der rohe Speicherstand, nicht
+              // der von `normalizeTheme` umgerechnete - und ein blosses
+              // Tripel wäre heute kein gültiger Farbwert mehr. Übersprungen
+              // greift für einen Augenblick die Vorgabe, bis die App das
+              // Design umgerechnet neu einhängt; stehengelassen wäre der
+              // Token dauerhaft kaputt.
+              const alt = /^-?[\d.]+(deg)?\s+-?[\d.]+%\s+-?[\d.]+%$/;
+              const decl = (o) =>
+                Object.entries(o || {})
+                  .filter(([, v]) => v !== '' && v != null && !alt.test(String(v).trim()))
+                  .map(([k, v]) => '  --' + k + ': ' + v + ';')
+                  .join('\n');
+              const parts = [];
+              const base = decl(theme.base);
+              const light = decl(theme.light);
+              const dark = decl(theme.dark);
+              if (base) parts.push(':root {\n' + base + '\n}');
+              // `:not(.dark)`, damit eine helle Farbe nicht im Dunkeln gilt -
+              // siehe die Begründung in `utils/designTokens.ts`.
+              if (light) parts.push(':root:not(.dark) {\n' + light + '\n}');
+              if (dark) parts.push('.dark {\n' + dark + '\n}');
+              if (theme.base && theme.base['font-size-base'])
+                parts.push('html {\n  font-size: ' + theme.base['font-size-base'] + ';\n}');
+              if (theme.css && theme.css.trim()) parts.push(theme.css.trim());
+
+              if (parts.length) {
+                const style = document.createElement('style');
+                style.id = 'modulstack-design';
+                style.textContent = parts.join('\n\n');
+                document.head.append(style);
+              }
+            }
+          }
+        } catch {
+          /* Privates Fenster, blockierte Speicherung: dann eben die Vorgaben. */
+        }
+      })();
+    </script>
+  </head>
+  <body data-sveltekit-preload-data="hover">
+    <div style="display: contents">%sveltekit.body%</div>
+  </body>
+</html>

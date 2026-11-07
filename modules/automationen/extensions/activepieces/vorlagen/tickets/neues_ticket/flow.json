@@ -1,0 +1,38 @@
+{
+  "trigger": {
+    "name": "trigger",
+    "type": "PIECE_TRIGGER",
+    "displayName": "Ticket angelegt",
+    "settings": {
+      "pieceName": "@activepieces/piece-webhook",
+      "pieceVersion": "~0.1.42",
+      "triggerName": "catch_webhook",
+      "input": {
+        "authType": "none"
+      },
+      "propertySettings": {}
+    },
+    "nextAction": {
+      "name": "step_1",
+      "type": "PIECE",
+      "displayName": "Team benachrichtigen",
+      "settings": {
+        "pieceName": "@activepieces/piece-smtp",
+        "pieceVersion": "~0.4.9",
+        "actionName": "send-email",
+        "input": {
+          "auth": "{{connections['smtp']}}",
+          "from": "websuite@example.org",
+          "to": [
+            "team@example.org"
+          ],
+          "subject": "Neues Ticket {{trigger.body.data.number}}: {{trigger.body.data.title}}",
+          "body_type": "plain_text",
+          "body": "Neues Ticket {{trigger.body.data.number}}: {{trigger.body.data.title}}\n\nOrganisation: {{trigger.body.data.organization_name || '–'}}\nPriorität: {{trigger.body.data.priority}}\nVom Kunden: {{trigger.body.data.from_customer ? 'ja' : 'nein'}}",
+          "attachments": []
+        },
+        "propertySettings": {}
+      }
+    }
+  }
+}

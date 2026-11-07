@@ -1,0 +1,19 @@
+{
+  "name": "frappe_crm",
+  "module": "crm",
+  "label": "Frappe CRM",
+  "version": "0.2.0",
+  "stage": "beta",
+  "requires_core": ">=1.0.2,<2.0",
+  "depends_on": ["frappe"],
+  "requires_module": ">=0.9,<1.0",
+  "summary": "Das CRM nach Frappe CRM spiegeln: Pipeline, E-Mail und Aufgaben dort, geführt wird in der WebSuite",
+  "summary_en": "Mirror the CRM to Frappe CRM: pipeline, email and tasks there, managed in WebSuite",
+  "description": "Die WebSuite bleibt die Quelle: Organisationen und Kontakte gehen nach Frappe CRM, dazu je Organisation ein Deal mit ihrem Status (die Status der WebSuite sind die Pipeline). Wer einen Deal in der Pipeline von Frappe CRM verschiebt, ändert den Status der Organisation in der WebSuite. Knöpfe an der Organisation öffnen sie und ihren Deal in Frappe CRM.",
+  "description_en": "WebSuite stays the source: organisations and contacts go to Frappe CRM, plus one deal per organisation with its status (WebSuite's statuses are the pipeline). Moving a deal in the Frappe CRM pipeline changes the organisation's status in WebSuite. Buttons on the organisation open it and its deal in Frappe CRM.",
+  "icon": "Building2",
+  "category": "CRM",
+  "author": "OpenMoto",
+  "permissions": ["network"],
+  "npm_dependencies": ["lucide-svelte", "svelte-sonner"]
+}

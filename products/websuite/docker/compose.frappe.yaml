@@ -1,0 +1,183 @@
+# WebSuite mit ERPNext: eine Frappe-Instanz (ERPNext, HRMS, Helpdesk, Frappe CRM, Insights) im
+# selben Compose-Projekt, im selben Netz - und WebSuite verbindet sich beim Start von selbst.
+#
+# Start:   docker compose -f compose.yaml -f compose.frappe.yaml up -d
+#          (oder in .env: COMPOSE_FILE=compose.yaml:compose.frappe.yaml, dann nur docker compose up -d)
+# Stand:   docker compose -f compose.yaml -f compose.frappe.yaml logs -f frappe-create-site
+#
+# Beim ersten Start legt `frappe-create-site` die Site an, installiert FRAPPE_APPS, schliesst die
+# Einrichtung ohne Assistent ab (Firma FRAPPE_COMPANY mit Kontenrahmen FRAPPE_CHART_OF_ACCOUNTS) und
+# erzeugt fuer den Dienstbenutzer `FRAPPE_SERVICE_USER` einen API-Schluessel. Der liegt im Volume
+# `frappe-keys` - Frappe schreibt ihn, WebSuite liest ihn (nur lesend eingehaengt) und legt damit
+# die Verbindung `frappe` an (Einstellungen → Module → Frappe). Das dauert beim ersten Mal 10-20
+# Minuten; WebSuite laeuft derweil schon und verbindet sich, sobald der Schluessel da ist.
+#
+# Frappe im Browser: http://localhost:${FRAPPE_PORT} (Vorgabe 8095) oder mit dem Profil `proxy`
+# https://FRAPPE_DOMAIN. Anmeldung: Administrator, Passwort FRAPPE_ADMIN_PASSWORD - leer: zufaellig,
+# steht im Protokoll von frappe-create-site.
+#
+# Speicher: ERPNext braucht 4 GB und mehr neben WebSuite.
+
+x-frappe: &frappe
+  image: ${FRAPPE_IMAGE:-forgejo.bit-tag.com/websuite-io/websuite-frappe:16}
+  pull_policy: missing
+  restart: unless-stopped
+  networks: [websuite]
+  volumes:
+    - frappe-sites:/home/frappe/frappe-bench/sites
+    - frappe-logs:/home/frappe/frappe-bench/logs
+
+x-after-config: &after-config
+  depends_on:
+    frappe-configurator:
+      condition: service_completed_successfully
+
+services:
+  # --- WebSuite: die Verbindung zu Frappe ---------------------------------------------------------
+  websuite:
+    environment:
+      # Wie WebSuite Frappe erreicht (intern, im Netz websuite) und wohin der Browser geht.
+      WEBSUITE_FRAPPE_URL: http://frappe-frontend:8080
+      WEBSUITE_FRAPPE_PUBLIC_URL: ${FRAPPE_URL:-}
+      WEBSUITE_FRAPPE_DOMAIN: ${FRAPPE_DOMAIN:-}
+      WEBSUITE_FRAPPE_PORT: ${FRAPPE_PORT:-8095}
+      WEBSUITE_FRAPPE_KEY_FILE: /run/frappe/websuite.json
+    volumes:
+      - frappe-keys:/run/frappe:ro
+
+  # Mit dem Profil `proxy`: Caddy fuer beide Namen (WEBSUITE_DOMAIN und FRAPPE_DOMAIN).
+  websuite-proxy:
+    command: [caddy, run, --adapter, caddyfile, --config, /etc/caddy/Caddyfile]
+    configs:
+      - source: proxy-caddyfile
+        target: /etc/caddy/Caddyfile
+
+  # --- Frappe ---------------------------------------------------------------------------------
+  frappe-configurator:
+    <<: *frappe
+    restart: "no"
+    entrypoint: [bash, -c]
+    command:
+      - >
+        ls -1 apps > sites/apps.txt;
+        bench set-config -g db_host frappe-db;
+        bench set-config -gp db_port 3306;
+        bench set-config -g redis_cache redis://frappe-redis-cache:6379;
+        bench set-config -g redis_queue redis://frappe-redis-queue:6379;
+        bench set-config -g redis_socketio redis://frappe-redis-queue:6379;
+        bench set-config -gp socketio_port 9000;
+    depends_on:
+      frappe-db:
+        condition: service_healthy
+      frappe-redis-cache:
+        condition: service_started
+      frappe-redis-queue:
+        condition: service_started
+
+  frappe-create-site:
+    <<: [*frappe, *after-config]
+    restart: "no"
+    entrypoint: [bash, /usr/local/bin/create-site.sh]
+    volumes:
+      - frappe-sites:/home/frappe/frappe-bench/sites
+      - frappe-logs:/home/frappe/frappe-bench/logs
+      - frappe-keys:/home/frappe/keys
+    environment:
+      DB_HOST: frappe-db
+      DB_ROOT_PASSWORD: ${FRAPPE_DB_PASSWORD:-frappe-db-intern}
+      REDIS_CACHE: frappe-redis-cache:6379
+      REDIS_QUEUE: frappe-redis-queue:6379
+      ADMIN_PASSWORD: ${FRAPPE_ADMIN_PASSWORD:-}
+      INSTALL_APPS: ${FRAPPE_APPS:-erpnext,hrms,helpdesk,crm,insights}
+      TIME_ZONE: ${FRAPPE_TIMEZONE:-Europe/Berlin}
+      LANGUAGE: ${FRAPPE_LANGUAGE:-de}
+      FRAPPE_COMPANY: ${FRAPPE_COMPANY:-Meine Firma}
+      FRAPPE_COMPANY_ABBR: ${FRAPPE_COMPANY_ABBR:-}
+      FRAPPE_COUNTRY: ${FRAPPE_COUNTRY:-Germany}
+      FRAPPE_CURRENCY: ${FRAPPE_CURRENCY:-EUR}
+      FRAPPE_TIMEZONE: ${FRAPPE_TIMEZONE:-Europe/Berlin}
+      FRAPPE_LANGUAGE: ${FRAPPE_LANGUAGE:-de}
+      FRAPPE_CHART_OF_ACCOUNTS: ${FRAPPE_CHART_OF_ACCOUNTS:-SKR03 mit Kontonummern}
+      SERVICE_USER: ${FRAPPE_SERVICE_USER:-websuite@websuite.local}
+      SERVICE_KEY_FILE: /home/frappe/keys/websuite.json
+
+  frappe-backend:
+    <<: [*frappe, *after-config]
+
+  frappe-frontend:
+    <<: *frappe
+    command: [nginx-entrypoint.sh]
+    environment:
+      BACKEND: frappe-backend:8000
+      SOCKETIO: frappe-websocket:9000
+      FRAPPE_SITE_NAME_HEADER: frontend
+      UPSTREAM_REAL_IP_ADDRESS: 127.0.0.1
+      UPSTREAM_REAL_IP_HEADER: X-Forwarded-For
+      UPSTREAM_REAL_IP_RECURSIVE: "off"
+      PROXY_READ_TIMEOUT: 120
+      CLIENT_MAX_BODY_SIZE: 50m
+    ports:
+      # Nur an 127.0.0.1: davor steht ein Proxy (oder das Profil proxy). Direkt: FRAPPE_BIND=0.0.0.0
+      - "${FRAPPE_BIND:-127.0.0.1}:${FRAPPE_PORT:-8095}:8080"
+    depends_on: [frappe-backend, frappe-websocket]
+
+  frappe-websocket:
+    <<: [*frappe, *after-config]
+    command: [node, /home/frappe/frappe-bench/apps/frappe/socketio.js]
+
+  frappe-queue-short:
+    <<: [*frappe, *after-config]
+    command: [bench, worker, --queue, "short,default"]
+
+  frappe-queue-long:
+    <<: [*frappe, *after-config]
+    command: [bench, worker, --queue, "long,default,short"]
+
+  frappe-scheduler:
+    <<: [*frappe, *after-config]
+    command: [bench, schedule]
+
+  frappe-db:
+    image: ${FRAPPE_DB_IMAGE:-mariadb:11.8}
+    restart: unless-stopped
+    networks: [websuite]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      start_period: 10s
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci, --skip-character-set-client-handshake]
+    environment:
+      MARIADB_ROOT_PASSWORD: ${FRAPPE_DB_PASSWORD:-frappe-db-intern}
+    volumes:
+      - frappe-db:/var/lib/mysql
+
+  frappe-redis-cache:
+    image: ${FRAPPE_REDIS_IMAGE:-redis:7-alpine}
+    restart: unless-stopped
+    networks: [websuite]
+
+  frappe-redis-queue:
+    image: ${FRAPPE_REDIS_IMAGE:-redis:7-alpine}
+    restart: unless-stopped
+    networks: [websuite]
+    volumes:
+      - frappe-redis-queue:/data
+
+configs:
+  proxy-caddyfile:
+    content: |
+      ${WEBSUITE_DOMAIN:-localhost} {
+        reverse_proxy websuite:8080
+      }
+      ${FRAPPE_DOMAIN:-frappe.localhost} {
+        reverse_proxy frappe-frontend:8080
+      }
+
+volumes:
+  frappe-db:          # MariaDB von Frappe
+  frappe-sites:       # die Site (Einstellungen, hochgeladene Dateien)
+  frappe-logs:
+  frappe-redis-queue:
+  frappe-keys:        # der API-Schluessel der WebSuite - Frappe schreibt, WebSuite liest

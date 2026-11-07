@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+#
+# WebSuite neben Libre Workspace entfernen - Gegenstueck zu setup-modulstack.
+#
+#   sudo remove-modulstack [--purge] [--lang de|en]
+#
+# Nimmt Dienste, Caddy-Block und die Erweiterung von Libre Workspace weg; mit --purge auch Datenbank
+# und Daten. Den OIDC-Client „WebSuite" loescht man in Libre Workspace
+# (`libre-workspace-remove-oidc-client WebSuite`; das Add-on tut es in remove_websuite.sh).
+
+set -euo pipefail
+for arg in "$@"; do case "$arg" in de|en) [ "${prev:-}" = --lang ] && MODULSTACK_LANG="$arg" ;; esac; prev="$arg"; done
+
+# Sprache der Meldungen: --lang, sonst MODULSTACK_LANG (Umgebung oder Einstellungsdatei), sonst die
+# Shell; ohne Angabe Englisch.
+[ -n "${MODULSTACK_LANG:-}" ] || MODULSTACK_LANG="$(sed -n 's/^MODULSTACK_LANG="\{0,1\}\([a-z]*\).*/\1/p' /etc/modulstack/modulstack.env 2>/dev/null | head -1 || true)"
+case "${MODULSTACK_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}" in de*) MODULSTACK_LANG=de ;; *) MODULSTACK_LANG=en ;; esac
+export MODULSTACK_LANG
+m() { if [ "$MODULSTACK_LANG" = de ]; then printf '%s' "$1"; else printf '%s' "$2"; fi; }
+[ "$(id -u)" -eq 0 ] || { echo "$(m "Bitte als root (sudo) aufrufen." "Please run as root (sudo).")" >&2; exit 1; }
+[ -x /opt/modulstack/core/deploy/linux/uninstall.sh ] || { echo "$(m "WebSuite ist nicht installiert." "WebSuite is not installed.")" >&2; exit 1; }
+cp /opt/modulstack/core/deploy/linux/uninstall.sh /tmp/modulstack-uninstall.sh
+bash /tmp/modulstack-uninstall.sh --caddyfile /etc/caddy/Caddyfile "$@"
+rm -f /tmp/modulstack-uninstall.sh
+# Der Eintrag fuer das Portal in /etc/hosts (setup-modulstack, Anmeldung).
+sed -i '/# WebSuite: Portal lokal/d' /etc/hosts
+# Der Timer zum Aushaengen der Sicherung (setup-modulstack, Erweiterung).
+systemctl disable --now libreworkspace-modulstack-backups-cleanup.timer 2>/dev/null || true
+# Der Abschnitt in der Sicherung von Libre Workspace (setup-modulstack, Schritt 5).
+HOOK=/var/lib/libre-workspace/portal/stop_additional_services.sh
+[ -f "$HOOK" ] && sed -i '/^# >>> WebSuite/,/^# <<< WebSuite/d' "$HOOK"
+# Die Dumps nur mit --purge - sie sind dann die letzte Kopie der Daten.
+case " $* " in *" --purge "*) rm -rf /var/backups/websuite ;; esac
+# Die Erweiterung von Libre Workspace (setup-modulstack, Schritt 4): sie laeuft als root und
+# braucht die WebSuite nicht - ohne die WebSuite gibt es keinen Grund, sie laufen zu lassen.
+systemctl disable --now libreworkspace-modulstack-ext.service 2>/dev/null || true
+rm -f /etc/systemd/system/libreworkspace-modulstack-ext.service \
+  /etc/systemd/system/libreworkspace-modulstack-backups-cleanup.service \
+  /etc/systemd/system/libreworkspace-modulstack-backups-cleanup.timer
+rm -rf /etc/systemd/system/libreworkspace-modulstack-ext.service.d
+systemctl daemon-reload
+# Zuletzt der Ordner der Erweiterung - dieses Skript kann selbst darin liegen; bash liest es aus
+# der offenen Datei weiter.
+rm -rf /usr/lib/libre-workspace-modulstack

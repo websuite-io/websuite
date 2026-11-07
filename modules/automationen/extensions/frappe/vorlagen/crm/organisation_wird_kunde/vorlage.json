@@ -1,0 +1,7 @@
+{
+  "version": "1.0.0",
+  "name": "WebSuite: Organisation wird Kunde → Kunde in ERPNext",
+  "needs": ["crm"],
+  "events": ["crm.organization.status_changed"],
+  "setup": []
+}

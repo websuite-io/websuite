@@ -1,0 +1,81 @@
+{
+  "trigger": {
+    "name": "trigger",
+    "type": "PIECE_TRIGGER",
+    "displayName": "Montags um 8",
+    "settings": {
+      "pieceName": "@activepieces/piece-schedule",
+      "pieceVersion": "~0.1.22",
+      "triggerName": "cron_expression",
+      "input": {
+        "cronExpression": "0 8 * * 1",
+        "timezone": "Europe/Berlin"
+      },
+      "propertySettings": {}
+    },
+    "nextAction": {
+      "name": "step_1",
+      "type": "PIECE",
+      "displayName": "Offene Organisationen ohne Kontakt",
+      "settings": {
+        "pieceName": "@activepieces/piece-http",
+        "pieceVersion": "~0.11.19",
+        "actionName": "send_request",
+        "input": {
+          "method": "GET",
+          "url": "__WEBSUITE_URL__/api/db/crm_organizations",
+          "headers": {
+            "Authorization": "Bearer {{connections.websuite.secret_text}}"
+          },
+          "queryParams": {
+            "status": "in.(lead,quali_call,quali_call_followup,mehrwert_call,mehrwert_call_followup,closing_call,closing_call_followup)",
+            "last_contacted_at": "lt.{{new Date(Date.now() - 14 * 86400000).toISOString()}}",
+            "limit": "200"
+          },
+          "authType": "NONE",
+          "body_type": "none",
+          "failureMode": "continue_none"
+        },
+        "propertySettings": {}
+      },
+      "nextAction": {
+        "name": "step_2",
+        "type": "LOOP_ON_ITEMS",
+        "displayName": "Je Organisation",
+        "settings": {
+          "items": "{{step_1.body}}"
+        },
+        "firstLoopAction": {
+          "name": "step_3",
+          "type": "PIECE",
+          "displayName": "Erinnerung in die Chronik",
+          "settings": {
+            "pieceName": "@activepieces/piece-http",
+            "pieceVersion": "~0.11.19",
+            "actionName": "send_request",
+            "input": {
+              "method": "POST",
+              "url": "__WEBSUITE_URL__/api/db/crm_activities",
+              "headers": {
+                "Authorization": "Bearer {{connections.websuite.secret_text}}"
+              },
+              "queryParams": {},
+              "authType": "NONE",
+              "body_type": "json",
+              "failureMode": "continue_none",
+              "body": {
+                "data": {
+                  "organization_id": "{{step_2.item.id}}",
+                  "contact_id": "{{step_2.item.contact_id}}",
+                  "kind": "note",
+                  "summary": "Erinnerung: seit 14 Tagen kein Kontakt"
+                }
+              }
+            },
+            "propertySettings": {}
+          }
+        }
+      }
+    }
+  }
+}

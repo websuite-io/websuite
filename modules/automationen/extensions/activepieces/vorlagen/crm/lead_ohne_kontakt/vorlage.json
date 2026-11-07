@@ -1,0 +1,7 @@
+{
+  "version": "1.1.0",
+  "name": "WebSuite: Lead 14 Tage ohne Kontakt – Erinnerung",
+  "needs": ["crm"],
+  "events": [],
+  "setup": []
+}

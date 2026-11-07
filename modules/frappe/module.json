@@ -1,0 +1,34 @@
+{
+  "name": "frappe",
+  "label": "Frappe",
+  "label_en": "Frappe",
+  "version": "0.1.0",
+  "stage": "beta",
+  "requires_core": ">=1.3,<2.0",
+  "kind": "system",
+  "access": "admin",
+  "depends_on": [],
+  "permissions": [
+    "db",
+    "network"
+  ],
+  "npm_dependencies": [
+    "@lucide/svelte",
+    "svelte-sonner"
+  ],
+  "extension_points": [],
+  "public_api": [
+    "Denied",
+    "Duplicate",
+    "FrappeClient",
+    "FrappeError",
+    "NotConfigured",
+    "NotFound",
+    "Rejected",
+    "Unreachable",
+    "frappe_client",
+    "installed_apps",
+    "require_apps",
+    "required_apps"
+  ]
+}

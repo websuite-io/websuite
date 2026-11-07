@@ -1,0 +1,20 @@
+{
+  "name": "coach",
+  "module": "scripts",
+  "label": "KI-Coach",
+  "label_en": "AI coach",
+  "version": "0.1.0",
+  "stage": "beta",
+  "requires_core": ">=1.3.1,<2.0",
+  "requires_module": ">=0.13,<2.0",
+  "depends_on": ["ki"],
+  "summary": "Nach einem gesprochenen Durchgang sagt die KI, wo du vom Text abgewichen bist und was du üben solltest.",
+  "summary_en": "After a spoken run the AI tells you where you strayed from the text and what to practise.",
+  "description": "Ein Knopf unter der Auswertung der Sprechübung. An die KI geht nur der Wortvergleich: welche Wörter sicher, ungefähr oder gar nicht kamen, was zusätzlich gesagt wurde, Tempo und Dauer – nie der Ton und nie die Aufnahme. Gespeichert wird die Rückmeldung nicht. Nur mit dem Recht „KI benutzen“, mit eigener Bremse (3 je Minute, 40 am Tag).",
+  "description_en": "A button below the result of the speaking exercise. Only the word comparison goes to the AI: which words came out safely, roughly or not at all, what was said in addition, pace and duration – never the sound and never the recording. The feedback is not stored. Only with the right “Use the AI”, with its own rate limit (3 per minute, 40 per day).",
+  "icon": "Sparkles",
+  "category": "Skript",
+  "author": "OpenMoto",
+  "permissions": ["network"],
+  "npm_dependencies": ["@lucide/svelte", "svelte-sonner"]
+}

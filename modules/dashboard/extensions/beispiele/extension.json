@@ -1,0 +1,17 @@
+{
+  "name": "beispiele",
+  "module": "dashboard",
+  "label": "Beispiel-Widgets",
+  "label_en": "Sample widgets",
+  "version": "0.1.0",
+  "requires_core": ">=1.3,<2.0",
+  "requires_module": ">=0.1,<1.0",
+  "summary": "Kennzahl, Verlauf und Aktivität mit erfundenen Zahlen - zum Ausprobieren, bis die Module echte Werte liefern.",
+  "summary_en": "Metric, trend and activity with made-up numbers – to try things out until the modules deliver real values.",
+  "icon": "ChartColumn",
+  "category": "Dashboard",
+  "author": "OpenMoto",
+  "demo_only": true,
+  "permissions": [],
+  "npm_dependencies": ["layerchart", "@lucide/svelte"]
+}

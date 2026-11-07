@@ -1,0 +1,17 @@
+{
+  "name": "protokoll",
+  "module": "libreworkspace",
+  "label": "Protokoll",
+  "label_en": "Audit log",
+  "version": "0.1.0",
+  "requires_core": ">=1.3,<2.0",
+  "requires_module": ">=0.1.5,<1.0",
+  "depends_on": [],
+  "summary": "Wer sich am Server angemeldet hat, welche Befehle liefen und was sudo-Sitzungen ausgaben – aus auditd, Journal und sudo, nur lesend.",
+  "summary_en": "Who logged in to the server, which commands ran and what sudo sessions printed – from auditd, the journal and sudo, read only.",
+  "icon": "FileText",
+  "category": "Server",
+  "author": "OpenMoto",
+  "permissions": [],
+  "npm_dependencies": ["@lucide/svelte", "svelte-sonner"]
+}

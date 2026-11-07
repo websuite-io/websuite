@@ -1,0 +1,18 @@
+{
+  "name": "zitat",
+  "module": "dashboard",
+  "label": "Zitat des Tages",
+  "label_en": "Quote of the day",
+  "version": "0.1.0",
+  "requires_core": ">=1.0.2,<2.0",
+  "requires_module": ">=0.1,<1.0",
+  "summary": "Ein Widget mit einem Gedanken für den Tag",
+  "summary_en": "A widget with a thought for the day",
+  "description": "Klein mit Absicht: ein Widget für das Dashboard und ein eigener Endpunkt – ein Beispiel dafür, wie eine Erweiterung ein Modul ergänzt und sich einzeln schalten lässt.",
+  "description_en": "Small on purpose: a dashboard widget and its own endpoint – an example of how an extension adds to a module and can be switched on its own.",
+  "icon": "MessageSquare",
+  "category": "Dashboard",
+  "author": "OpenMoto",
+  "permissions": [],
+  "npm_dependencies": []
+}

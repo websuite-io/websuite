@@ -1,0 +1,39 @@
+# Lieferkette des Rust-Teils - `cargo deny check` in `npm run security` (Regeln: docs/roadmap/v1-3-10/rust.md).
+
+[graph]
+all-features = true
+
+[advisories]
+# Bekannte Luecken und zurueckgezogene Pakete scheitern; Ausnahmen nur mit Grund und Datum.
+yanked = "deny"
+ignore = []
+
+[licenses]
+# Vertraeglich mit der AGPL-3.0-or-later des Core. Neue Lizenzen nur nach Pruefung.
+allow = [
+    "AGPL-3.0-or-later",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "MIT",
+    "MPL-2.0",
+    "Unicode-3.0",
+    "Zlib",
+]
+confidence-threshold = 0.9
+# Erlaubt heisst nicht: muss vorkommen.
+unused-allowed-license = "allow"
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+# Pfad-Abhaengigkeiten im eigenen Workspace sind keine Platzhalter.
+allow-wildcard-paths = true
+
+[sources]
+# Nur crates.io - keine Git-Quellen, keine fremden Register.
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

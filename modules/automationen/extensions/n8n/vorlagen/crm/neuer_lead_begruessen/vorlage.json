@@ -1,0 +1,7 @@
+{
+  "version": "1.1.0",
+  "name": "WebSuite: Neuen Lead begrüßen",
+  "needs": ["crm"],
+  "events": ["crm.organization.created"],
+  "setup": ["smtp", "text"]
+}

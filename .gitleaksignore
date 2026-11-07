@@ -1,0 +1,6 @@
+# Gepruefte Funde von gitleaks in der Historie - jeder mit Grund und Datum. Neue Eintraege nur nach Pruefung.
+# Fehlalarm (6.11.2026): Spaltennamen des CRM-Imports ("linkedin", "linkedinurl"), kein Schluessel
+076b9fc38a63d766bdc7bcdc3f805bac382316b0:modules/crm/backend/importing.py:linkedin-client-id:70
+# Fehlalarm (6.11.2026): Feldname refresh_token in der OAuth-Abfrage, kein Wert
+b78991464137e681a5013641284fa1576a47a5ef:core/backend/mcp/oauth.py:generic-api-key:293
+c66c76a684802bda1a0de0fde81025fd8c783b80:core/backend/mcp/oauth.py:generic-api-key:285

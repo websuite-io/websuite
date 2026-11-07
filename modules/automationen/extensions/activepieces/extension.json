@@ -1,0 +1,18 @@
+{
+  "name": "activepieces",
+  "module": "automationen",
+  "label": "Activepieces",
+  "version": "0.3.0",
+  "requires_core": ">=1.3,<2.0",
+  "requires_module": ">=0.1,<1.0",
+  "summary": "Automationen laufen in Activepieces auf dem eigenen Server; bearbeitet werden sie dort",
+  "summary_en": "Automations run in Activepieces on your own server; they are edited there",
+  "description": "Die WebSuite spielt fertige Vorlagen über die REST-API als Flows in Activepieces ein, schaltet sie ein und aus und schickt ihnen die Ereignisse der Module. Bearbeiten öffnet den Flow in Activepieces.",
+  "description_en": "WebSuite installs ready-made templates as flows in Activepieces via the REST API, switches them on and off and sends them the modules' events. Edit opens the flow in Activepieces.",
+  "icon": "Workflow",
+  "category": "Automationen",
+  "author": "OpenMoto",
+  "depends_on": ["core.webhooks", "core.api_keys"],
+  "permissions": ["network"],
+  "npm_dependencies": ["@lucide/svelte", "svelte-sonner"]
+}

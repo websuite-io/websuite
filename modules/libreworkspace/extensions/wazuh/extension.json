@@ -1,0 +1,17 @@
+{
+  "name": "wazuh",
+  "module": "libreworkspace",
+  "label": "Wazuh",
+  "label_en": "Wazuh",
+  "version": "0.1.0",
+  "requires_core": ">=1.3,<2.0",
+  "requires_module": ">=0.1.5,<1.0",
+  "depends_on": [],
+  "summary": "Alarme, Agent und Dateiintegrität aus Wazuh auf einem anderen Server – in der Gesundheit und als Meldung für Administratoren. Nur lesend.",
+  "summary_en": "Alerts, agent and file integrity from Wazuh on another server – on the health page and as a notification for administrators. Read only.",
+  "icon": "Server",
+  "category": "Server",
+  "author": "OpenMoto",
+  "permissions": [],
+  "npm_dependencies": ["@lucide/svelte", "svelte-sonner"]
+}

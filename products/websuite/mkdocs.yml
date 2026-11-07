@@ -1,0 +1,445 @@
+# Die Doku der WebSuite: alles von modulstack.app (core/mkdocs.yml) plus WebSuite und Module.
+# Bauen: .venv/bin/mkdocs build --strict -f products/websuite/mkdocs.yml (nach build/docs) - oder
+# npm run docs:build. Pfade gelten relativ zu dieser Datei; was nicht hier steht, kommt vom Core.
+INHERIT: ../../core/mkdocs.yml
+site_name: WebSuite
+site_description: WebSuite und ihr Core modulstack.app – Konzept, Architektur, Module und Pläne
+docs_dir: ../../docs
+# Neben der App in build/, aber in einem eigenen Unterordner: der App-Build
+# leert seinen Zielordner vor jedem Lauf.
+site_dir: ../../build/docs
+
+# Die Skizzen-Quellen und die draw.io-Datei gehören ins Repo, nicht in die Seite.
+# Links darauf schreibt core/tools/mkdocs_hooks.py auf Forgejo um.
+exclude_docs: |
+  requirements.txt
+  quelle/
+  *.drawio
+
+hooks:
+  - ../../core/tools/mkdocs_hooks.py
+
+nav:
+  - Home:
+      - index.md
+      - Konzept:
+          - konzept/index.md
+          - Die fünf Schichten: konzept/schichten.md
+          - Sicherheit: konzept/sicherheit.md
+          - Modul und Plattform: konzept/modul-und-plattform.md
+          - Wo kommt Neues hin: konzept/neues-bauen.md
+          - Funktionen als Erweiterungen: konzept/erweiterungen.md
+          - Eine eigene App für einen Kunden: konzept/eigene-app.md
+      - Namen – WebSuite und modulstack.app: namen.md
+      - Architektur auf einen Blick: architektur.md
+      - Ordnerstruktur: ordnerstruktur.md
+      - Diese Doku: doku.md
+      - Befehle: befehle.md
+  - Frontend:
+      - frontend/index.md
+      - Technik:
+          - Module anmelden: frontend/module.md
+          - Design und Einstellungen: frontend/design.md
+          - Designrichtlinie: frontend/designrichtlinie.md
+          - Datentabelle: frontend/datentabelle.md
+          - Marke: frontend/marke.md
+          - Sprachen: frontend/sprachen.md
+          - Barrierefreiheit: frontend/barrierefreiheit.md
+      - Entwicklung: frontend/entwicklung.md
+  - Backend:
+      - backend/index.md
+      - Technik:
+          - Registry und Modulgrenze: backend/registry.md
+          - Verbindungen: backend/verbindungen.md
+          - MCP-Verbindungen: backend/mcp-verbindungen.md
+          - Zeitpläne: backend/zeitplaene.md
+          - Ereignisse und Webhooks: backend/ereignisse.md
+          - Portal-Konten: backend/portal-konten.md
+          - Fehler melden: backend/fehler-melden.md
+          - Datenmodell: backend/datenmodell.md
+          - Einstellungen und Sicherung: backend/einstellungen-und-sicherung.md
+          - Verlauf und Papierkorb: backend/verlauf-und-papierkorb.md
+          - Schnittstellen – API und MCP: backend/schnittstellen.md
+          - Anmeldung über OIDC: backend/anmeldung.md
+          - Module verwalten: backend/module-verwalten.md
+          - Erweiterungen des Core: backend/erweiterungen.md
+          - Leistung mit großen Daten: backend/leistung.md
+      - Entwicklung: backend/entwicklung.md
+      - Betrieb auf einem Server: backend/betrieb.md
+  - WebSuite:
+      - websuite/index.md
+      - WebSuite installieren: websuite/installation.md
+      - Anmeldung über Libre Workspace: websuite/anmeldung-libre-workspace.md
+      - Marke WebSuite: websuite/marke.md
+      - Kunden-Portal live schalten: websuite/kundenportal-live.md
+      - Von Hand testen: websuite/testen.md
+  - Module:
+      - module/index.md
+      - Weg zu 1.0: module/weg-zu-1-0.md
+      - Skript:
+          - module/skript/index.md
+          - So geht’s: module/skript/hilfe.md
+          - Funktionen:
+              - Lernlogik: module/skript/lernlogik.md
+              - Gespräch üben: module/skript/gespraech.md
+              - Word-Import und Export: module/skript/word.md
+              - Word-Spezifikation: module/skript/word-import-export.md
+          - Roadmap:
+              - module/skript/roadmap/index.md
+              - v1.0: module/skript/roadmap/v1-0/index.md
+              - v0.13: module/skript/roadmap/v0-13/index.md
+              - v0.12: module/skript/roadmap/v0-12/index.md
+              - v0.11: module/skript/roadmap/v0-11/index.md
+              - v0.10:
+                  - module/skript/roadmap/v0-10/index.md
+                  - Historie: module/skript/roadmap/v0-10/historie.md
+              - v0.9: module/skript/roadmap/v0-9/index.md
+              - v0.8.1: module/skript/roadmap/v0-8-1/index.md
+              - v0.8: module/skript/roadmap/v0-8/index.md
+              - v0.7: module/skript/roadmap/v0-7/index.md
+      - CRM:
+          - module/crm/index.md
+          - So geht’s: module/crm/hilfe.md
+          - Telefonnummern: module/crm/telefonnummern.md
+          - Roadmap:
+              - module/crm/roadmap/index.md
+              - v1.0: module/crm/roadmap/v1-0/index.md
+              - v0.9: module/crm/roadmap/v0-9/index.md
+              - v0.8: module/crm/roadmap/v0-8/index.md
+              - v0.7:
+                  - module/crm/roadmap/v0-7/index.md
+                  - Eine Liste statt Leads: module/crm/roadmap/v0-7/organisationen.md
+                  - Nummern nach dem ID-Schema: module/crm/roadmap/v0-7/nummern.md
+                  - Gespräche: module/crm/roadmap/v0-7/gespraeche.md
+              - v0.6: module/crm/roadmap/v0-6/index.md
+              - v0.5: module/crm/roadmap/v0-5/index.md
+              - v0.4: module/crm/roadmap/v0-4/index.md
+              - v0.3:
+                  - module/crm/roadmap/v0-3/index.md
+                  - NocoDB über die Einstellungen: module/crm/roadmap/v0-3/nocodb-einstellungen.md
+              - v0.2: module/crm/roadmap/v0-2/index.md
+              - v0.1.1: module/crm/roadmap/v0-1-1/index.md
+              - v0.1: module/crm/roadmap/v0-1/index.md
+              - Funktionsliste: module/crm/roadmap/funktionsliste.md
+      - Ticket:
+          - module/tickets/index.md
+          - So geht’s: module/tickets/hilfe.md
+          - Roadmap:
+              - module/tickets/roadmap/index.md
+              - v1.0:
+                  - module/tickets/roadmap/v1-0/index.md
+                  - Fragen im Team und Wissen daraus: module/tickets/roadmap/v1-0/wissen.md
+              - v0.7: module/tickets/roadmap/v0-7/index.md
+              - v0.6: module/tickets/roadmap/v0-6/index.md
+              - v0.5: module/tickets/roadmap/v0-5/index.md
+              - v0.4: module/tickets/roadmap/v0-4/index.md
+              - v0.3:
+                  - module/tickets/roadmap/v0-3/index.md
+                  - Nextcloud Talk: module/tickets/roadmap/v0-3/talk.md
+              - v0.2: module/tickets/roadmap/v0-2/index.md
+              - v0.1: module/tickets/roadmap/v0-1/index.md
+      - Projekt:
+          - module/projekte/index.md
+          - So geht’s: module/projekte/hilfe.md
+          - Roadmap:
+              - module/projekte/roadmap/index.md
+              - v1.0:
+                  - module/projekte/roadmap/v1-0/index.md
+                  - Bausteine: module/projekte/roadmap/v1-0/bausteine.md
+              - v0.9: module/projekte/roadmap/v0-9/index.md
+              - v0.8: module/projekte/roadmap/v0-8/index.md
+              - v0.7: module/projekte/roadmap/v0-7/index.md
+              - v0.6: module/projekte/roadmap/v0-6/index.md
+              - v0.5: module/projekte/roadmap/v0-5/index.md
+              - v0.4: module/projekte/roadmap/v0-4/index.md
+              - v0.3: module/projekte/roadmap/v0-3/index.md
+              - v0.2: module/projekte/roadmap/v0-2/index.md
+              - v0.1: module/projekte/roadmap/v0-1/index.md
+      - Webseiten:
+          - module/webseiten/index.md
+          - So geht’s: module/webseiten/hilfe.md
+          - Roadmap:
+              - module/webseiten/roadmap/index.md
+              - v1.1: module/webseiten/roadmap/v1-1/index.md
+              - v1.0: module/webseiten/roadmap/v1-0/index.md
+              - v0.4: module/webseiten/roadmap/v0-4/index.md
+              - v0.3: module/webseiten/roadmap/v0-3/index.md
+              - v0.2: module/webseiten/roadmap/v0-2/index.md
+              - v0.1: module/webseiten/roadmap/v0-1/index.md
+      - Buchhaltung:
+          - module/erpnext/index.md
+          - So geht’s: module/erpnext/hilfe.md
+          - Roadmap:
+              - module/erpnext/roadmap/index.md
+              - v1.0: module/erpnext/roadmap/v1-0/index.md
+              - v0.8: module/erpnext/roadmap/v0-8/index.md
+              - v0.6: module/erpnext/roadmap/v0-6/index.md
+              - v0.4: module/erpnext/roadmap/v0-4/index.md
+              - v0.3: module/erpnext/roadmap/v0-3/index.md
+              - v0.2:
+                  - module/erpnext/roadmap/v0-2/index.md
+                  - ERPNext anpassen: module/erpnext/roadmap/v0-2/anpassen.md
+              - v0.1.1: module/erpnext/roadmap/v0-1-1/index.md
+              - v0.1: module/erpnext/roadmap/v0-1/index.md
+      - Kampagnen:
+          - module/kampagnen/index.md
+          - So geht’s: module/kampagnen/hilfe.md
+          - Roadmap:
+              - module/kampagnen/roadmap/index.md
+              - v1.0: module/kampagnen/roadmap/v1-0/index.md
+              - v0.5: module/kampagnen/roadmap/v0-5/index.md
+              - v0.4.2: module/kampagnen/roadmap/v0-4-2/index.md
+              - v0.4.1: module/kampagnen/roadmap/v0-4-1/index.md
+              - v0.4: module/kampagnen/roadmap/v0-4/index.md
+              - v0.3: module/kampagnen/roadmap/v0-3/index.md
+              - v0.2: module/kampagnen/roadmap/v0-2/index.md
+              - v0.1: module/kampagnen/roadmap/v0-1/index.md
+      - Testversion:
+          - module/testversion/index.md
+          - Roadmap:
+              - module/testversion/roadmap/index.md
+              - v0.1: module/testversion/roadmap/v0-1/index.md
+      - Zeiterfassung:
+          - module/zeiterfassung/index.md
+          - Roadmap:
+              - module/zeiterfassung/roadmap/index.md
+              - v0.3: module/zeiterfassung/roadmap/v0-3/index.md
+              - v0.2: module/zeiterfassung/roadmap/v0-2/index.md
+              - v0.1: module/zeiterfassung/roadmap/v0-1/index.md
+      - Kunden-Portal:
+          - module/kunden-portal/index.md
+          - So geht’s: module/kunden-portal/hilfe.md
+          - Roadmap:
+              - module/kunden-portal/roadmap/index.md
+              - v1.0: module/kunden-portal/roadmap/v1-0/index.md
+              - v0.6: module/kunden-portal/roadmap/v0-6/index.md
+              - v0.5: module/kunden-portal/roadmap/v0-5/index.md
+              - v0.4.1: module/kunden-portal/roadmap/v0-4-1/index.md
+              - v0.4: module/kunden-portal/roadmap/v0-4/index.md
+              - v0.3: module/kunden-portal/roadmap/v0-3/index.md
+              - v0.2: module/kunden-portal/roadmap/v0-2/index.md
+              - v0.1: module/kunden-portal/roadmap/v0-1/index.md
+      - Doku:
+          - module/doku/index.md
+          - So geht’s: module/doku/hilfe.md
+          - Roadmap:
+              - module/doku/roadmap/index.md
+              - v1.0: module/doku/roadmap/v1-0/index.md
+      - Store:
+          - module/store/index.md
+          - So geht’s: module/store/hilfe.md
+          - Roadmap:
+              - module/store/roadmap/index.md
+              - v1.0: module/store/roadmap/v1-0/index.md
+              - v0.2: module/store/roadmap/v0-2/index.md
+              - v0.1: module/store/roadmap/v0-1/index.md
+      - Libre Workspace:
+          - module/libreworkspace/index.md
+          - So geht’s: module/libreworkspace/hilfe.md
+          - Als Add-on: module/libreworkspace/addon.md
+          - Roadmap:
+              - module/libreworkspace/roadmap/index.md
+              - v1.0: module/libreworkspace/roadmap/v1-0/index.md
+              - Abgleich mit dem Portal: module/libreworkspace/roadmap/abgleich.md
+              - API v2 vollständig: module/libreworkspace/roadmap/api.md
+              - v0.10: module/libreworkspace/roadmap/v0-10/index.md
+              - v0.9: module/libreworkspace/roadmap/v0-9/index.md
+              - v0.8:
+                  - module/libreworkspace/roadmap/v0-8/index.md
+                  - Speicherorte und Dienste verschieben: module/libreworkspace/roadmap/v0-8/speicherorte.md
+              - v0.7: module/libreworkspace/roadmap/v0-7/index.md
+              - v0.6: module/libreworkspace/roadmap/v0-6/index.md
+              - v0.5: module/libreworkspace/roadmap/v0-5/index.md
+              - v0.4:
+                  - module/libreworkspace/roadmap/v0-4/index.md
+                  - Sicherungen in der WebSuite: module/libreworkspace/roadmap/v0-4/sicherungen.md
+              - v0.3: module/libreworkspace/roadmap/v0-3/index.md
+              - v0.2: module/libreworkspace/roadmap/v0-2/index.md
+              - v0.1.6: module/libreworkspace/roadmap/v0-1-6/index.md
+              - v0.1.5: module/libreworkspace/roadmap/v0-1-5/index.md
+              - v0.1.4: module/libreworkspace/roadmap/v0-1-4/index.md
+              - v0.1.3: module/libreworkspace/roadmap/v0-1-3/index.md
+              - v0.1: module/libreworkspace/roadmap/v0-1/index.md
+      - Leistungen:
+          - module/leistungen/index.md
+          - So geht’s: module/leistungen/hilfe.md
+          - Roadmap:
+              - module/leistungen/roadmap/index.md
+              - v1.0: module/leistungen/roadmap/v1-0/index.md
+              - 0.4: module/leistungen/roadmap/v0-4/index.md
+              - 0.3: module/leistungen/roadmap/v0-3/index.md
+              - 0.2: module/leistungen/roadmap/v0-2/index.md
+              - 0.1: module/leistungen/roadmap/v0-1/index.md
+      - Berichte für Kunden:
+          - module/berichte/index.md
+          - Roadmap:
+              - module/berichte/roadmap/index.md
+              - 0.1: module/berichte/roadmap/v0-1/index.md
+      - KPI:
+          - module/kpi/index.md
+          - So geht’s: module/kpi/hilfe.md
+          - Roadmap:
+              - module/kpi/roadmap/index.md
+              - v1.0: module/kpi/roadmap/v1-0/index.md
+              - v0.2: module/kpi/roadmap/v0-2/index.md
+              - v0.1: module/kpi/roadmap/v0-1/index.md
+      - Demo:
+          - module/demo/index.md
+          - So geht’s: module/demo/hilfe.md
+          - Roadmap:
+              - module/demo/roadmap/index.md
+              - v1.0: module/demo/roadmap/v1-0/index.md
+              - v0.1: module/demo/roadmap/v0-1/index.md
+      - Warenwirtschaft:
+          - module/warenwirtschaft/index.md
+          - Roadmap:
+              - module/warenwirtschaft/roadmap/index.md
+              - v0.1: module/warenwirtschaft/roadmap/v0-1/index.md
+      - Angebote:
+          - module/angebote/index.md
+          - Roadmap:
+              - module/angebote/roadmap/index.md
+              - 0.2: module/angebote/roadmap/v0-2/index.md
+              - 0.1: module/angebote/roadmap/v0-1/index.md
+      - Zugänge der Kunden:
+          - module/zugaenge/index.md
+          - So geht’s: module/zugaenge/hilfe.md
+          - Roadmap:
+              - module/zugaenge/roadmap/index.md
+              - v1.0: module/zugaenge/roadmap/v1-0/index.md
+              - 0.3: module/zugaenge/roadmap/v0-3/index.md
+              - 0.2: module/zugaenge/roadmap/v0-2/index.md
+              - 0.1: module/zugaenge/roadmap/v0-1/index.md
+      - Mail:
+          - module/mail/index.md
+          - So geht’s: module/mail/hilfe.md
+          - Roadmap:
+              - module/mail/roadmap/index.md
+              - v0.3: module/mail/roadmap/v0-3/index.md
+              - v0.2: module/mail/roadmap/v0-2/index.md
+              - v0.1: module/mail/roadmap/v0-1/index.md
+      - Newsletter:
+          - module/newsletter/index.md
+          - Roadmap:
+              - module/newsletter/roadmap/index.md
+              - v0.1: module/newsletter/roadmap/v0-1/index.md
+      - KI:
+          - module/ki/index.md
+          - So geht’s: module/ki/hilfe.md
+          - Roadmap:
+              - module/ki/roadmap/index.md
+              - v1.0: module/ki/roadmap/v1-0/index.md
+              - v0.4: module/ki/roadmap/v0-4/index.md
+              - v0.3: module/ki/roadmap/v0-3/index.md
+              - v0.2: module/ki/roadmap/v0-2/index.md
+              - v0.1: module/ki/roadmap/v0-1/index.md
+      - VPN:
+          - module/vpn/index.md
+          - Roadmap:
+              - module/vpn/roadmap/index.md
+              - v0.1: module/vpn/roadmap/v0-1/index.md
+      - Learn:
+          - module/learn/index.md
+          - Roadmap:
+              - module/learn/roadmap/index.md
+              - Frappe Learning als Vorlage: module/learn/roadmap/frappe-learning.md
+              - v0.1: module/learn/roadmap/v0-1/index.md
+      - Automationen:
+          - module/automationen/index.md
+          - So geht’s: module/automationen/hilfe.md
+          - Roadmap:
+              - module/automationen/roadmap/index.md
+              - v1.0: module/automationen/roadmap/v1-0/index.md
+              - v0.5: module/automationen/roadmap/v0-5/index.md
+              - v0.3: module/automationen/roadmap/v0-3/index.md
+              - v0.2: module/automationen/roadmap/v0-2/index.md
+              - v0.1: module/automationen/roadmap/v0-1/index.md
+      - Software-Dokumentation: module/software-doku/index.md
+      - Kopfzeile:
+          - module/kopfzeile/index.md
+          - Roadmap:
+              - module/kopfzeile/roadmap/index.md
+              - v0.1: module/kopfzeile/roadmap/v0-1/index.md
+      - Dashboard:
+          - module/dashboard/index.md
+          - So geht’s: module/dashboard/hilfe.md
+          - Roadmap:
+              - module/dashboard/roadmap/index.md
+              - v1.0: module/dashboard/roadmap/v1-0/index.md
+              - v0.4: module/dashboard/roadmap/v0-4/index.md
+              - v0.3: module/dashboard/roadmap/v0-3/index.md
+              - v0.1: module/dashboard/roadmap/v0-1/index.md
+      - Desktop:
+          - module/desktop/index.md
+          - So geht’s: module/desktop/hilfe.md
+          - Roadmap:
+              - module/desktop/roadmap/index.md
+              - v1.0: module/desktop/roadmap/v1-0/index.md
+              - v0.4: module/desktop/roadmap/v0-4/index.md
+              - v0.3: module/desktop/roadmap/v0-3/index.md
+              - v0.2: module/desktop/roadmap/v0-2/index.md
+              - v0.1: module/desktop/roadmap/v0-1/index.md
+      - Frappe:
+          - module/frappe/index.md
+          - So geht’s: module/frappe/hilfe.md
+          - Roadmap:
+              - module/frappe/roadmap/index.md
+              - v1.0: module/frappe/roadmap/v1-0/index.md
+              - v0.2: module/frappe/roadmap/v0-2/index.md
+              - v0.1:
+                  - module/frappe/roadmap/v0-1/index.md
+                  - ERPNext als Rückgrat: module/frappe/roadmap/v0-1/erpnext-rueckgrat.md
+  - Roadmap:
+      - roadmap/index.md
+      - v1.3.10:
+          - roadmap/v1-3-10/index.md
+          - Rust im Core: roadmap/v1-3-10/rust.md
+      - v1.3.9: roadmap/v1-3-9/index.md
+      - v1.3.8: roadmap/v1-3-8/index.md
+      - v1.3.7: roadmap/v1-3-7/index.md
+      - v1.3.6: roadmap/v1-3-6/index.md
+      - v1.3.5: roadmap/v1-3-5/index.md
+      - v1.3.4: roadmap/v1-3-4/index.md
+      - v1.3.3: roadmap/v1-3-3/index.md
+      - v1.3.2:
+          - roadmap/v1-3-2/index.md
+          - Core und WebSuite trennen: roadmap/v1-3-2/core-und-websuite.md
+          - Datenzugriff der Module: roadmap/v1-3-2/datenzugriff.md
+          - Voll-Sicherung: roadmap/v1-3-2/voll-sicherung.md
+          - Einzel-Updates: roadmap/v1-3-2/einzel-updates.md
+          - Sicherheitshinweise: roadmap/v1-3-2/sicherheitshinweise.md
+          - Blockeditor: roadmap/v1-3-2/blockeditor.md
+      - v1.3.1:
+          - roadmap/v1-3-1/index.md
+          - Links und Apps: roadmap/v1-3-1/links.md
+      - v1.3:
+          - roadmap/v1-3/index.md
+          - WebSuite zusammenführen: roadmap/v1-3/websuite.md
+          - Module aus eigenen Repositories: roadmap/v1-3/repositories.md
+          - "Update-Kanäle: Alpha, Business, Community": roadmap/v1-3/kanaele.md
+          - "Editionen: Community und Business": roadmap/v1-3/editionen.md
+          - Rechte normaler Benutzer: roadmap/v1-3/rechte.md
+          - Lizenzen, Einrichtung und zwei Sprachen: roadmap/v1-3/lizenz-und-sprachen.md
+          - Testversion (Demo-Modus): roadmap/v1-3/testversion.md
+          - Demo auf dem eigenen Server: roadmap/v1-3/demo-server.md
+          - "Apps: verbinden oder installieren": roadmap/v1-3/apps.md
+          - Ereignisse und Webhooks: roadmap/v1-3/ereignisse.md
+          - Ereignisspeicher: roadmap/v1-3/ereignisspeicher.md
+          - "Module für Aufgaben, Apps als Anbieter": roadmap/v1-3/anbieter.md
+      - v1.2: roadmap/v1-2/index.md
+      - v1.1:
+          - roadmap/v1-1/index.md
+          - Betrieb: roadmap/v1-1/betrieb.md
+      - v1.0.2: roadmap/v1-0-2/index.md
+      - v1.0.1: roadmap/v1-0-1/index.md
+      - v1.0:
+          - roadmap/v1-0/index.md
+          - Plugins: roadmap/v1-0/plugins.md
+      - v0.8: roadmap/v0-8/index.md
+      - v0.7:
+          - roadmap/v0-7/index.md
+          - Sicherheit: roadmap/v0-7/sicherheit.md
+      - v0.6:
+          - roadmap/v0-6/index.md
+          - Einstellungen neu bauen: roadmap/v0-6/einstellungen.md
+      - Bekannte Fehler: roadmap/bekannte-fehler.md

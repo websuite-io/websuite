@@ -1,0 +1,180 @@
+# WebSuite mit Docker Compose.
+#
+# Diese Datei darf bearbeitet werden - direkt, in Portainer oder in Libre Workspace
+# (Server → Apps → „Eigene App“). Das Image muss dafuer nicht neu gebaut werden: alles
+# Einstellbare steht hier oder in `.env` (Vorlage: `.env.example`).
+# Eigene Ergaenzungen besser in `compose.override.yaml` (Vorlage: `compose.override.example.yaml`)
+# - Compose liest sie automatisch dazu, und diese Datei bleibt beim naechsten Update unveraendert.
+#
+# Dienste:
+#   websuite            Oberflaeche und API (Port 8080 im Container, nur HTTP)
+#   websuite-scheduler  die Zeitplaene der Module; abschalten: WEBSUITE_SCHEDULER=0
+#   websuite-db         PostgreSQL 17; fuer eine eigene Datenbank siehe compose.override.example.yaml
+#   websuite-proxy      Caddy mit automatischem HTTPS fuer WEBSUITE_DOMAIN - nur mit dem Profil
+#                       `proxy` (COMPOSE_PROFILES=proxy). Ohne: ein Proxy davor (Libre Workspace,
+#                       Traefik, Caddy, nginx) leitet auf 127.0.0.1:${WEBSUITE_PORT}.
+#
+# Start:   docker compose up -d            (mit HTTPS: COMPOSE_PROFILES=proxy in .env)
+# Konto:   docker compose exec websuite /app/products/websuite/docker/entrypoint.sh manage createsuperuser
+# Update:  docker compose pull && docker compose up -d
+
+name: websuite
+
+# Gemeinsam fuer websuite und websuite-scheduler: dasselbe Image, dieselben Einstellungen.
+x-websuite: &websuite
+  image: ${WEBSUITE_IMAGE:-forgejo.bit-tag.com/websuite-io/websuite:latest}
+  pull_policy: missing
+  restart: unless-stopped
+  init: true
+  # Gehaertet wie die Dienste auf Debian (NoNewPrivileges): kein Prozess gewinnt Rechte dazu, und
+  # Linux-Faehigkeiten braucht der Container nicht (Benutzer 1000, Port 8080) - bis auf die eine, die
+  # das Programm caddy aus seinem Image mitbringt (websuite). Das Dateisystem bleibt beschreibbar:
+  # der Store legt Module unter /app ab und baut die Oberflaeche neu.
+  security_opt: [no-new-privileges:true]
+  cap_drop: [ALL]
+  networks: [websuite]
+  # Der Server selbst, fuer die Erweiterung von Libre Workspace (WEBSUITE_LW_EXT_URL unten).
+  extra_hosts: ["host.docker.internal:host-gateway"]
+  volumes:
+    - websuite-data:/data
+    - websuite-media:/data/media
+  environment: &websuite-env
+    # --- Adresse ---------------------------------------------------------------------------
+    # Unter welchem Namen WebSuite erreichbar ist (ohne https://). Mit dem Profil `proxy` holt
+    # Caddy dafuer ein Zertifikat. Leer: http://localhost:${WEBSUITE_PORT}.
+    WEBSUITE_DOMAIN: ${WEBSUITE_DOMAIN:-}
+    # Die volle Adresse, wenn sie anders lautet (etwa ein Pfad oder ein anderer Port davor).
+    WEBSUITE_URL: ${WEBSUITE_URL:-}
+    WEBSUITE_PORT: ${WEBSUITE_PORT:-8090}
+    # Weitere Namen, unter denen die App antworten darf (Komma).
+    WEBSUITE_ALLOWED_HOSTS: ${WEBSUITE_ALLOWED_HOSTS:-}
+    # Wem X-Forwarded-Proto und X-Forwarded-For (die Adresse des Browsers) geglaubt wird:
+    # private_ranges (Docker-Netze, 127.0.0.1) oder die Adressen des Proxys davor.
+    WEBSUITE_TRUSTED_PROXIES: ${WEBSUITE_TRUSTED_PROXIES:-private_ranges}
+    # --- Schluessel ------------------------------------------------------------------------
+    # Leer: einmal erzeugt und im Volume abgelegt (/data/secret).
+    WEBSUITE_SECRET_KEY: ${WEBSUITE_SECRET_KEY:-}
+    # --- Datenbank -------------------------------------------------------------------------
+    WEBSUITE_DB_HOST: ${WEBSUITE_DB_HOST:-websuite-db}
+    WEBSUITE_DB_PORT: ${WEBSUITE_DB_PORT:-5432}
+    WEBSUITE_DB_NAME: ${WEBSUITE_DB_NAME:-websuite}
+    WEBSUITE_DB_USER: ${WEBSUITE_DB_USER:-websuite}
+    WEBSUITE_DB_PASSWORD: ${WEBSUITE_DB_PASSWORD:?WEBSUITE_DB_PASSWORD fehlt - in .env setzen (siehe .env.example)}
+    # --- Betrieb ---------------------------------------------------------------------------
+    # Sprache der Meldungen beim Start (de, en). Die Oberflaeche waehlt jeder Benutzer selbst.
+    WEBSUITE_LANG: ${WEBSUITE_LANG:-de}
+    WEBSUITE_TIMEZONE: ${WEBSUITE_TIMEZONE:-Europe/Berlin}
+    # Leer: Release. `beta`: die App zeigt „Beta“ neben dem Logo.
+    WEBSUITE_CHANNEL: ${WEBSUITE_CHANNEL:-}
+    # Business-Schluessel der Business Edition (Updates zuerst, Support). Leer: Community Edition. Ein in den
+    # Einstellungen (Ueber -> Edition) eingetragener Schluessel geht vor.
+    WEBSUITE_LICENSE_KEY: ${WEBSUITE_LICENSE_KEY:-}
+    # Demo-Instanz (Modul „Demo“): 1 erlaubt Demo-Daten anlegen und Alles zuruecksetzen - nur fuer eine
+    # eigene Installation zum Vorfuehren, nie auf der produktiven. Mails und Abrufe nach aussen
+    # sind dann gesperrt (WEBSUITE_DEMO_MAIL=1, WEBSUITE_DEMO_OUTBOUND=1 erlauben sie).
+    WEBSUITE_DEMO: ${WEBSUITE_DEMO:-}
+    WEBSUITE_DEMO_PASSWORD: ${WEBSUITE_DEMO_PASSWORD:-}
+    WEBSUITE_DEMO_MAIL: ${WEBSUITE_DEMO_MAIL:-}
+    WEBSUITE_DEMO_OUTBOUND: ${WEBSUITE_DEMO_OUTBOUND:-}
+    WEBSUITE_WORKERS: ${WEBSUITE_WORKERS:-3}
+    WEBSUITE_THREADS: ${WEBSUITE_THREADS:-4}
+    # --- E-Mail (leer: es geht keine Mail hinaus) ------------------------------------------
+    WEBSUITE_SMTP_HOST: ${WEBSUITE_SMTP_HOST:-}
+    WEBSUITE_SMTP_PORT: ${WEBSUITE_SMTP_PORT:-587}
+    WEBSUITE_SMTP_USER: ${WEBSUITE_SMTP_USER:-}
+    WEBSUITE_SMTP_PASSWORD: ${WEBSUITE_SMTP_PASSWORD:-}
+    WEBSUITE_SMTP_TLS: ${WEBSUITE_SMTP_TLS:-1}
+    WEBSUITE_SMTP_FROM: ${WEBSUITE_SMTP_FROM:-}
+    # --- Anmeldung ueber Libre Workspace oder einen anderen OIDC-Anbieter ------------------
+    WEBSUITE_OIDC_ISSUER: ${WEBSUITE_OIDC_ISSUER:-}
+    WEBSUITE_OIDC_CLIENT_ID: ${WEBSUITE_OIDC_CLIENT_ID:-}
+    WEBSUITE_OIDC_CLIENT_SECRET: ${WEBSUITE_OIDC_CLIENT_SECRET:-}
+    WEBSUITE_OIDC_LABEL: ${WEBSUITE_OIDC_LABEL:-}
+    WEBSUITE_OIDC_SCOPES: ${WEBSUITE_OIDC_SCOPES:-}
+    WEBSUITE_OIDC_ADMIN_GROUP: ${WEBSUITE_OIDC_ADMIN_GROUP:-}
+    # --- Libre Workspace (Modul „Libre Workspace“, Erweiterung auf dem Wirt) ---------------
+    WEBSUITE_LW_PORTAL_URL: ${WEBSUITE_LW_PORTAL_URL:-}
+    WEBSUITE_LW_EXT_URL: ${WEBSUITE_LW_EXT_URL:-}
+    WEBSUITE_LW_EXT_KEY: ${WEBSUITE_LW_EXT_KEY:-}
+
+services:
+  websuite:
+    <<: *websuite
+    command: [web]
+    # Die Datei caddy traegt die Faehigkeit fuer Ports unter 1024 - ohne sie startet sie nicht.
+    cap_add: [NET_BIND_SERVICE]
+    ports:
+      # Nur an 127.0.0.1: davor steht ein Proxy. Von anderen Rechnern direkt: WEBSUITE_BIND=0.0.0.0
+      - "${WEBSUITE_BIND:-127.0.0.1}:${WEBSUITE_PORT:-8090}:8080"
+    # Der Store baut die Oberflaeche neu, wenn er ein Modul installiert - das braucht Speicher.
+    mem_limit: ${WEBSUITE_MEMORY:-3g}
+    cpus: ${WEBSUITE_CPUS:-0}
+    depends_on:
+      websuite-db:
+        condition: service_healthy
+
+  websuite-scheduler:
+    <<: *websuite
+    command: [scheduler]
+    # 0: keine Zeitplaene (etwa wenn ein zweiter Server sie schon ausfuehrt).
+    scale: ${WEBSUITE_SCHEDULER:-1}
+    mem_limit: ${WEBSUITE_SCHEDULER_MEMORY:-1g}
+    depends_on:
+      # Erst wenn websuite die Datenbank migriert hat.
+      websuite:
+        condition: service_healthy
+
+  websuite-db:
+    image: ${WEBSUITE_DB_IMAGE:-postgres:17}
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    # Nur, was PostgreSQL beim Start als root braucht (Rechte am Volume, Wechsel zum Benutzer postgres).
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    networks: [websuite]
+    environment:
+      POSTGRES_DB: ${WEBSUITE_DB_NAME:-websuite}
+      POSTGRES_USER: ${WEBSUITE_DB_USER:-websuite}
+      POSTGRES_PASSWORD: ${WEBSUITE_DB_PASSWORD:?WEBSUITE_DB_PASSWORD fehlt - in .env setzen (siehe .env.example)}
+      TZ: ${WEBSUITE_TIMEZONE:-Europe/Berlin}
+    volumes:
+      - websuite-db:/var/lib/postgresql/data
+    mem_limit: ${WEBSUITE_DB_MEMORY:-1g}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  # HTTPS ohne eigenen Proxy: COMPOSE_PROFILES=proxy und WEBSUITE_DOMAIN setzen; Ports 80 und 443
+  # muessen frei und von aussen erreichbar sein (Zertifikat von Let's Encrypt).
+  websuite-proxy:
+    image: ${WEBSUITE_PROXY_IMAGE:-caddy:2.11}
+    profiles: [proxy]
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    # Nur die Ports 80 und 443.
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    networks: [websuite]
+    command: [caddy, reverse-proxy, --from, "${WEBSUITE_DOMAIN:-localhost}", --to, "websuite:8080"]
+    environment:
+      XDG_DATA_HOME: /data
+      XDG_CONFIG_HOME: /config
+    ports:
+      - "${WEBSUITE_HTTP_PORT:-80}:80"
+      - "${WEBSUITE_HTTPS_PORT:-443}:443"
+      - "${WEBSUITE_HTTPS_PORT:-443}:443/udp"
+    volumes:
+      - websuite-proxy:/data
+    depends_on: [websuite]
+
+volumes:
+  websuite-data:      # Datenbank-unabhaengige Daten: Einstellungen, Module aus dem Store, Schluessel
+  websuite-media:     # hochgeladene Dateien und Aufnahmen
+  websuite-db:        # PostgreSQL
+  websuite-proxy:     # Zertifikate von Caddy (nur mit dem Profil proxy)
+
+networks:
+  websuite:

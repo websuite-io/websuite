@@ -1,0 +1,32 @@
+#!/bin/bash
+#
+# Nach dem Auspacken des Pakets (apt install, auch beim Hochladen in Libre Workspace): das Logo
+# fuer die Kachel ablegen und die Einrichtung als naechste Aufgabe in die Warteschlange von Libre
+# Workspace stellen. Nicht hier ausfuehren: die Einrichtung ruft selbst apt-get auf, und apt haelt
+# waehrend des postinst seine Sperre - die Aufgabe laeuft, wenn apt fertig ist.
+set -e
+
+ADDON=/usr/lib/libre-workspace/modules/websuite
+ICONS=/var/www/libre-workspace-static/lac/icons
+
+case "$1" in
+  configure)
+    if [ -d "$ICONS" ]; then cp "$ADDON/websuite.png" "$ICONS/websuite.png" || true; fi
+    PORTAL=/usr/lib/libre-workspace/portal
+    PY=/var/lib/libre-workspace/portal/venv/bin/python
+    [ -x "$PY" ] || PY=python3
+    if [ -f "$PORTAL/manage.py" ] && [ -f /etc/libre-workspace/libre-workspace.env ]; then
+      (
+        cd "$PORTAL"
+        if [ -f /etc/libre-workspace/portal/portal.conf ]; then set -a; . /etc/libre-workspace/portal/portal.conf; set +a; fi
+        "$PY" manage.py shell -c "from unix.unix_scripts import unix; unix.setup_module('websuite')"
+      ) && echo "WebSuite: Einrichtung in die Warteschlange gestellt - sie laeuft in den naechsten Minuten." \
+        || echo "WebSuite: Einrichtung nicht eingereiht - in Libre Workspace unter Module verwalten installieren." >&2
+      # Die Warteschlange gleich abarbeiten statt erst beim naechsten Durchlauf.
+      touch /var/lib/libre-workspace/portal/run_service 2>/dev/null || true
+    else
+      echo "WebSuite: Libre Workspace ist noch nicht eingerichtet - danach unter Module verwalten installieren." >&2
+    fi
+    ;;
+esac
+exit 0

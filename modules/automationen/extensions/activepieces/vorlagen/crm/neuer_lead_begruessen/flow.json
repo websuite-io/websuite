@@ -1,0 +1,67 @@
+{
+  "trigger": {
+    "name": "trigger",
+    "type": "PIECE_TRIGGER",
+    "displayName": "Lead angelegt",
+    "settings": {
+      "pieceName": "@activepieces/piece-webhook",
+      "pieceVersion": "~0.1.42",
+      "triggerName": "catch_webhook",
+      "input": {
+        "authType": "none"
+      },
+      "propertySettings": {}
+    },
+    "nextAction": {
+      "name": "step_1",
+      "type": "ROUTER",
+      "displayName": "Mit Mailadresse?",
+      "settings": {
+        "branches": [
+          {
+            "branchName": "Mit Mailadresse",
+            "branchType": "CONDITION",
+            "conditions": [
+              [
+                {
+                  "operator": "EXISTS",
+                  "firstValue": "{{trigger.body.data.contact_email}}"
+                }
+              ]
+            ]
+          },
+          {
+            "branchName": "Sonst",
+            "branchType": "FALLBACK"
+          }
+        ],
+        "executionType": "EXECUTE_FIRST_MATCH"
+      },
+      "children": [
+        {
+          "name": "step_2",
+          "type": "PIECE",
+          "displayName": "Begrüßung senden",
+          "settings": {
+            "pieceName": "@activepieces/piece-smtp",
+            "pieceVersion": "~0.4.9",
+            "actionName": "send-email",
+            "input": {
+              "auth": "{{connections['smtp']}}",
+              "from": "vertrieb@example.org",
+              "to": [
+                "{{trigger.body.data.contact_email}}"
+              ],
+              "subject": "Danke für Ihre Anfrage",
+              "body_type": "plain_text",
+              "body": "Hallo {{trigger.body.data.contact_name || 'zusammen'}},\n\nvielen Dank für Ihre Anfrage. Wir melden uns in Kürze bei Ihnen.\n\nViele Grüße",
+              "attachments": []
+            },
+            "propertySettings": {}
+          }
+        },
+        null
+      ]
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "nextcloud",
+  "module": "crm",
+  "label": "Nextcloud-Ordner",
+  "label_en": "Nextcloud folder",
+  "version": "0.1.0",
+  "stage": "beta",
+  "requires_core": ">=1.3,<2.0",
+  "requires_module": ">=0.6,<1.0",
+  "summary": "An jeder Organisation ein Ordner in Nextcloud: prüfen, anlegen, öffnen.",
+  "summary_en": "A Nextcloud folder at every organisation: check, create, open.",
+  "description": "An der Organisation steht der Pfad ihres Ordners in der Nextcloud einer Verbindung (etwa /Kunden/Bäckerei Sonnenschein). Die WebSuite prüft per WebDAV, ob es ihn gibt, legt ihn auf Wunsch an und öffnet ihn in Nextcloud. Andere Module legen dort Dateien ab – die Tickets mit Deck etwa Anhänge aus dem Portal.",
+  "description_en": "The organisation keeps the path of its folder in the Nextcloud of a connection (e.g. /Customers/Sunshine Bakery). WebSuite checks via WebDAV whether it exists, creates it on request and opens it in Nextcloud. Other modules store files there – tickets with Deck, for example, attachments from the portal.",
+  "icon": "Folder",
+  "category": "CRM",
+  "author": "OpenMoto",
+  "permissions": ["db", "network"],
+  "npm_dependencies": ["@lucide/svelte", "svelte-sonner"]
+}

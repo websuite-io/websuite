@@ -1,0 +1,17 @@
+{
+  "name": "dokumente",
+  "module": "kundenportal",
+  "label": "Dokumente im Portal",
+  "label_en": "Documents in the portal",
+  "version": "0.2.0",
+  "stage": "beta",
+  "requires_core": ">=1.3,<2.0",
+  "requires_module": ">=0.5,<2.0",
+  "summary": "Das Team gibt einer Organisation Dateien frei (Verträge, Anleitungen) – hochgeladen oder aus ihrem Nextcloud-Ordner; Kunden laden sie im Portal herunter und, wenn erlaubt, eigene hoch.",
+  "summary_en": "The team shares files with an organisation (contracts, manuals) – uploaded or from its Nextcloud folder; customers download them in the portal and, if allowed, upload their own.",
+  "icon": "FileText",
+  "category": "Kunden-Portal",
+  "author": "OpenMoto",
+  "permissions": ["portal"],
+  "npm_dependencies": ["@lucide/svelte", "svelte-sonner"]
+}

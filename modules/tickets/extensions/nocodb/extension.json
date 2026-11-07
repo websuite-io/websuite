@@ -1,0 +1,17 @@
+{
+  "name": "nocodb",
+  "module": "tickets",
+  "label": "Aus NocoDB übernehmen",
+  "label_en": "Import from NocoDB",
+  "version": "0.1.0",
+  "requires_core": ">=1.3,<2.0",
+  "requires_module": ">=0.3,<1.0",
+  "depends_on": ["projekte"],
+  "summary": "Tickets aus dem NocoDB-Spiegel des CRM übernehmen, mit ihrer Nummer im Projekt ({Projekt}T{n}) (Befehl tickets_nocodb_import).",
+  "summary_en": "Import tickets from the CRM's NocoDB mirror with their number in the project ({project}T{n}) (command tickets_nocodb_import).",
+  "icon": "Database",
+  "category": "Tickets",
+  "author": "OpenMoto",
+  "permissions": ["db"],
+  "npm_dependencies": []
+}

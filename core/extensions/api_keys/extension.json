@@ -1,0 +1,15 @@
+{
+  "name": "api_keys",
+  "module": "core",
+  "label": "API-Schlüssel",
+  "label_en": "API keys",
+  "version": "1.3.1",
+  "requires_core": ">=1.3,<2.0",
+  "summary": "Eigene Skripte, Claude Code und andere Programme greifen mit einem Schlüssel auf die API zu",
+  "summary_en": "Your own scripts, Claude Code and other programs use a key to reach the API",
+  "description": "Schlüssel unter Einstellungen → Verbindungen → API und MCP anlegen, nur lesen oder lesen und schreiben. Aus: kein Schlüssel gilt mehr, auch kein schon ausgestellter; widerrufen geht weiter. n8n und Activepieces in Automationen brauchen sie.",
+  "description_en": "Create keys under Settings → Connections → API and MCP, read-only or read and write. Off: no key works any more, not even one already issued; revoking still works. n8n and Activepieces in Automations need them.",
+  "icon": "KeyRound",
+  "category": "Schnittstellen",
+  "author": "OpenMoto"
+}

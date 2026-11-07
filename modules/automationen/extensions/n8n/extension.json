@@ -1,0 +1,18 @@
+{
+  "name": "n8n",
+  "module": "automationen",
+  "label": "n8n",
+  "version": "0.3.0",
+  "requires_core": ">=1.3,<2.0",
+  "requires_module": ">=0.1,<1.0",
+  "summary": "Automationen laufen in n8n auf dem eigenen Server; bearbeitet werden sie dort",
+  "summary_en": "Automations run in n8n on your own server; they are edited there",
+  "description": "Die WebSuite spielt fertige Vorlagen über die REST-API in n8n ein, schaltet sie ein und aus und schickt ihnen die Ereignisse der Module. Bearbeiten öffnet den Workflow in n8n.",
+  "description_en": "WebSuite installs ready-made templates in n8n via the REST API, switches them on and off and sends them the modules' events. Edit opens the workflow in n8n.",
+  "icon": "Workflow",
+  "category": "Automationen",
+  "author": "OpenMoto",
+  "depends_on": ["core.webhooks", "core.api_keys"],
+  "permissions": ["network"],
+  "npm_dependencies": ["lucide-svelte", "svelte-sonner"]
+}

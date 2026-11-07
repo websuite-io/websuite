@@ -1,0 +1,17 @@
+{
+  "name": "nocodb",
+  "module": "leistungen",
+  "label": "Aus NocoDB übernehmen",
+  "label_en": "Import from NocoDB",
+  "version": "0.1.0",
+  "requires_core": ">=1.3,<2.0",
+  "requires_module": ">=0.1,<1.0",
+  "depends_on": ["projekte"],
+  "summary": "Produkte, Verkäufe und Abos aus dem NocoDB-Spiegel des CRM als Produkte und Leistungen übernehmen (Befehl leistungen_nocodb_import).",
+  "summary_en": "Import products, sales and subscriptions from the CRM's NocoDB mirror as products and services (command leistungen_nocodb_import).",
+  "icon": "Database",
+  "category": "Leistungen",
+  "author": "OpenMoto",
+  "permissions": ["db"],
+  "npm_dependencies": []
+}

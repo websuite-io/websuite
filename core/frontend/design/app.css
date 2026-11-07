@@ -1,0 +1,732 @@
+@import 'tailwindcss';
+/*
+ * Die Ein- und Ausblendungen der Bausteine (`animate-in`, `fade-in-0`, `zoom-in-95`,
+ * `slide-in-from-*` in Dialog, Sheet, Popover, Menü, Tooltip). Stand in den
+ * Komponenten, war aber nie eingebunden - alles sprang einfach auf.
+ */
+@import 'tw-animate-css';
+
+/*
+ * OpenDyslexic, selbst ausgeliefert statt von einem fremden Server.
+ *
+ * Nur die lateinischen Schnitte in normal und fett - mehr braucht die
+ * Oberfläche nicht, und jede weitere Datei wäre totes Gewicht.
+ *
+ * Dass das hier fest eingebunden ist, kostet nichts: ein `@font-face` lädt
+ * erst, wenn etwas damit gezeichnet wird. Wer die Schrift nicht auswählt,
+ * bekommt die 236 KB nie zu sehen.
+ */
+@import '@fontsource/opendyslexic/latin-400.css';
+@import '@fontsource/opendyslexic/latin-700.css';
+
+/*
+ * Das Design in einer Datei.
+ *
+ * Tailwind 4 kennt keine JavaScript-Konfiguration mehr: Tokens stehen hier,
+ * und Tailwind macht daraus die Utility-Klassen. Wer das Aussehen ändern
+ * will, ändert diese Datei - und nichts sonst.
+ *
+ * Aufbau:
+ *   1. Dark-Mode-Variante, damit die `.dark`-Klasse weiter greift
+ *   2. Die Farbwerte als oklch(), je einmal für hell und dunkel
+ *   3. @theme inline, das sie als Tailwind-Farben anmeldet
+ *   4. Basis-Layer
+ *
+ * Warum `@theme inline`: ohne `inline` kopiert Tailwind die Werte in die
+ * generierten Klassen, und der Dark-Mode-Block hätte keine Wirkung mehr.
+ * Mit `inline` verweisen die Klassen auf die Variablen - und die dürfen sich
+ * unter `.dark` ändern.
+ */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  /*
+   * Eine Fläche, die in beiden Modi hell bleibt - für die Vorschau eines Logos, das auf
+   * hellem Grund stehen soll (Einstellungen → Darstellung). Unter `.dark` bewusst nicht
+   * umdefiniert.
+   */
+  --surface-light: oklch(1 0 0);
+  --background: oklch(0.955 0.005 264);
+  --foreground: oklch(0.21 0.034 264.665);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.21 0.034 264.665);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.21 0.034 264.665);
+  /* Die Markenfarbe aus dem Produkt (`brand.color`, `src/app.html`), sonst das Blau der Vorgabe. */
+  --primary: var(--brand, oklch(0.546 0.245 262.881));
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.967 0.003 264.542);
+  --secondary-foreground: oklch(0.21 0.034 264.665);
+  --muted: oklch(0.967 0.003 264.542);
+  /* Heller als 0.53 reicht der Kontrast auf dem Hintergrund nicht (axe, Core 1.3.8: 4.2 statt 4.5). */
+  --muted-foreground: oklch(0.53 0.027 264.364);
+  --accent: oklch(0.967 0.003 264.542);
+  --accent-foreground: oklch(0.21 0.034 264.665);
+  --border: oklch(0.928 0.006 264.531);
+  --input: oklch(0.928 0.006 264.531);
+  --ring: var(--brand, oklch(0.546 0.245 262.881));
+  --radius: 0.5rem;
+
+  /*
+   * Die Seitenleiste.
+   *
+   * `shadcn-svelte` liefert die Komponente, aber **nicht** ihre Tokens - acht
+   * Utilities (`bg-sidebar`, `text-sidebar-foreground`, …) erzeugten ohne diese
+   * Zeilen schlicht kein CSS. Nichts waere gebrochen, es haette nur falsch
+   * ausgesehen, und das ist die Sorte Fehler, die man am spaetesten bemerkt.
+   *
+   * Abgeleitet statt erfunden: die Leiste ist eine ruhige Flaeche neben dem
+   * Inhalt, also nimmt sie `--card` und `--muted` statt eigener Farben. So geht
+   * sie bei jedem Design und jeder Akzentfarbe von selbst mit - genau das, was
+   * ein Plugin von den Tokens erwarten darf.
+   */
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--card-foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--muted);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+
+  /*
+   * Diagrammfarben (`ui/chart`, Widgets im Dashboard). Wie die Leiste
+   * abgeleitet statt erfunden: die erste Reihe folgt der Akzentfarbe, die
+   * übrigen sind die Zustandsfarben - so passen Diagramme zu jedem Design und
+   * zu Hell und Dunkel, ohne eigene Werte.
+   */
+  --chart-1: var(--primary);
+  --chart-2: var(--info);
+  --chart-3: var(--success);
+  --chart-4: var(--warning);
+  --chart-5: var(--award);
+
+  /*
+   * Reihen in Auswertungen (Modul KPI): acht Farben in fester Folge, geprüft auf Farbsehschwäche
+   * und Abstand zueinander (dataviz, 22.10.2026) - `--chart-*` taugen dafür nicht: zwei Blau und
+   * zwei Gelb fast gleich. Hell liegen Aqua, Gelb und Magenta unter 3:1 auf Weiss, deshalb stehen
+   * Werte und Legende immer als Text daneben, und es gibt die Tabelle.
+   */
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+  --series-3: #1baf7a;
+  --series-4: #eda100;
+  --series-5: #e87ba4;
+  --series-6: #008300;
+  --series-7: #6250d6;
+  --series-8: #e34948;
+
+  /*
+   * Die Bedeutungen, die bisher als Palettenfarben im Markup standen.
+   * Je Familie vier Werte: die kräftige Fläche, die Schrift darauf, die
+   * ruhige Fläche für Hinweiskästen, die Schrift darauf, und der Rahmen.
+   */
+  /* Weiß darauf und Rot auf Rot/10 mit Kontrast AA (axe, Core 1.3.8 - vorher 3.8 und 3.5). */
+  --destructive: oklch(0.57 0.2078 25.33);
+  --destructive-foreground: oklch(1 0 0);
+  --destructive-subtle: oklch(0.9678 0.0142 17.4);
+  --destructive-subtle-foreground: oklch(0.5079 0.1918 27.56);
+  --destructive-border: oklch(0.8803 0.0615 18.39);
+
+  /* Weiß darauf mit Kontrast AA (axe, Core 1.3.8 - vorher 3.4). */
+  --success: oklch(0.53 0.1688 149.18);
+  --success-foreground: oklch(1 0 0);
+  --success-subtle: oklch(0.9836 0.0162 155.55);
+  --success-subtle-foreground: oklch(0.5248 0.1373 149.83);
+  --success-border: oklch(0.9246 0.0811 155.98);
+
+  /*
+   * Warnung ist bernstein, nicht orange - sonst wäre sie von der Markenfarbe
+   * nicht zu unterscheiden, und genau das ist sie heute im Markup.
+   */
+  --warning: oklch(0.7697 0.1645 70.61);
+  --warning-foreground: oklch(0.278 0.0739 45.8);
+  --warning-subtle: oklch(0.9866 0.0218 95.28);
+  --warning-subtle-foreground: oklch(0.5542 0.1447 49.16);
+  --warning-border: oklch(0.9257 0.1141 95.75);
+
+  --info: oklch(0.6261 0.1859 259.6);
+  --info-foreground: oklch(1 0 0);
+  --info-subtle: oklch(0.9716 0.0136 255.03);
+  --info-subtle-foreground: oklch(0.4896 0.2153 264.27);
+  --info-border: oklch(0.8807 0.058 253.59);
+
+  /*
+   * Trophäe, Meisterung - das Einzige, was tatsächlich golden sein soll.
+   *
+   * Bewusst eine eigene Familie und nicht vom Akzent abgeleitet: eine
+   * Auszeichnung, die sich mit der Lieblingsfarbe mitverfärbt, ist keine.
+   */
+  --award: oklch(0.766 0.1576 80.71);
+  --award-foreground: oklch(0.3559 0.075 57.32);
+  --award-subtle: oklch(0.9866 0.0218 95.28);
+  --award-subtle-foreground: oklch(0.5299 0.1184 61.1);
+  --award-border: oklch(0.914 0.1015 91.7);
+}
+
+.dark {
+  /* Reihen in Auswertungen, für die dunkle Fläche gestuft - geprüft, alle mit 3:1. */
+  --series-1: #3987e5;
+  --series-2: #d95926;
+  --series-3: #199e70;
+  --series-4: #c98500;
+  --series-5: #d55181;
+  --series-6: #008300;
+  --series-7: #9085e9;
+  --series-8: #e66767;
+  /*
+   * Die Neutralstufen lagen bei 3,9 / 7,8 / 12 / 12 Prozent Helligkeit und
+   * bei null Sättigung - drei fast gleiche Schwarztöne. Karten hoben sich
+   * kaum ab, Rahmen waren fast unsichtbar, und ohne jeden Farbton wirkte die
+   * Fläche hart. Jetzt vier klar getrennte Stufen in kühlem Grau (Farbton 264, mit wenig
+   * Sättigung wie Tailwinds „Zinc“ - mehr wirkte blau) - der warme Ton aus „Stone“ wirkte
+   * orangestichig (20.10.2026).
+   */
+  --background: oklch(0.2 0.007 264);
+  --foreground: oklch(0.985 0.002 247.839);
+  --card: oklch(0.245 0.008 264);
+  --card-foreground: oklch(0.985 0.002 247.839);
+  --popover: oklch(0.245 0.008 264);
+  --popover-foreground: oklch(0.985 0.002 247.839);
+  --primary: var(--brand-dark, oklch(0.6261 0.1859 259.6));
+  --primary-foreground: oklch(0.2151 0.0582 268.45);
+  --secondary: oklch(0.29 0.009 264);
+  --secondary-foreground: oklch(0.985 0.002 247.839);
+  --muted: oklch(0.29 0.009 264);
+  --muted-foreground: oklch(0.707 0.012 261.325);
+  --accent: oklch(0.32 0.01 264);
+  --accent-foreground: oklch(0.985 0.002 247.839);
+  --border: oklch(0.35 0.01 264);
+  --input: oklch(0.35 0.01 264);
+  --ring: var(--brand-dark, oklch(0.6261 0.1859 259.6));
+
+  --destructive: oklch(0.5771 0.2151 27.32);
+  --destructive-foreground: oklch(1 0 0);
+  --destructive-subtle: oklch(0.239 0.0521 21.77);
+  --destructive-subtle-foreground: oklch(0.8098 0.1025 19.54);
+  --destructive-border: oklch(0.3681 0.083 21.98);
+
+  --success: oklch(0.7205 0.192 149.49);
+  --success-foreground: oklch(0.252 0.051 153.94);
+  --success-subtle: oklch(0.2635 0.0415 155.8);
+  --success-subtle-foreground: oklch(0.8812 0.1322 154.23);
+  --success-border: oklch(0.4085 0.0638 154.63);
+
+  --warning: oklch(0.8334 0.1641 83.87);
+  --warning-foreground: oklch(0.278 0.0739 45.8);
+  --warning-subtle: oklch(0.2592 0.0381 57.48);
+  --warning-subtle-foreground: oklch(0.9257 0.1141 95.75);
+  --warning-border: oklch(0.4084 0.0633 57.21);
+
+  --info: oklch(0.7157 0.1425 254.45);
+  --info-foreground: oklch(0.2151 0.0582 268.45);
+  --info-subtle: oklch(0.2532 0.0472 267.81);
+  --info-subtle-foreground: oklch(0.8807 0.058 253.59);
+  --info-border: oklch(0.3827 0.0676 265.68);
+
+  --award: oklch(0.8856 0.16 94.54);
+  --award-foreground: oklch(0.2838 0.0564 58.33);
+  --award-subtle: oklch(0.27 0.0347 76.57);
+  --award-subtle-foreground: oklch(0.9068 0.1096 91.61);
+  --award-border: oklch(0.4385 0.061 76.17);
+}
+
+/*
+ * Akzentfarben.
+ *
+ * Die Marke ist eine Handvoll Werte, kein Farbrechnen zur Laufzeit: die
+ * Einstellung setzt nur `data-accent` auf <html>, und hier steht, was das
+ * bedeutet. Ein anderes Projekt tauscht diese Liste aus und ist fertig.
+ *
+ * Blau ist der Standard (seit 20.10.2026, vorher Orange) und steht deshalb schon oben in
+ * :root - hier stehen nur die Abweichungen davon.
+ */
+/*
+ * Blau noch einmal ausdrücklich: steht die Farbe nur in :root, erbt ein Element mit
+ * `data-accent='blau'` (der Farbpunkt in Einstellungen → Darstellung) die gewählte Farbe.
+ */
+[data-accent='blau'] {
+  --primary: var(--brand, oklch(0.546 0.245 262.881));
+  --primary-foreground: oklch(1 0 0);
+  --ring: var(--brand, oklch(0.546 0.245 262.881));
+}
+.dark[data-accent='blau'] {
+  --primary: var(--brand-dark, oklch(0.6261 0.1859 259.6));
+  --primary-foreground: oklch(0.2151 0.0582 268.45);
+  --ring: var(--brand-dark, oklch(0.6261 0.1859 259.6));
+}
+/* Orange mit dunkler Schrift: weiße hatte 2,7:1 (hell) und 3,6:1 (dunkel) - Core 1.3.8. */
+[data-accent='orange'] {
+  --primary: oklch(0.7048 0.1868 47.6);
+  --primary-foreground: oklch(0.22 0.05 47.6);
+  --ring: oklch(0.7048 0.1868 47.6);
+}
+.dark[data-accent='orange'] {
+  --primary: oklch(0.6455 0.1943 41.08);
+  --primary-foreground: oklch(0.22 0.05 41.08);
+  --ring: oklch(0.6455 0.1943 41.08);
+}
+
+/* Grün etwas dunkler: 0.5885 hatte mit weißer Schrift 3,9:1 - Core 1.3.8. */
+[data-accent='gruen'] {
+  --primary: oklch(0.53 0.1555 149.65);
+  --primary-foreground: oklch(1 0 0);
+  --ring: oklch(0.53 0.1555 149.65);
+}
+.dark[data-accent='gruen'] {
+  --primary: oklch(0.7732 0.2046 149.63);
+  --primary-foreground: oklch(0.252 0.051 153.94);
+  --ring: oklch(0.7732 0.2046 149.63);
+}
+
+[data-accent='violett'] {
+  --primary: oklch(0.5424 0.2454 293.02);
+  --primary-foreground: oklch(1 0 0);
+  --ring: oklch(0.5424 0.2454 293.02);
+}
+.dark[data-accent='violett'] {
+  --primary: oklch(0.6442 0.1975 293.97);
+  --primary-foreground: oklch(0.2176 0.0732 295.85);
+  --ring: oklch(0.6442 0.1975 293.97);
+}
+
+[data-accent='rose'] {
+  --primary: oklch(0.5878 0.2225 16.68);
+  --primary-foreground: oklch(1 0 0);
+  --ring: oklch(0.5878 0.2225 16.68);
+}
+.dark[data-accent='rose'] {
+  --primary: oklch(0.6669 0.1986 14.69);
+  --primary-foreground: oklch(0.2221 0.0623 6.34);
+  --ring: oklch(0.6669 0.1986 14.69);
+}
+
+/* Kein Akzent: für alles, was ohne Markenfarbe auskommen soll. */
+[data-accent='neutral'] {
+  --primary: oklch(0.3221 0 0);
+  --primary-foreground: oklch(1 0 0);
+  --ring: oklch(0.3221 0 0);
+}
+.dark[data-accent='neutral'] {
+  --primary: oklch(0.9091 0 0);
+  --primary-foreground: oklch(0.2041 0 0);
+  --ring: oklch(0.9091 0 0);
+}
+
+@theme inline {
+  /*
+   * Bewegung: kurz, weich, nur Deckkraft und Lage. Eine Seite blendet beim
+   * Öffnen ein und hebt sich um 4 px - genug, um Wechsel zu spüren, zu wenig,
+   * um zu warten. Regeln: `docs/frontend/designrichtlinie.md`, Abschnitt „Bewegung“.
+   */
+  --animate-page-in: page-in 180ms cubic-bezier(0.2, 0, 0, 1);
+  /*
+   * Etwas erscheint an Ort und Stelle (ein Fenster öffnet). Als eigene Animation
+   * statt `animate-in zoom-in-95 duration-150`: `duration-*` setzt auch die Dauer
+   * jedes Übergangs, und weil `transition-property` von Haus aus `all` ist, zog
+   * ein gezogenes Fenster dem Zeiger hinterher.
+   */
+  --animate-pop-in: pop-in 150ms cubic-bezier(0.2, 0, 0, 1);
+
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-surface-light: var(--surface-light);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  /*
+   * Primärer Knopf beim Darüberfahren (Core 1.3.8): ein Stück weg von seiner Schrift - bei heller Schrift
+   * dunkler, bei dunkler heller. Vorher `bg-primary/80`: durchscheinend, die Fläche dahinter hellte den Knopf
+   * auf, der Kontrast fiel unter 4,5:1 (axe 3,57). Die Gegenfarbe ist die Schrift mit umgekehrter Helligkeit,
+   * so gilt es für jeden Akzent, jede Markenfarbe und eigene Themes. `inline`, damit es dort gilt, wo ein
+   * Element `data-accent` trägt.
+   */
+  --color-primary-hover: color-mix(in oklch, var(--primary) 85%, oklch(from var(--primary-foreground) calc(1 - l) 0 0));
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-subtle: var(--success-subtle);
+  --color-success-subtle-foreground: var(--success-subtle-foreground);
+  --color-success-border: var(--success-border);
+
+  --color-destructive-subtle: var(--destructive-subtle);
+  --color-destructive-subtle-foreground: var(--destructive-subtle-foreground);
+  --color-destructive-border: var(--destructive-border);
+
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-warning-subtle-foreground: var(--warning-subtle-foreground);
+  --color-warning-border: var(--warning-border);
+
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-info-subtle: var(--info-subtle);
+  --color-info-subtle-foreground: var(--info-subtle-foreground);
+  --color-info-border: var(--info-border);
+
+  --color-award: var(--award);
+  --color-award-foreground: var(--award-foreground);
+  --color-award-subtle: var(--award-subtle);
+  --color-award-subtle-foreground: var(--award-subtle-foreground);
+  --color-award-border: var(--award-border);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+}
+
+/*
+ * Der Seitenrahmen: zentriert, gedeckelt, mit Innenabstand.
+ *
+ * Nicht als Erweiterung von `.container`. Diese Deckelung stand hier
+ * ungelayert und schlug damit jedes `max-w-*` auf demselben Element - egal
+ * wie spezifisch und egal in welcher Reihenfolge. Drei Seiten waren ab
+ * 1536 px unbemerkt 1400 px breit. Als eigene Utility auf einem eigenen
+ * Element kann der Konflikt gar nicht mehr auftreten: die Deckelung sitzt
+ * aussen, die Inhaltsbreite innen.
+ *
+ * Benutzt wird sie über `components/PageShell.svelte`, nicht von Hand - dort
+ * ist die Inhaltsbreite eine Prop auf einem Kind und die Falle damit
+ * unerreichbar.
+ */
+/*
+ * Leisten, die kleben - die Kopfzeile und der Titel eines Fensters (`bar-surface`), im Ton von
+ * Karten und Seitenleiste. Deckend; nur mit „Flächen leicht durchsichtig“ lassen sie wie die
+ * Karten durchscheinen (`.translucent` unten).
+ * Vorher stand `bg-background/60` mit Weichzeichnung fest im Markup - die Kopfzeile war dann auch
+ * bei ausgeschalteter Durchsicht durchsichtig und hatte einen anderen Ton als die Seitenleiste.
+ */
+@utility bar-surface {
+  background-color: var(--card);
+}
+
+/*
+ * Die eine Inhaltsbreite: 80 rem Inhalt (1280 px) plus Rand, mittig - auf jeder Seite der App
+ * gleich, gemessen in der Fläche neben der Seitenleiste (sonst über die ganze Breite). Nur
+ * Anmeldung und Einrichtung sind schmaler (`PageShell width="sm"`/`"md"`). Hier ändern, nicht je
+ * Seite (gewünscht am 20.10.2026: „überall gleich breit, immer mittig“).
+ */
+@utility page-shell {
+  width: 100%;
+  max-width: calc(80rem + 4rem);
+  margin-inline: auto;
+  /* Quer gehalten liegt die Notch des iPhones links oder rechts - dort mehr Rand. */
+  padding-left: max(2rem, env(safe-area-inset-left));
+  padding-right: max(2rem, env(safe-area-inset-right));
+}
+
+/*
+ * Der Rand des Handys: Notch, abgerundete Ecken und der Balken unten.
+ *
+ * Wirkt erst mit `viewport-fit=cover` in `src/app.html` - ohne das lässt der
+ * Browser den Rand selbst frei, und `env()` ist überall null. Ein `@utility`
+ * statt einer Klasse mit `@media`, weil `appCss.test.ts` auf oberster Ebene
+ * kein `@media` zulässt. Am Desktop sind alle vier Werte null.
+ */
+@utility safe-area-x {
+  padding-left: max(var(--safe-min, 0px), env(safe-area-inset-left));
+  padding-right: max(var(--safe-min, 0px), env(safe-area-inset-right));
+}
+
+@utility safe-area-bottom {
+  padding-bottom: max(var(--safe-min, 0px), env(safe-area-inset-bottom));
+}
+
+/*
+ * `no-scrollbar` benutzt `sidebar-content.svelte`, und shadcn liefert die Regel
+ * in seiner eigenen `app.css` mit - hier fehlte sie, die Klasse erzeugte also
+ * kein CSS. Dieselbe Familie wie die 45 toten `data-open:`-Varianten und die
+ * fehlenden `--sidebar-*`-Token: formal stimmt alles, es sieht nur falsch aus.
+ *
+ * Sichtbar wird es erst, wenn die Modulliste höher wird als die Leiste - also
+ * genau dann, wenn die Plugin-Architektur ihren Zweck erfüllt - und nur dort, wo
+ * das Betriebssystem Rollbalken dauerhaft zeichnet. Unter macOS fällt es nie
+ * auf, unter Windows frisst der Balken 15 px von 16 rem und beschneidet die
+ * Beschriftungen.
+ */
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer base {
+  /*
+   * „Bewegung reduzieren“ im Betriebssystem gilt für alles - nicht nur dort, wo
+   * jemand `motion-reduce:` geschrieben hat.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /*
+   * In Tailwind 4 ist die Standard-Rahmenfarbe `currentColor`. Ohne diese
+   * Zeile bekäme jeder Rahmen die Textfarbe - hier bleibt es beim Token.
+   */
+  *,
+  ::after,
+  ::before {
+    border-color: var(--border);
+  }
+
+  /*
+   * Fingerbedienung, für jede Seite.
+   *
+   * `manipulation` schaltet das Doppeltippen-Zoomen ab - und damit die
+   * Verzögerung, mit der der Browser auf ein zweites Tippen wartet, bevor ein
+   * Knopf reagiert. Zwei-Finger-Zoom bleibt erlaubt. Der graue Tipp-Schleier
+   * von Safari passt zu keinem der Knöpfe hier; sie haben eigene Zustände.
+   */
+  html {
+    /*
+     * Platz für die Bildlaufleiste immer freihalten. Sonst ist die Seite
+     * schmaler, sobald ein Inhalt länger als der Schirm wird - und alles
+     * Zentrierte springt beim Wechsel zwischen kurzen und langen Bereichen
+     * zur Seite (Mac mit Maus, Windows).
+     */
+    scrollbar-gutter: stable;
+    /* Der freigehaltene Streifen nimmt die Farbe von `html` an, nicht von
+       `body` - ohne diese Zeile stand rechts im Dunkeln ein heller Balken. */
+    background-color: var(--background);
+    /* Sagt dem Browser, wie er Bildlaufleisten und Formularteile malen soll -
+       ohne das blieb die Bildlaufleiste im Dunkeln hell. */
+    color-scheme: light;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  /*
+   * Treffbare Knöpfe am Handy, ohne dass sie anders aussehen.
+   *
+   * Apple nennt 44 pt als kleinste Fläche für einen Finger. Die Knöpfe hier
+   * sind 32 (`sm`) und 36 px hoch - für die Maus richtig, für den Daumen knapp.
+   * Statt sie am Handy grösser zu zeichnen, bekommt jeder eine unsichtbare
+   * Trefferfläche, 6 px rundum: 32 + 12 = 44. Nur bei grobem Zeiger, also
+   * Finger; am Schreibtisch ändert sich nichts.
+   */
+  @media (pointer: coarse) {
+    [data-slot='button'] {
+      position: relative;
+    }
+
+    [data-slot='button']::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+    }
+  }
+
+  /*
+   * Kein Nachfedern am Rand (Gummiband auf dem Mac): sonst zieht die Seite beim Scrollen über den
+   * Rand die Kopfzeile mit nach unten. Nur mit Maus oder Trackpad - am Handy bleibt „zum
+   * Aktualisieren herunterziehen“.
+   */
+  @media (hover: hover) and (pointer: fine) {
+    html,
+    body {
+      overscroll-behavior-y: none;
+    }
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-feature-settings:
+      'rlig' 1,
+      'calt' 1;
+  }
+
+  /*
+   * Der Schleier hinter einem Dialog.
+   *
+   * Zwei Abweichungen vom Rest der Datei, beide mit Grund:
+   *
+   * Absichtlich literal statt über ein Token - `::backdrop` erbt
+   * Custom-Properties erst seit kurzem einheitlich, und ein fehlschlagendes
+   * `var()` ergäbe hier keinen Fehler, sondern einen unsichtbaren Schleier.
+   * Das ist der Fehler, den man am spätesten bemerkt.
+   *
+   * Und absichtlich schwarz statt `--background`: der Hintergrund ist im
+   * Hellmodus fast weiß, ein weißer Schleier über weißem Inhalt dimmt nichts,
+   * er wäscht aus - und die Grenze „was ist noch bedienbar" verschwindet.
+   */
+  dialog::backdrop {
+    background-color: hsl(0 0% 0% / 0.5);
+    backdrop-filter: blur(2px);
+  }
+
+  .dark dialog::backdrop {
+    background-color: hsl(0 0% 0% / 0.7);
+  }
+}
+
+/*
+ * „Flächen leicht durchsichtig“ (Einstellungen → Darstellung, `brandState`): Karten und
+ * Tabellen lassen das Hintergrundbild durchscheinen, mit Milchglas wie Kopfzeile und Menüs.
+ * In `utilities`, damit es `bg-card` schlägt; die Klasse sitzt am Wurzelelement.
+ */
+/*
+ * Im hellen Modus scheint durch die durchsichtigen Flächen das weichgezeichnete Hintergrundbild -
+ * die Karten werden dadurch etwas grauer, und Ränder in der Helligkeit von `--border` wären darauf
+ * kaum noch zu sehen (Knöpfe „Hochladen“, Suchfelder). Darum eine Stufe kräftiger, wie Tailwinds
+ * „Gray 300“. Im dunklen Modus und ohne Durchsicht bleibt es beim normalen Rand. Ohne Ebene wie
+ * die übrigen Farbwerte - in einer Ebene verlöre es gegen `:root`.
+ */
+.translucent:not(.dark) {
+  --border: oklch(0.872 0.01 258.338);
+  --input: oklch(0.872 0.01 258.338);
+}
+
+@layer utilities {
+  /*
+   * Liegt das Hintergrundbild hinter allen Apps (`app-background` am Wurzelelement), brauchen
+   * umrandete Knöpfe eine eigene Fläche - von Haus aus sind sie im Dunkeln nur zu 30 % deckend.
+   * Die Seitenleiste ist eine Fläche wie die Tabellen (`bg-card`) und folgt `.translucent`.
+   */
+  .app-background [data-slot='button'][data-variant='outline'],
+  .app-background [data-slot='button'][data-variant='secondary'] {
+    background-color: color-mix(in oklch, var(--background) 70%, transparent);
+    backdrop-filter: blur(10px);
+  }
+
+  .translucent .bg-card {
+    background-color: color-mix(in oklch, var(--card) var(--surface-opacity, 72%), transparent);
+    backdrop-filter: blur(14px) saturate(1.2);
+  }
+  /*
+   * Leisten liegen über wechselndem Inhalt (Fenster über Karten, Kopfzeile über scrollendem
+   * Inhalt) - mit derselben Durchsicht wie die Karten schien darunter zu viel durch. Darum
+   * deckender und stärker weichgezeichnet; der Regler „Deckkraft der Flächen“ wirkt weiter mit.
+   */
+  .translucent .bar-surface {
+    background-color: color-mix(
+      in oklch,
+      var(--card) min(100%, calc(var(--surface-opacity, 72%) + 18%)),
+      transparent
+    );
+    backdrop-filter: blur(24px) saturate(1.2);
+  }
+
+  /*
+   * Eine Fläche in einer Fläche (Liste im Kasten, Kasten `bg-muted/40` in der Karte) färbt
+   * nicht noch einmal ein - übereinander gelegt wären zwei durchsichtige Flächen dunkler
+   * bzw. heller als eine Tabelle. Der Rahmen bleibt, die Farbe ist die der äusseren Fläche.
+   */
+  .translucent .bg-card .bg-card,
+  .translucent .bg-card .bg-muted\/40 {
+    background-color: transparent;
+    backdrop-filter: none;
+  }
+  /*
+   * Die Seitenleiste ist erst ab `md` eine Fläche (`md:bg-card`, am Handy wäre sie eine Karte
+   * um die Karte der Liste) - sie folgt „durchsichtig“ genauso wie `bg-card`.
+   */
+  @media (width >= 48rem) {
+    .translucent .md\:bg-card {
+      background-color: color-mix(in oklch, var(--card) var(--surface-opacity, 72%), transparent);
+      backdrop-filter: blur(14px) saturate(1.2);
+    }
+  }
+  @media (width >= 64rem) {
+    .translucent .lg\:bg-card {
+      background-color: color-mix(in oklch, var(--card) var(--surface-opacity, 72%), transparent);
+      backdrop-filter: blur(14px) saturate(1.2);
+    }
+  }
+}
+
+/*
+ * Meldungen unten rechts (svelte-sonner, `ui/sonner`): farbig je Art - Fehler, Erfolg, Hinweis,
+ * Warnung erkennt man so ohne zu lesen. Nur Tokens: die der Hinweiskästen.
+ *
+ * Eigene Namen (`--toast-*`), weil Sonner im Toaster `--success-border` und Co. selbst setzt;
+ * hier an der Wurzel aufgelöst, damit der Toaster die Farben des aktuellen Themas bekommt.
+ */
+:root {
+  --toast-error-bg: var(--destructive-subtle);
+  --toast-error-border: var(--destructive-border);
+  --toast-error-text: var(--destructive-subtle-foreground);
+  --toast-success-bg: var(--success-subtle);
+  --toast-success-border: var(--success-border);
+  --toast-success-text: var(--success-subtle-foreground);
+  --toast-warning-bg: var(--warning-subtle);
+  --toast-warning-border: var(--warning-border);
+  --toast-warning-text: var(--warning-subtle-foreground);
+  --toast-info-bg: var(--info-subtle);
+  --toast-info-border: var(--info-border);
+  --toast-info-text: var(--info-subtle-foreground);
+}
+
+@layer components {
+  [data-sonner-toast][data-type='error'] [data-icon] {
+    color: var(--destructive);
+  }
+  [data-sonner-toast][data-type='success'] [data-icon] {
+    color: var(--success);
+  }
+  [data-sonner-toast][data-type='info'] [data-icon] {
+    color: var(--info);
+  }
+  [data-sonner-toast][data-type='warning'] [data-icon] {
+    color: var(--warning);
+  }
+}

@@ -1,0 +1,48 @@
+/** Beispiel-Widgets (Erweiterung `dashboard.beispiele`) - die erfundenen Einträge der Aktivität bleiben deutsch. */
+export const de = {
+  'dashboard.beispiele.description': 'Kennzahl, Verlauf und Aktivität mit erfundenen Zahlen.',
+  'dashboard.beispiele.kpi.title': 'Kennzahl',
+  'dashboard.beispiele.kpi.description': 'Umsatz, Benutzer, Besucher oder Auslastung mit Trend',
+  'dashboard.beispiele.metric.revenue': 'Umsatz',
+  'dashboard.beispiele.metric.users': 'Aktive Benutzer',
+  'dashboard.beispiele.metric.visitors': 'Besucher',
+  'dashboard.beispiele.metric.load': 'Systemauslastung',
+  'dashboard.beispiele.chart.title': 'Verlauf',
+  'dashboard.beispiele.chart.compare': 'Vergleich',
+  'dashboard.beispiele.chart.share': 'Verteilung',
+  'dashboard.beispiele.chart.description': 'Fläche, Linie, Balken oder Kreis',
+  'dashboard.beispiele.chart.kind': 'Diagramm',
+  'dashboard.beispiele.chart.area': 'Fläche',
+  'dashboard.beispiele.chart.line': 'Linie',
+  'dashboard.beispiele.chart.bar': 'Balken',
+  'dashboard.beispiele.chart.pie': 'Kreis',
+  'dashboard.beispiele.chart.thisWeek': 'Diese Woche',
+  'dashboard.beispiele.chart.lastWeek': 'Vorwoche',
+  'dashboard.beispiele.value': 'Wert',
+  'dashboard.beispiele.activity.title': 'Aktivität',
+  'dashboard.beispiele.activity.description': 'Was zuletzt geschah'
+};
+
+export const en: Record<keyof typeof de, string> = {
+  'dashboard.beispiele.description': 'Metric, trend and activity with made-up numbers.',
+  'dashboard.beispiele.kpi.title': 'Metric',
+  'dashboard.beispiele.kpi.description': 'Revenue, users, visitors or load with trend',
+  'dashboard.beispiele.metric.revenue': 'Revenue',
+  'dashboard.beispiele.metric.users': 'Active users',
+  'dashboard.beispiele.metric.visitors': 'Visitors',
+  'dashboard.beispiele.metric.load': 'System load',
+  'dashboard.beispiele.chart.title': 'Trend',
+  'dashboard.beispiele.chart.compare': 'Comparison',
+  'dashboard.beispiele.chart.share': 'Distribution',
+  'dashboard.beispiele.chart.description': 'Area, line, bar or pie',
+  'dashboard.beispiele.chart.kind': 'Chart',
+  'dashboard.beispiele.chart.area': 'Area',
+  'dashboard.beispiele.chart.line': 'Line',
+  'dashboard.beispiele.chart.bar': 'Bar',
+  'dashboard.beispiele.chart.pie': 'Pie',
+  'dashboard.beispiele.chart.thisWeek': 'This week',
+  'dashboard.beispiele.chart.lastWeek': 'Last week',
+  'dashboard.beispiele.value': 'Value',
+  'dashboard.beispiele.activity.title': 'Activity',
+  'dashboard.beispiele.activity.description': 'What happened lately'
+};

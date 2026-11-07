@@ -1,0 +1,27 @@
+{
+  "name": "ki",
+  "module": "tickets",
+  "label": "KI-Vorschläge für Tickets",
+  "label_en": "AI suggestions for tickets",
+  "version": "0.3.0",
+  "stage": "beta",
+  "requires_core": ">=1.3.1,<2.0",
+  "requires_module": ">=0.3,<1.0",
+  "depends_on": [
+    "ki"
+  ],
+  "summary": "Ein Knopf am Antwortfeld eines Tickets: die KI schlägt eine Antwort an den Kunden vor - auf Wunsch auch als Entwurf bei jedem neuen Anliegen.",
+  "summary_en": "A button at the reply field of a ticket: the AI suggests a reply to the customer - optionally also as a draft for every new request.",
+  "description": "Vor dem Senden steht da, was an die KI geht: Titel, Beschreibung und die Antworten an den Kunden und von ihm. Interne Notizen nur, wenn man sie eigens mitschickt. Den Vorschlag übernimmt man oder verwirft ihn. Mit „Antwortvorschläge automatisch“ (ab Werk aus) schreibt die KI bei jedem neuen Anliegen eines Kunden einen Entwurf, der am Ticket liegt, bis das Team ihn übernimmt oder verwirft - an den Kunden geht nur, was das Team selbst sendet. Nur im Team, nur für Tickets des eigenen Unternehmens, und für den Knopf nur mit dem Recht „KI benutzen“.",
+  "description_en": "Before sending you see what goes to the AI: title, description and the replies to and from the customer. Internal notes only if you send them on purpose. You accept or discard the suggestion. With “Suggested replies automatically” (off by default) the AI writes a draft for every new request of a customer; it stays at the ticket until the team accepts or discards it - only what the team sends itself goes to the customer. Only for the team, only for tickets of the own company, and for the button only with the right “Use the AI”.",
+  "icon": "Sparkles",
+  "category": "Tickets",
+  "author": "OpenMoto",
+  "permissions": [
+    "network"
+  ],
+  "npm_dependencies": [
+    "@lucide/svelte",
+    "svelte-sonner"
+  ]
+}

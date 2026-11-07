@@ -1,0 +1,63 @@
+#!/bin/bash
+# Startet die Erweiterung fuer WebSuite - als eigenen Dienst neben dem Portal
+# von Libre Workspace, das dabei unveraendert bleibt.
+#
+# - eigene Einstellungen (websuite.settings_service), eigener Port, nur 127.0.0.1 - und, wenn
+#   WebSuite in Docker laeuft, zusaetzlich die Adresse der Docker-Bruecke (MODULSTACK_EXT_BIND_DOCKER,
+#   etwa 172.17.0.1): nur Container auf diesem Server erreichen sie, nicht das Netz
+# - die Bibliotheken, die Datenbank und die Warteschlange von Libre Workspace
+# - kein migrate, kein collectstatic: die Erweiterung hat keine eigenen Tabellen
+#
+# Laeuft als root wie das Portal: die API startet Modul-Skripte und Docker.
+
+set -euo pipefail
+
+EXT_DIR="${MODULSTACK_EXT_DIR:-/usr/lib/libre-workspace-modulstack}"
+PORTAL_DIR=/usr/lib/libre-workspace/portal
+VENV=/var/lib/libre-workspace/portal/venv
+PORT="${MODULSTACK_EXT_PORT:-11124}"
+BINDS=(--bind "127.0.0.1:$PORT")
+# Die Bruecke gibt es erst, wenn Docker laeuft; fehlt sie, bleibt es bei 127.0.0.1 (systemd startet
+# den Dienst nach docker.service, ein Neustart holt sie nach).
+DOCKER_ADDR="${MODULSTACK_EXT_BIND_DOCKER:-}"
+if [ -n "$DOCKER_ADDR" ]; then
+    if [[ ! "$DOCKER_ADDR" =~ ^(10|172|192)\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+        echo "MODULSTACK_EXT_BIND_DOCKER muss eine private IPv4-Adresse sein (etwa 172.17.0.1)." >&2
+        exit 1
+    fi
+    if ip -4 -o addr show | awk '{print $4}' | cut -d/ -f1 | grep -qx "$DOCKER_ADDR"; then
+        BINDS+=(--bind "$DOCKER_ADDR:$PORT")
+        export MODULSTACK_EXT_ALLOWED_HOSTS="$DOCKER_ADDR,host.docker.internal"
+    else
+        echo "Adresse $DOCKER_ADDR gibt es (noch) nicht - nur 127.0.0.1." >&2
+    fi
+fi
+
+# SECRET_KEY, LDAP, REDIS_ADDRESS - dieselben Werte wie das Portal.
+if [ -f /etc/libre-workspace/portal/portal.conf ]; then
+    set -a
+    # shellcheck disable=SC1091
+    . /etc/libre-workspace/portal/portal.conf
+    set +a
+fi
+# portal.conf koennte DJANGO_SETTINGS_MODULE setzen (WebSuite bis 0.7) - hier gilt unseres.
+export DJANGO_SETTINGS_MODULE=websuite.settings_service
+# Unser Paket `websuite` zuerst, danach die Bibliotheken von Libre Workspace.
+export PYTHONPATH="$EXT_DIR:$PORTAL_DIR"
+
+# shellcheck disable=SC1091
+. "$VENV/bin/activate"
+cd "$EXT_DIR"
+
+# Ein Worker ohne Redis: Caches und Sperren liegen dann im Prozess (wie beim Portal).
+WORKERS=1
+if [ -n "${REDIS_ADDRESS:-}" ]; then
+    WORKERS=$(nproc)
+fi
+
+exec gunicorn lac.wsgi:application \
+    "${BINDS[@]}" \
+    --workers "$WORKERS" \
+    --worker-class gthread --threads 4 \
+    --timeout 120 \
+    --name libreworkspace-modulstack-ext

@@ -1,0 +1,16 @@
+{
+  "name": "oidc",
+  "module": "core",
+  "label": "Anmeldung über OIDC",
+  "label_en": "Sign-in via OIDC",
+  "version": "1.3.1",
+  "requires_core": ">=1.3,<2.0",
+  "summary": "Anmelden über einen fremden Anmeldedienst (OIDC), etwa Libre Workspace",
+  "summary_en": "Sign in via an external sign-in service (OIDC), such as Libre Workspace",
+  "description": "Ein Knopf auf der Anmeldeseite führt zum Anmeldedienst; Konten und Gruppen kommen von dort. Eingerichtet wird er über MODULSTACK_OIDC_* in der Umgebung, der Name kommt aus dem Produkt. Die Anmeldung mit Passwort bleibt immer.",
+  "description_en": "A button on the sign-in page leads to the sign-in service; accounts and groups come from there. It is set up via MODULSTACK_OIDC_* in the environment, the name comes from the product. Sign-in with a password always remains.",
+  "icon": "KeyRound",
+  "category": "Anmeldung",
+  "author": "OpenMoto",
+  "permissions": ["public", "network"]
+}

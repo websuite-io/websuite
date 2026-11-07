@@ -1,0 +1,70 @@
+import { modules } from '#core/shell/registry.svelte.ts';
+import { de, en } from './messages';
+import CrmSettingsTab from './components/CrmSettingsTab.svelte';
+import { crmSettingsSpec } from './lib/settings';
+
+/**
+ * Das CRM meldet sich an - das Gegenstück zu `ready()` in
+ * `modules/crm/backend/apps.py`.
+ *
+ * Die Einstellungen betreffen nur die Darstellung (je Konto); was ein Team
+ * gemeinsam benutzt, stellt nicht jedes Konto für sich ein. Die Tabellen erscheinen in der Sicherung unter diesen
+ * Namen; sie wird **ganz** exportiert, weil die Daten allen gehören.
+ */
+export function register(): void {
+  modules.register({
+    id: 'crm',
+    label: 'CRM',
+    // Beschreibung, Untereinträge, Widget und Tabellennamen als Schlüssel - der Core zeigt sie mit `t()`.
+    description: 'crm.description',
+    icon: 'Building2',
+    href: '/crm',
+    settingsHref: '/crm/einstellungen',
+    order: 20,
+    builtin: true,
+    // Nutzer-Hilfe (Core 1.3.8, CRM 0.8): „?“ in der Kopfzeile öffnet die passende Stelle.
+    help: {
+      '/crm': 'module/crm/hilfe/',
+      '/crm/import': 'module/crm/hilfe/#von-excel-ins-crm',
+      '/crm/dubletten': 'module/crm/hilfe/#dubletten',
+      '/crm/wiedervorlagen': 'module/crm/hilfe/#wiedervorlagen',
+      '/crm/organisation/*': 'module/crm/hilfe/#wiedervorlagen'
+    },
+    children: [
+      // Eine Liste (CRM 0.7); „Leads“ und „Kunden“ sind gespeicherte Filter davon.
+      { label: 'crm.nav.organizations', href: '/crm' },
+      { label: 'crm.nav.leads', href: '/crm?status=offen' },
+      { label: 'crm.nav.customers', href: '/crm?status=kunde' },
+      // Saubere Daten (CRM 0.8).
+      { label: 'crm.nav.followups', href: '/crm/wiedervorlagen' },
+      { label: 'crm.nav.duplicates', href: '/crm/dubletten' },
+      { label: 'crm.nav.settings', href: '/crm/einstellungen' }
+    ],
+    settings: {
+      spec: crmSettingsSpec,
+      component: CrmSettingsTab
+    },
+    widgets: [
+      {
+        type: 'crm.leads',
+        title: 'crm.widget.leads.title',
+        description: 'crm.widget.leads.description',
+        icon: 'Building2',
+        category: 'kpi',
+        sizes: ['s', 'm'],
+        load: () => import('./widgets/LeadsWidget.svelte'),
+        href: '/crm',
+        // Groß: alle Phasen der Pipeline mit ihrer Zahl (Core 1.3.2, Widgets mit Detailansicht).
+        detail: () => import('./widgets/LeadsDetail.svelte'),
+        multiple: false
+      }
+    ],
+    backupLabels: {
+      crm_organizations: 'crm.backup.organizations',
+      crm_contacts: 'crm.backup.contacts',
+      crm_activities: 'crm.backup.activities',
+      crm_followups: 'crm.backup.followups'
+    },
+    messages: { de, en }
+  });
+}

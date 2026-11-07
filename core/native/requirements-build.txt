@@ -1,0 +1,6 @@
+# Nur zum Bauen des Rust-Teils am Mac (`npm run native`, Freigeben) - nicht auf dem Server.
+maturin==1.16.0
+# Linker fuer Linux amd64 und arm64 vom Mac aus (`maturin build --zig`).
+ziglang==0.17.1
+# Das Programm des Update-Dienstes (`modulstack-update-tool`) fuer Linux amd64 und arm64 bauen.
+cargo-zigbuild==0.24.1

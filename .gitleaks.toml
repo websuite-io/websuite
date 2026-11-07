@@ -1,0 +1,16 @@
+# gitleaks - Geheimnisse im Repository (Haken vor jedem Commit, npm run security, npm run release).
+# Die Regeln von gitleaks gelten; hier nur, was als geprueft gilt. Einzelne gepruefte Funde in der Historie
+# stehen mit Fingerabdruck in .gitleaksignore, eine gepruefte Zeile im Code traegt `gitleaks:allow`.
+title = "modulstack.app"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Tests: feste Testwerte (Schluessel, Tokens, Passwoerter) sind keine echten Geheimnisse"
+paths = [
+  '''(^|/)test_[^/]*\.py$''',
+  '''(^|/)tests/''',
+  '''\.test\.ts$''',
+  '''\.browser\.mjs$''',
+]

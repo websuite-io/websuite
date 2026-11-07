@@ -1,0 +1,19 @@
+{
+  "trigger": "event",
+  "event": "crm.organization.status_changed",
+  "conditions": [{"field": "status_to", "op": "eq", "value": "kunde"}],
+  "action": "tool",
+  "config": {
+    "tool": "frappe_insert",
+    "arguments": {
+      "doctype": "Customer",
+      "values": {
+        "customer_name": "{name}",
+        "customer_type": "Company",
+        "customer_group": "All Customer Groups",
+        "territory": "All Territories",
+        "customer_details": "WebSuite {display_id} · Ansprechpartner: {contact_name} {contact_email}"
+      }
+    }
+  }
+}

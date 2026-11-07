@@ -1,0 +1,17 @@
+{
+  "name": "anrufe",
+  "module": "crm",
+  "label": "Anrufe",
+  "label_en": "Calls",
+  "version": "0.2.0",
+  "requires_core": ">=1.3,<2.0",
+  "requires_module": ">=0.9,<1.0",
+  "depends_on": ["scripts"],
+  "summary": "Leads der Reihe nach anrufen, mit dem Skript daneben: Anrufarten, Ergebnis, nächster Status.",
+  "summary_en": "Call leads one after another with the script alongside: call types, outcome, next status.",
+  "icon": "Phone",
+  "category": "CRM",
+  "author": "OpenMoto",
+  "permissions": ["db"],
+  "npm_dependencies": ["@lucide/svelte", "svelte-sonner"]
+}

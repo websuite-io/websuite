@@ -1,0 +1,347 @@
+{
+ "title": "Verzweigtes Telefonskript (Testvorlage)",
+ "sections": [
+  {
+   "key": "hook",
+   "title": "Abschnitt 1",
+   "text": "Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für "
+  },
+  {
+   "key": "bedarf",
+   "title": "Abschnitt 2",
+   "text": "Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für "
+  },
+  {
+   "key": "skala",
+   "title": "Abschnitt 3",
+   "text": "Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für "
+  },
+  {
+   "key": "skala_seltsam",
+   "title": "Abschnitt 4",
+   "text": "Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. "
+  },
+  {
+   "key": "angriff_gefunden",
+   "title": "Abschnitt 5",
+   "text": "Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhalte"
+  },
+  {
+   "key": "angriff_keine",
+   "title": "Abschnitt 6",
+   "text": "Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für "
+  },
+  {
+   "key": "dissonanz",
+   "title": "Abschnitt 7",
+   "text": "Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. "
+  },
+  {
+   "key": "dissonanz_doch",
+   "title": "Abschnitt 8",
+   "text": "Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für "
+  },
+  {
+   "key": "dissonanz_angebot",
+   "title": "Abschnitt 9",
+   "text": "Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhalte"
+  },
+  {
+   "key": "alt_bedarf",
+   "title": "Abschnitt 10",
+   "text": "Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. "
+  },
+  {
+   "key": "alt_nein",
+   "title": "Abschnitt 11",
+   "text": "Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhalte"
+  },
+  {
+   "key": "ende_pattern",
+   "title": "Abschnitt 12",
+   "text": "Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhalte"
+  },
+  {
+   "key": "ende_gluecklich",
+   "title": "Abschnitt 13",
+   "text": "Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für "
+  },
+  {
+   "key": "ja_fragen",
+   "title": "Abschnitt 14",
+   "text": "Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für "
+  },
+  {
+   "key": "ja_fragen_2",
+   "title": "Abschnitt 15",
+   "text": "Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. "
+  },
+  {
+   "key": "ja_richtig",
+   "title": "Abschnitt 16",
+   "text": "Platzhaltertext für den Test. Platzhalte"
+  },
+  {
+   "key": "ja_nein",
+   "title": "Abschnitt 17",
+   "text": "Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für "
+  },
+  {
+   "key": "ja_irrelevant",
+   "title": "Abschnitt 18",
+   "text": "Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für "
+  },
+  {
+   "key": "pitch",
+   "title": "Abschnitt 19",
+   "text": "Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für "
+  },
+  {
+   "key": "pitch_ja",
+   "title": "Abschnitt 20",
+   "text": "Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. "
+  },
+  {
+   "key": "termin_tag",
+   "title": "Abschnitt 21",
+   "text": "Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. "
+  },
+  {
+   "key": "termin_zeit",
+   "title": "Abschnitt 22",
+   "text": "Platzhaltertext für den Test. Platzhalte"
+  },
+  {
+   "key": "termin_uhr",
+   "title": "Abschnitt 23",
+   "text": "Platzhaltertext für den Test. Platzhalte"
+  },
+  {
+   "key": "termin_fest",
+   "title": "Abschnitt 24",
+   "text": "Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhalte"
+  },
+  {
+   "key": "rueckfrage",
+   "title": "Abschnitt 25",
+   "text": "Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. "
+  },
+  {
+   "key": "kein_interesse",
+   "title": "Abschnitt 26",
+   "text": "Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für "
+  },
+  {
+   "key": "kein_interesse_ende",
+   "title": "Abschnitt 27",
+   "text": "Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhaltertext für den Test. Platzhalte"
+  }
+ ],
+ "branches": [
+  {
+   "from": "hook",
+   "to": "bedarf",
+   "label": "Antwort 1 mit längerem Wortlaut"
+  },
+  {
+   "from": "bedarf",
+   "to": "ja_fragen",
+   "label": "Antwort 2"
+  },
+  {
+   "from": "bedarf",
+   "to": "skala",
+   "label": "Antwort 3"
+  },
+  {
+   "from": "bedarf",
+   "to": "skala",
+   "label": "Antwort 4 mit längerem Wortlaut"
+  },
+  {
+   "from": "bedarf",
+   "to": "skala",
+   "label": "Antwort 5"
+  },
+  {
+   "from": "skala",
+   "to": "skala_seltsam",
+   "label": "Antwort 6"
+  },
+  {
+   "from": "skala",
+   "to": "alt_bedarf",
+   "label": "Antwort 7 mit längerem Wortlaut"
+  },
+  {
+   "from": "skala_seltsam",
+   "to": "angriff_gefunden",
+   "label": "Antwort 8"
+  },
+  {
+   "from": "skala_seltsam",
+   "to": "angriff_keine",
+   "label": "Antwort 9"
+  },
+  {
+   "from": "angriff_gefunden",
+   "to": "ja_fragen",
+   "label": "Antwort 10 mit längerem Wortlaut"
+  },
+  {
+   "from": "angriff_gefunden",
+   "to": "dissonanz",
+   "label": "Antwort 11"
+  },
+  {
+   "from": "angriff_keine",
+   "to": "ja_fragen",
+   "label": "Antwort 12"
+  },
+  {
+   "from": "angriff_keine",
+   "to": "dissonanz",
+   "label": "Antwort 13 mit längerem Wortlaut"
+  },
+  {
+   "from": "dissonanz",
+   "to": "dissonanz_doch",
+   "label": "Antwort 14"
+  },
+  {
+   "from": "dissonanz",
+   "to": "alt_bedarf",
+   "label": "Antwort 15"
+  },
+  {
+   "from": "dissonanz_doch",
+   "to": "dissonanz_angebot",
+   "label": "Antwort 16 mit längerem Wortlaut"
+  },
+  {
+   "from": "dissonanz_angebot",
+   "to": "ja_fragen",
+   "label": "Antwort 17"
+  },
+  {
+   "from": "dissonanz_angebot",
+   "to": "alt_bedarf",
+   "label": "Antwort 18"
+  },
+  {
+   "from": "alt_bedarf",
+   "to": "alt_nein",
+   "label": "Antwort 19 mit längerem Wortlaut"
+  },
+  {
+   "from": "alt_bedarf",
+   "to": "ende_pattern",
+   "label": "Antwort 20"
+  },
+  {
+   "from": "alt_nein",
+   "to": "ja_fragen",
+   "label": "weiter"
+  },
+  {
+   "from": "ende_pattern",
+   "to": "ende_gluecklich",
+   "label": "Antwort 22 mit längerem Wortlaut"
+  },
+  {
+   "from": "ende_pattern",
+   "to": "ja_fragen",
+   "label": "Antwort 23"
+  },
+  {
+   "from": "ja_fragen",
+   "to": "ja_fragen_2",
+   "label": "Antwort 24"
+  },
+  {
+   "from": "ja_fragen_2",
+   "to": "ja_richtig",
+   "label": "Antwort 25 mit längerem Wortlaut"
+  },
+  {
+   "from": "ja_fragen_2",
+   "to": "ja_nein",
+   "label": "Antwort 26"
+  },
+  {
+   "from": "ja_richtig",
+   "to": "pitch",
+   "label": "weiter"
+  },
+  {
+   "from": "ja_nein",
+   "to": "pitch",
+   "label": "Antwort 28 mit längerem Wortlaut"
+  },
+  {
+   "from": "ja_nein",
+   "to": "ja_irrelevant",
+   "label": "Antwort 29"
+  },
+  {
+   "from": "pitch",
+   "to": "pitch_ja",
+   "label": "Antwort 30"
+  },
+  {
+   "from": "pitch",
+   "to": "termin_tag",
+   "label": "Antwort 31 mit längerem Wortlaut"
+  },
+  {
+   "from": "pitch",
+   "to": "rueckfrage",
+   "label": "Antwort 32"
+  },
+  {
+   "from": "pitch",
+   "to": "kein_interesse",
+   "label": "Antwort 33"
+  },
+  {
+   "from": "termin_tag",
+   "to": "termin_zeit",
+   "label": "Antwort 34 mit längerem Wortlaut"
+  },
+  {
+   "from": "termin_zeit",
+   "to": "termin_uhr",
+   "label": "Antwort 35"
+  },
+  {
+   "from": "termin_uhr",
+   "to": "termin_fest",
+   "label": "Antwort 36"
+  },
+  {
+   "from": "rueckfrage",
+   "to": "pitch_ja",
+   "label": "Antwort 37 mit längerem Wortlaut"
+  },
+  {
+   "from": "rueckfrage",
+   "to": "termin_tag",
+   "label": "Antwort 38"
+  },
+  {
+   "from": "rueckfrage",
+   "to": "kein_interesse",
+   "label": "Antwort 39"
+  },
+  {
+   "from": "kein_interesse",
+   "to": "rueckfrage",
+   "label": "Antwort 40 mit längerem Wortlaut"
+  },
+  {
+   "from": "kein_interesse",
+   "to": "kein_interesse_ende",
+   "label": "Antwort 41"
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+[Unit]
+Description=Libre Workspace - eingehängte Sicherung der WebSuite aushängen, wenn niemand mehr schaut
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/libre-workspace-modulstack/bin/libreworkspace-modulstack-backups-cleanup

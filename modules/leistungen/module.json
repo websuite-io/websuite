@@ -1,0 +1,22 @@
+{
+  "name": "leistungen",
+  "label": "Leistungen",
+  "label_en": "Services",
+  "version": "0.1.0",
+  "stage": "beta",
+  "requires_core": ">=1.3,<2.0",
+  "kind": "app",
+  "depends_on": [
+    "crm"
+  ],
+  "permissions": [
+    "db"
+  ],
+  "npm_dependencies": [
+    "@lucide/svelte",
+    "svelte-sonner"
+  ],
+  "extension_points": [],
+  "public_api": [],
+  "a11y_pages": ["/leistungen", "/leistungen/produkte"]
+}

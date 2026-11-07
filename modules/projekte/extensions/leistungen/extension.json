@@ -1,0 +1,17 @@
+{
+  "name": "leistungen",
+  "module": "projekte",
+  "label": "Produkte an Projekten",
+  "label_en": "Products on projects",
+  "version": "0.1.0",
+  "requires_core": ">=1.3,<2.0",
+  "requires_module": ">=0.4,<1.0",
+  "depends_on": ["leistungen"],
+  "summary": "Beim Anlegen eines Projekts ein Produkt aus den Leistungen wählen - es steht dann in der Projektnummer (O…P…PR…).",
+  "summary_en": "Choose a product from Services when creating a project - it then appears in the project number (O…P…PR…).",
+  "icon": "Package",
+  "category": "Projekte",
+  "author": "OpenMoto",
+  "permissions": ["db"],
+  "npm_dependencies": ["@lucide/svelte"]
+}

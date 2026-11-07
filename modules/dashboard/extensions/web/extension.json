@@ -1,0 +1,18 @@
+{
+  "name": "web",
+  "module": "dashboard",
+  "label": "Dienste, Wetter und Neuigkeiten",
+  "label_en": "Services, weather and news",
+  "version": "0.1.0",
+  "requires_core": ">=1.3,<2.0",
+  "requires_module": ">=0.1,<1.0",
+  "summary": "Widgets mit Daten aus dem Netz: Erreichbarkeit von Diensten, das Wetter von Open-Meteo und Neuigkeiten aus RSS- und Atom-Feeds.",
+  "summary_en": "Widgets with data from the web: availability of services, the weather from Open-Meteo and news from RSS and Atom feeds.",
+  "description": "Die Daten holt der Server über den ausgehenden Client des Core, nie der Browser. Dienste und Feeds fragt er nur im Internet ab; Adressen im eigenen Netz prüft „Dienste“ nur für Administratoren, die es im Widget freigeben.",
+  "description_en": "The server fetches the data through the outbound client of the core, never the browser. Services and feeds are only queried on the internet; addresses in the local network are checked by “Services” only for administrators who allow it in the widget.",
+  "icon": "Globe",
+  "category": "Dashboard",
+  "author": "OpenMoto",
+  "permissions": ["network"],
+  "npm_dependencies": ["@lucide/svelte"]
+}

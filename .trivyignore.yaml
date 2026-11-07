@@ -1,0 +1,15 @@
+# Gepruefte Funde von Trivy (npm run security, npm run security:image) - jeder mit Grund, wo moeglich befristet.
+# Neue Eintraege nur nach Pruefung; abgelaufene schlagen wieder an.
+vulnerabilities:
+  - id: CVE-2025-47273
+    statement: >-
+      Fehlalarm (7.11.2026): pip listet setuptools 70.3 in seiner Stueckliste (pip/_vendor/vendor.txt), weil es
+      pkg_resources daraus mitbringt. Die Luecke liegt in setuptools.package_index (PackageIndex), das pip nicht
+      enthaelt; setuptools selbst ist im Image nicht installiert.
+  - id: CVE-2026-78661
+    paths:
+      - usr/local/bin/caddy
+    statement: >-
+      Caddy 2.11.9 (neueste Fassung, 7.11.2026) ist mit golang.org/x/net 0.60 gebaut, behoben in 0.62 - das muss
+      Caddy neu bauen. Befristet: danach Caddy anheben oder neu entscheiden.
+    expired_at: 2026-12-07

@@ -1,0 +1,17 @@
+{
+  "name": "tickets",
+  "module": "projekte",
+  "label": "Tickets an Projekten",
+  "label_en": "Tickets on projects",
+  "version": "0.1.0",
+  "requires_core": ">=1.3,<2.0",
+  "requires_module": ">=0.3,<1.0",
+  "depends_on": ["tickets"],
+  "summary": "Ein Ticket einem Projekt zuordnen: am Ticket das Projekt wählen, am Projekt seine Tickets sehen.",
+  "summary_en": "Assign a ticket to a project: choose the project on the ticket, see its tickets on the project.",
+  "icon": "Ticket",
+  "category": "Projekte",
+  "author": "OpenMoto",
+  "permissions": ["db"],
+  "npm_dependencies": ["@lucide/svelte", "svelte-sonner"]
+}

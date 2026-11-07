@@ -1,0 +1,48 @@
+# Activepieces fuer Automationen - installiert ueber Libre Workspace als eigene App
+# (`register_app_template` in backend/apps.py). __SECRET_…__ setzt die WebSuite beim Installieren
+# ein, ${DOMAIN} steht in der .env daneben (Libre Workspace schreibt sie).
+services:
+  activepieces:
+    image: activepieces/activepieces:0.82.0
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:12780:80"
+    depends_on:
+      - postgres
+      - redis
+    environment:
+      AP_FRONTEND_URL: https://activepieces.${DOMAIN}
+      # Die Engine ruft den eigenen Server - im Container, nicht ueber Caddy.
+      AP_INTERNAL_URL: http://127.0.0.1:80
+      AP_ENCRYPTION_KEY: __SECRET_ENCRYPTION_KEY__
+      AP_JWT_SECRET: __SECRET_JWT_SECRET__
+      AP_POSTGRES_HOST: postgres
+      AP_POSTGRES_PORT: "5432"
+      AP_POSTGRES_DATABASE: activepieces
+      AP_POSTGRES_USERNAME: activepieces
+      AP_POSTGRES_PASSWORD: __SECRET_POSTGRES__
+      AP_REDIS_HOST: redis
+      AP_REDIS_PORT: "6379"
+      AP_EXECUTION_MODE: UNSANDBOXED
+      AP_WEBHOOK_TIMEOUT_SECONDS: "30"
+      AP_TELEMETRY_ENABLED: "false"
+    volumes:
+      - cache:/usr/src/app/cache
+  postgres:
+    image: postgres:14.13
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: activepieces
+      POSTGRES_USER: activepieces
+      POSTGRES_PASSWORD: __SECRET_POSTGRES__
+    volumes:
+      - postgres:/var/lib/postgresql/data
+  redis:
+    image: redis:7.4
+    restart: unless-stopped
+    volumes:
+      - redis:/data
+volumes:
+  cache:
+  postgres:
+  redis:

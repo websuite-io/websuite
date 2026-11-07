@@ -1,0 +1,43 @@
+{
+  "name": "kundenportal",
+  "label": "Kunden-Portal",
+  "label_en": "Customer portal",
+  "version": "0.6.0",
+  "stage": "beta",
+  "requires_core": ">=1.3,<2.0",
+  "kind": "app",
+  "depends_on": [
+    "crm",
+    "tickets"
+  ],
+  "permissions": [
+    "portal",
+    "public"
+  ],
+  "npm_dependencies": [
+    "@lucide/svelte",
+    "svelte-sonner"
+  ],
+  "extension_points": [],
+  "public_api": [],
+  "never_embedded": [
+    "/kundenportal"
+  ],
+  "a11y_portal_pages": [
+    "/kundenportal",
+    "/kundenportal/anliegen",
+    "/kundenportal/ticket/{portal_ticket}",
+    {
+      "path": "/kundenportal/anliegen",
+      "name": "Neues Anliegen",
+      "click": "main button:has-text('Neues Anliegen')"
+    },
+    "/kundenportal/konto",
+    "/kundenportal/hilfe",
+    "/kundenportal/zugaenge",
+    "/kundenportal/leistungen",
+    "/kundenportal/rechnungen",
+    "/kundenportal/dokumente",
+    "/kundenportal/fragen"
+  ]
+}

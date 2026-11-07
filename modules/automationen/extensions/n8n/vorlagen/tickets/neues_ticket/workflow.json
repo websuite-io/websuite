@@ -1,0 +1,32 @@
+{
+  "nodes": [
+    {
+      "id": "9e3f7c31-5d84-4f88-8c3d-4a0b4f3d0001",
+      "name": "Ticket angelegt",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "__WEBHOOK_PATH__",
+      "parameters": {"httpMethod": "POST", "path": "__WEBHOOK_PATH__", "options": {}}
+    },
+    {
+      "id": "9e3f7c31-5d84-4f88-8c3d-4a0b4f3d0002",
+      "name": "Team benachrichtigen",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [240, 0],
+      "parameters": {
+        "fromEmail": "websuite@example.org",
+        "toEmail": "team@example.org",
+        "subject": "=Neues Ticket {{ $json.body.data.number }}: {{ $json.body.data.title }}",
+        "emailFormat": "text",
+        "text": "=Neues Ticket {{ $json.body.data.number }}: {{ $json.body.data.title }}\n\nOrganisation: {{ $json.body.data.organization_name || '–' }}\nPriorität: {{ $json.body.data.priority }}\nVom Kunden: {{ $json.body.data.from_customer ? 'ja' : 'nein' }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Ticket angelegt": {"main": [[{"node": "Team benachrichtigen", "type": "main", "index": 0}]]}
+  },
+  "settings": {"executionOrder": "v1"}
+}

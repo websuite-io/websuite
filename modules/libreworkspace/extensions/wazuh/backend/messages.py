@@ -1,0 +1,25 @@
+"""Die Meldungen der Erweiterung Wazuh auf Englisch."""
+
+en = {
+    "Das darf nur ein Administrator.": "Only an administrator may do this.",
+    "Diese Verbindung gibt es nicht.": "This connection does not exist.",
+    "Der Name des Agenten: Buchstaben, Ziffern, Punkt, Strich.": "The agent name: letters, digits, dot, dash.",
+    "Stufen gehen von 0 bis {high}.": "Levels go from 0 to {high}.",
+    "Das CA-Zertifikat ist zu lang.": "The CA certificate is too long.",
+    "Das CA-Zertifikat ist kein PEM (-----BEGIN CERTIFICATE-----).": "The CA certificate is not PEM (-----BEGIN CERTIFICATE-----).",
+    "Das CA-Zertifikat lässt sich nicht lesen.": "The CA certificate cannot be read.",
+    "Das CA-Zertifikat der Verbindung lässt sich nicht lesen.": "The connection's CA certificate cannot be read.",
+    "Bei Benutzer und Passwort fehlt der Benutzer.": "The user is missing for user and password.",
+    "Der Name im Zertifikat: etwa wazuh.indexer oder log.example.org.": "The name in the certificate: e.g. wazuh.indexer or log.example.org.",
+    "Die Wazuh-API": "The Wazuh API",
+    "Der Wazuh-Indexer": "The Wazuh indexer",
+    "{what} lehnt die Anmeldung ab.": "{what} rejects the login.",
+    "{what} antwortet mit {status}.": "{what} answers with {status}.",
+    "{what}: das Zertifikat passt nicht (CA oder Name im Zertifikat prüfen).": "{what}: the certificate does not match (check the CA or the name in the certificate).",
+    "{what} ist nicht erreichbar.": "{what} is not reachable.",
+    "Wazuh hat keine lesbare Antwort geschickt.": "Wazuh did not send a readable answer.",
+    "Die Wazuh-API hat kein Token geschickt.": "The Wazuh API did not send a token.",
+    "Die Wazuh-API lehnt die Anmeldung ab.": "The Wazuh API rejects the login.",
+    "Wazuh-API {version} erreichbar.": "Wazuh API {version} reachable.",
+    "Wazuh-Indexer erreichbar, {count} Alarme.": "Wazuh indexer reachable, {count} alerts.",
+}

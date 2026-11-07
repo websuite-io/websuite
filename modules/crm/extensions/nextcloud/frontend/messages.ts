@@ -1,0 +1,68 @@
+/** Texte der Erweiterung `crm.nextcloud`. */
+export const de = {
+  'crm.nextcloud.description': 'An jeder Organisation ein Ordner in Nextcloud.',
+  'crm.nextcloud.title': 'Nextcloud-Ordner',
+  'crm.nextcloud.hint':
+    'Der Ordner des Kunden in Nextcloud, etwa /Kunden/Bäckerei Sonnenschein. Die Tickets legen Anhänge aus dem Portal dort in einem Unterordner ab (Einstellungen der Tickets → Nextcloud Deck).',
+  'crm.nextcloud.path': 'Pfad',
+  'crm.nextcloud.placeholder': '/Kunden/Bäckerei Sonnenschein',
+  'crm.nextcloud.connection': 'Nextcloud',
+  'crm.nextcloud.firstConnection': 'Die erste Verbindung',
+  'crm.nextcloud.create': 'Anlegen',
+  'crm.nextcloud.open': 'In Nextcloud öffnen',
+  'crm.nextcloud.edit': 'Ordner ändern',
+  'crm.nextcloud.saved': 'Ordner gespeichert',
+  'crm.nextcloud.removed': 'Ordner entfernt',
+  'crm.nextcloud.created': 'Ordner in Nextcloud angelegt',
+  'crm.nextcloud.status.folder': 'Ordner vorhanden',
+  'crm.nextcloud.status.missing': 'Ordner fehlt in Nextcloud',
+  'crm.nextcloud.status.file': 'Unter diesem Pfad liegt eine Datei, kein Ordner',
+  'crm.nextcloud.status.no_connection': 'Keine Verbindung zu Nextcloud – unter Einstellungen → Verbindungen anlegen',
+  'crm.nextcloud.status.error': 'Nicht geprüft: {detail}',
+  'crm.nextcloud.connection.nextcloud': 'Nextcloud',
+  'crm.nextcloud.connection.url': 'Adresse der Nextcloud',
+  'crm.nextcloud.connection.username': 'Benutzer',
+  'crm.nextcloud.connection.password': 'App-Passwort',
+  'crm.nextcloud.connection.password.open': 'In Nextcloud anlegen',
+  'crm.nextcloud.connection.usedBy': 'CRM (Nextcloud-Ordner)',
+  'crm.nextcloud.settings.title': 'Nextcloud-Ordner',
+  'crm.nextcloud.settings.root': 'Wurzelordner',
+  'crm.nextcloud.settings.rootHint':
+    'Jeder Ordner einer Organisation muss darunter liegen, etwa /Kunden. Leer: keine Einschränkung.',
+  'crm.nextcloud.settings.placeholder': '/Kunden',
+  'crm.nextcloud.settings.saved': 'Einstellungen gespeichert'
+};
+
+export const en: Record<keyof typeof de, string> = {
+  'crm.nextcloud.description': 'A Nextcloud folder at every organisation.',
+  'crm.nextcloud.title': 'Nextcloud folder',
+  'crm.nextcloud.hint':
+    "The customer's folder in Nextcloud, e.g. /Customers/Sunshine Bakery. Tickets store attachments from the portal in a subfolder there (ticket settings → Nextcloud Deck).",
+  'crm.nextcloud.path': 'Path',
+  'crm.nextcloud.placeholder': '/Customers/Sunshine Bakery',
+  'crm.nextcloud.connection': 'Nextcloud',
+  'crm.nextcloud.firstConnection': 'The first connection',
+  'crm.nextcloud.create': 'Create',
+  'crm.nextcloud.open': 'Open in Nextcloud',
+  'crm.nextcloud.edit': 'Change folder',
+  'crm.nextcloud.saved': 'Folder saved',
+  'crm.nextcloud.removed': 'Folder removed',
+  'crm.nextcloud.created': 'Folder created in Nextcloud',
+  'crm.nextcloud.status.folder': 'Folder exists',
+  'crm.nextcloud.status.missing': 'Folder is missing in Nextcloud',
+  'crm.nextcloud.status.file': 'There is a file at this path, not a folder',
+  'crm.nextcloud.status.no_connection': 'No connection to Nextcloud – create one under Settings → Connections',
+  'crm.nextcloud.status.error': 'Not checked: {detail}',
+  'crm.nextcloud.connection.nextcloud': 'Nextcloud',
+  'crm.nextcloud.connection.url': 'Nextcloud address',
+  'crm.nextcloud.connection.username': 'User',
+  'crm.nextcloud.connection.password': 'App password',
+  'crm.nextcloud.connection.password.open': 'Create in Nextcloud',
+  'crm.nextcloud.connection.usedBy': 'CRM (Nextcloud folder)',
+  'crm.nextcloud.settings.title': 'Nextcloud folder',
+  'crm.nextcloud.settings.root': 'Root folder',
+  'crm.nextcloud.settings.rootHint':
+    "Every organisation's folder must be inside it, e.g. /Customers. Empty: no restriction.",
+  'crm.nextcloud.settings.placeholder': '/Customers',
+  'crm.nextcloud.settings.saved': 'Settings saved'
+};

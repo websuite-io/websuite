@@ -1,0 +1,17 @@
+#!/bin/bash
+# Hängt die Sicherung aus, die die WebSuite zum Durchsuchen eingehängt hat - nach zehn Minuten
+# ohne Zugriff (Timer, alle fünf Minuten) oder sofort mit --now (vor der nächtlichen Sicherung,
+# aus stop_additional_services.sh). Ein eingehängtes Repository ist gesperrt.
+
+set -euo pipefail
+
+EXT_DIR="${MODULSTACK_EXT_DIR:-/usr/lib/libre-workspace-modulstack}"
+PORTAL_DIR=/usr/lib/libre-workspace/portal
+export PYTHONPATH="$EXT_DIR:$PORTAL_DIR"
+PY=/var/lib/libre-workspace/portal/venv/bin/python
+[ -x "$PY" ] || PY=python3
+
+if [ "${1:-}" = "--now" ]; then
+  exec "$PY" -c 'from websuite.api import backup; backup.unmount(); backup.remove_old_jobs()'
+fi
+exec "$PY" -c 'from websuite.api import backup; backup.cleanup_idle(); backup.remove_old_jobs()'

@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+#
+# Vor jedem Commit: keine Geheimnisse und keine Daten ins Repository (es ist oeffentlich).
+# Eingeschaltet von `npm install` (`prepare` in package.json: git config core.hooksPath .githooks).
+#
+#   1. Dateien, die nie ins Repository gehoeren - nach Name, auch mit `git add -f`:
+#      .env (nicht .env.example), Datenbanken, private Schluessel, Datenordner, edition.json, Tresore.
+#   2. Neue Zeilen mit sicheren Merkmalen eines Geheimnisses: private Schluessel, Tokens von Anbietern,
+#      ein Business-Schluessel der WebSuite. Eine Zeile mit `gitleaks:allow` gilt als geprueft (Tests).
+#   3. gitleaks ueber die vorgemerkten Aenderungen, wenn installiert (`brew install gitleaks`).
+#
+# Bewusst umgehen nur nach Pruefung: git commit --no-verify. Plan: docs/konzept/sicherheit.md.
+
+set -uo pipefail
+FEHLER=0
+melde() { echo "✗ $*" >&2; FEHLER=1; }
+
+# --- 1. Dateinamen -------------------------------------------------------------------------------
+VERBOTEN='(^|/)\.env$|(^|/)\.env\.[^/]+$|\.(sqlite3?|db|kdbx|pem|key|p12|pfx|jks)$|(^|/)id_(rsa|ed25519|ecdsa)(\.pub)?$|(^|/)(core/)?data/|(^|/)edition\.json$|(^|/)secret$|(^|/)\.netrc$'
+ERLAUBT='\.env\.example$'
+while IFS= read -r -d '' pfad; do
+  if [[ "$pfad" =~ $VERBOTEN ]] && ! [[ "$pfad" =~ $ERLAUBT ]]; then
+    melde "$pfad - diese Datei gehoert nicht ins Repository."
+  fi
+done < <(git diff --cached --name-only --diff-filter=ACMR -z)
+
+# --- 2. Neue Zeilen ------------------------------------------------------------------------------
+MERKMALE='-----BEGIN [A-Z ]*PRIVATE KEY-----|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40,}|glpat-[A-Za-z0-9_-]{20}|sk-ant-[A-Za-z0-9_-]{20,}|sk-proj-[A-Za-z0-9_-]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|wsb1\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{40,}'
+TREFFER="$(git diff --cached -U0 --no-color --diff-filter=ACMR | grep -E '^\+[^+]' | grep -E -- "$MERKMALE" | grep -v 'gitleaks:allow' || true)"
+if [ -n "$TREFFER" ]; then
+  melde "neue Zeilen sehen wie ein Geheimnis aus (Schluessel, Token):"
+  # Nur der Anfang jeder Zeile - das Geheimnis selbst nicht noch einmal ausgeben.
+  echo "$TREFFER" | cut -c1-40 | sed 's/^/    /' >&2
+fi
+
+# --- 3. gitleaks ---------------------------------------------------------------------------------
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --pre-commit --staged --redact --no-banner >/dev/null 2>&1 \
+    || { gitleaks git --pre-commit --staged --redact --no-banner >&2; melde "gitleaks hat etwas gefunden."; }
+fi
+
+if [ $FEHLER -ne 0 ]; then
+  echo "Commit abgebrochen. Datei aus dem Index nehmen (git restore --staged <datei>), Geheimnis entfernen" >&2
+  echo "und - wenn es echt war - ungueltig machen; ein geprueftes Testbeispiel mit 'gitleaks:allow' markieren." >&2
+  exit 1
+fi
+exit 0

@@ -1,0 +1,13 @@
+{
+  "//": "Seiten des Core für npm run a11y (core/tools/a11y.mjs). Module melden ihre in module.json unter a11y_pages.",
+  "pages": [
+    { "path": "/", "name": "Start" },
+    { "path": "/settings?tab=konto&bereich=profil", "name": "Einstellungen: Profil" },
+    { "path": "/settings?tab=konto&bereich=darstellung", "name": "Einstellungen: Darstellung" },
+    { "path": "/settings?tab=organisation&bereich=konten", "name": "Einstellungen: Konten" },
+    { "path": "/settings?tab=anpassen&bereich=tabellen", "name": "Einstellungen: Tabellen" },
+    { "path": "/settings?tab=daten&bereich=sicherung", "name": "Einstellungen: Sicherung" },
+    { "path": "/settings?tab=module", "name": "Einstellungen: Module" },
+    { "path": "/daten", "name": "Daten" }
+  ]
+}

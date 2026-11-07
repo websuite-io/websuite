@@ -1,0 +1,66 @@
+/** Die Texte der Erweiterung Frappe CRM, Deutsch und Englisch - Schlüssel unter `crm.frappe_crm.`. */
+export const de = {
+  'crm.frappe_crm.description': 'Das CRM nach Frappe CRM spiegeln: Pipeline, E-Mail und Aufgaben dort, geführt wird hier.',
+  'crm.frappe_crm.title': 'Frappe CRM',
+  'crm.frappe_crm.open': 'In Frappe CRM öffnen',
+  'crm.frappe_crm.openDeal': 'Deal in Frappe CRM öffnen',
+  'crm.frappe_crm.saved': 'Gespeichert',
+  'crm.frappe_crm.syncNow': 'Jetzt abgleichen',
+  'crm.frappe_crm.synced': 'Abgeglichen: {result}',
+  'crm.frappe_crm.syncFailed': 'Der Abgleich ist gescheitert.',
+  'crm.frappe_crm.interval': 'Abgleich alle',
+  'crm.frappe_crm.minutes': '{count} Min.',
+  'crm.frappe_crm.mirrored': 'In Frappe CRM',
+  'crm.frappe_crm.mirroredValue': '{organizations} Organisationen · {contacts} Kontakte · {deals} Deals · {activities} Aktivitäten',
+  'crm.frappe_crm.rejected': 'Abgelehnt',
+  'crm.frappe_crm.rejectedValue': '{count} Sätze nahm Frappe CRM nicht an, zum Beispiel:',
+  'crm.frappe_crm.lastSync': 'Zuletzt',
+  'crm.frappe_crm.pending': 'Warten auf Frappe CRM',
+  'crm.frappe_crm.schedule': 'Abgleich mit Frappe CRM',
+
+  'crm.frappe_crm.connection.title': 'Verbindung',
+  'crm.frappe_crm.connection.hint': 'Eine Verbindung „Frappe“ mit API-Schlüssel und Geheimnis (Frappe → Benutzer → API-Zugang) – dieselbe wie für den Helpdesk, wenn beide auf einer Instanz laufen.',
+  'crm.frappe_crm.connection.frappe': 'Frappe',
+  'crm.frappe_crm.connection.url': 'Adresse',
+  'crm.frappe_crm.connection.publicUrl': 'Adresse für den Browser (wenn anders)',
+  'crm.frappe_crm.connection.apiKey': 'API-Schlüssel',
+  'crm.frappe_crm.connection.apiKey.open': 'Im Benutzer erzeugen',
+  'crm.frappe_crm.connection.apiSecret': 'API-Geheimnis',
+  'crm.frappe_crm.connection.usedBy': 'CRM (Frappe CRM)',
+
+  'crm.frappe_crm.sync.title': 'Abgleich',
+  'crm.frappe_crm.sync.hint': 'Die WebSuite führt: Organisationen und Kontakte gehen nach Frappe CRM, dazu je Organisation ein Deal mit ihrem Status – die Status der WebSuite sind die Pipeline. Anrufe, E-Mails und Notizen erscheinen als Notizen am Deal der Organisation. Wer dort einen Deal verschiebt, ändert den Status hier. Anderes, was in Frappe CRM geändert wird, überschreibt der nächste Abgleich. Beim ersten Mal geht alles hinüber, in Stücken.'
+};
+
+export const en: Record<keyof typeof de, string> = {
+  'crm.frappe_crm.description': 'Mirror the CRM to Frappe CRM: pipeline, email and tasks there, managed here.',
+  'crm.frappe_crm.title': 'Frappe CRM',
+  'crm.frappe_crm.open': 'Open in Frappe CRM',
+  'crm.frappe_crm.openDeal': 'Open deal in Frappe CRM',
+  'crm.frappe_crm.saved': 'Saved',
+  'crm.frappe_crm.syncNow': 'Sync now',
+  'crm.frappe_crm.synced': 'Synced: {result}',
+  'crm.frappe_crm.syncFailed': 'The sync failed.',
+  'crm.frappe_crm.interval': 'Sync every',
+  'crm.frappe_crm.minutes': '{count} min',
+  'crm.frappe_crm.mirrored': 'In Frappe CRM',
+  'crm.frappe_crm.mirroredValue': '{organizations} organizations · {contacts} contacts · {deals} deals · {activities} activities',
+  'crm.frappe_crm.rejected': 'Rejected',
+  'crm.frappe_crm.rejectedValue': 'Frappe CRM did not accept {count} records, for example:',
+  'crm.frappe_crm.lastSync': 'Last',
+  'crm.frappe_crm.pending': 'Waiting for Frappe CRM',
+  'crm.frappe_crm.schedule': 'Sync with Frappe CRM',
+
+  'crm.frappe_crm.connection.title': 'Connection',
+  'crm.frappe_crm.connection.hint': 'A “Frappe” connection with API key and secret (Frappe → User → API access) – the same as for the helpdesk if both run on one instance.',
+  'crm.frappe_crm.connection.frappe': 'Frappe',
+  'crm.frappe_crm.connection.url': 'Address',
+  'crm.frappe_crm.connection.publicUrl': 'Browser address (if different)',
+  'crm.frappe_crm.connection.apiKey': 'API key',
+  'crm.frappe_crm.connection.apiKey.open': 'Generate on the user',
+  'crm.frappe_crm.connection.apiSecret': 'API secret',
+  'crm.frappe_crm.connection.usedBy': 'CRM (Frappe CRM)',
+
+  'crm.frappe_crm.sync.title': 'Sync',
+  'crm.frappe_crm.sync.hint': 'The WebSuite leads: organizations and contacts go to Frappe CRM, plus one deal per organization with its status – the WebSuite statuses are the pipeline. Calls, emails and notes appear as notes on the organization’s deal. Moving a deal there changes the status here. Other changes made in Frappe CRM are overwritten by the next sync. The first time, everything goes over in batches.'
+};

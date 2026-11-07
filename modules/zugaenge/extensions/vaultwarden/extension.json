@@ -1,0 +1,17 @@
+{
+  "name": "vaultwarden",
+  "module": "zugaenge",
+  "label": "Vaultwarden",
+  "version": "0.1.0",
+  "requires_core": ">=1.3,<2.0",
+  "requires_module": ">=0.1,<1.0",
+  "summary": "Zugangsdaten als Send von Vaultwarden teilen - verschlüsselt, mit Ablauf",
+  "summary_en": "Share credentials as a Vaultwarden Send – encrypted, with expiry",
+  "description": "Verbindet Vaultwarden (selbst gehostet, etwa über Libre Workspace). „Neues Send“ öffnet die Sends von Vaultwarden im Fenster; die WebSuite kennt nur die Adresse, kein Geheimnis.",
+  "description_en": "Connects Vaultwarden (self-hosted, e.g. via Libre Workspace). “New Send” opens Vaultwarden's Sends in a window; WebSuite only knows the address, no secret.",
+  "icon": "KeyRound",
+  "category": "Zugänge",
+  "author": "OpenMoto",
+  "permissions": ["network"],
+  "npm_dependencies": ["@lucide/svelte", "svelte-sonner"]
+}

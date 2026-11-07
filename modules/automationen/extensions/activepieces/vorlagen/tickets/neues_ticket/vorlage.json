@@ -1,0 +1,7 @@
+{
+  "version": "1.0.0",
+  "name": "WebSuite: Neues Ticket – Team benachrichtigen",
+  "needs": ["tickets"],
+  "events": ["tickets.ticket.created"],
+  "setup": ["smtp", "team"]
+}

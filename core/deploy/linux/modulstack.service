@@ -1,0 +1,20 @@
+# modulstack.app: Django hinter gunicorn - eingerichtet von core/deploy/linux/install.sh.
+[Unit]
+Description=modulstack.app (Django)
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=modulstack
+Group=modulstack
+WorkingDirectory=/opt/modulstack
+EnvironmentFile=/etc/modulstack/modulstack.env
+ExecStart=/opt/modulstack/.venv/bin/gunicorn core.backend.config.wsgi:application \
+    --bind 127.0.0.1:${MODULSTACK_API_PORT} --workers 3 --worker-class gthread --threads 4 --timeout 120 \
+    --access-logfile - --error-logfile -
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

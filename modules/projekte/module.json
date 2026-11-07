@@ -1,0 +1,22 @@
+{
+  "name": "projekte",
+  "label": "Projekte",
+  "label_en": "Projects",
+  "version": "0.9.0",
+  "stage": "beta",
+  "requires_core": ">=1.0.2,<2.0",
+  "kind": "app",
+  "depends_on": [
+    "crm"
+  ],
+  "permissions": [
+    "db"
+  ],
+  "npm_dependencies": [
+    "@lucide/svelte",
+    "svelte-sonner"
+  ],
+  "extension_points": [],
+  "public_api": [],
+  "a11y_pages": ["/projekte", "/projekte/projekt/{projekte_projects}", "/projekte/aufgaben", "/projekte/vorlagen", "/projekte/import", "/projekte/einstellungen", "/projekte/bausteine"]
+}

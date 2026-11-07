@@ -1,0 +1,16 @@
+{
+  "name": "links",
+  "module": "dashboard",
+  "label": "Lesezeichen",
+  "label_en": "Bookmarks",
+  "version": "0.1.0",
+  "requires_core": ">=1.3,<2.0",
+  "requires_module": ">=0.1,<1.0",
+  "summary": "Ein Widget mit Gruppen von Links in Spalten – wie die Lesezeichen in Glance.",
+  "summary_en": "A widget with groups of links in columns – like the bookmarks in Glance.",
+  "icon": "Link",
+  "category": "Dashboard",
+  "author": "OpenMoto",
+  "permissions": [],
+  "npm_dependencies": ["@lucide/svelte"]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "gespraeche",
+  "module": "crm",
+  "label": "Gespräche",
+  "label_en": "Meetings",
+  "version": "0.1.0",
+  "stage": "beta",
+  "requires_core": ">=1.3,<2.0",
+  "requires_module": ">=0.6,<1.0",
+  "summary": "Opening, Setting, Closing und Kundenmeetings an der Organisation festhalten: Notizen, Vorlagen, Transkripte und Aufnahmen.",
+  "summary_en": "Record openings, settings, closings and customer meetings at the organization: notes, templates, transcripts and recordings.",
+  "description": "An jeder Organisation ein Abschnitt „Gespräche“ und unter CRM eine Liste aller Gespräche. Je Gespräch Art, Zeit, Dauer, Ort oder Link, Teilnehmer, Notizen (aus einer Vorlage je Art), Ergebnis und nächster Schritt. Transkripte (txt, vtt, srt, md, docx, pdf) und Aufnahmen (mp4, webm, m4a, mp3) hängen am Gespräch; der Text der Transkripte ist durchsuchbar, Aufnahmen laufen im Browser. Mit Nextcloud-Ordner am Kunden liegen die Dateien dort unter „Gespräche“, sonst auf dem Server.",
+  "description_en": "A “Meetings” section at every organization and a list of all meetings in the CRM. Each meeting has a type, time, duration, place or link, participants, notes (from a template per type), result and next step. Transcripts (txt, vtt, srt, md, docx, pdf) and recordings (mp4, webm, m4a, mp3) are attached; transcript text is searchable, recordings play in the browser. With a Nextcloud folder at the customer the files go there under “Gespräche”, otherwise onto the server.",
+  "icon": "MessageSquare",
+  "category": "CRM",
+  "author": "OpenMoto",
+  "depends_on": [],
+  "permissions": ["db", "network"],
+  "npm_dependencies": [
+    "@lucide/svelte",
+    "svelte-sonner"
+  ]
+}

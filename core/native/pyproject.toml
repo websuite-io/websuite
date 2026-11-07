@@ -1,0 +1,16 @@
+# Bau des Rust-Teils als Python-Paket (maturin) - `npm run native` (Entwicklung) und beim Freigeben.
+[build-system]
+requires = ["maturin>=1.16,<2"]
+build-backend = "maturin"
+
+[project]
+name = "modulstack_native"
+description = "Rust-Teil des Core von modulstack.app (Plan: docs/roadmap/v1-3-10/rust.md)"
+requires-python = ">=3.13"
+license = "AGPL-3.0-or-later"
+dynamic = ["version"]
+
+[tool.maturin]
+manifest-path = "modulstack_native/Cargo.toml"
+module-name = "modulstack_native"
+features = ["pyo3/extension-module"]

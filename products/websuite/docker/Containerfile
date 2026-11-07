@@ -1,0 +1,131 @@
+# syntax=docker/dockerfile:1
+#
+# WebSuite als Container-Image.
+#
+# Bauen (aus der Wurzel des Repositorys):
+#   docker build -f products/websuite/docker/Containerfile -t websuite .
+# oder mit Compose: docker compose -f compose.yaml -f compose.build.yaml build
+#
+# Stufen:
+#   ui    - Node baut die Oberflaeche (npm ci, npm run build -> build/app), wie install.sh
+#   docs  - MkDocs baut die Doku fuer die App „Doku" (build/docs)
+#   native - der Rust-Teil des Core (core/native, maturin) fuer die Architektur des Images
+#   final - Python (wie im Betrieb) mit gunicorn und einem Caddy im Container, der die Oberflaeche,
+#           /api und die Dateien (X-Accel) ausliefert. Node bleibt im Image: der Store baut die
+#           Oberflaeche neu, wenn er ein Modul installiert.
+#
+# Laeuft als `websuite` (UID 1000). Daten liegen in /data (Volume), der Code in /app.
+
+ARG PYTHON_VERSION=3.14
+ARG NODE_VERSION=24
+ARG CADDY_VERSION=2.11
+ARG RUST_VERSION=1.99
+
+# --- Oberflaeche ----------------------------------------------------------------------------
+FROM node:${NODE_VERSION}-bookworm-slim AS ui
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund --loglevel=error
+COPY . .
+RUN npm run build --silent && test -f build/app/index.html
+
+# --- Doku -----------------------------------------------------------------------------------
+FROM python:${PYTHON_VERSION}-slim AS docs
+WORKDIR /app
+COPY docs/requirements.txt docs/requirements.txt
+RUN pip install --no-cache-dir -q -r docs/requirements.txt
+COPY . .
+RUN mkdocs build -q -f products/websuite/mkdocs.yml -d /out/docs
+
+# --- Rust-Teil des Core (Plan: docs/roadmap/v1-3-10/rust.md) --------------------------------
+# Gebaut fuer die Plattform des Images (amd64 oder arm64, auch mit `docker buildx --platform`).
+FROM rust:${RUST_VERSION}-slim-bookworm AS rust
+FROM python:${PYTHON_VERSION}-slim AS native
+RUN apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev \
+ && rm -rf /var/lib/apt/lists/*
+COPY --from=rust /usr/local/cargo /usr/local/cargo
+COPY --from=rust /usr/local/rustup /usr/local/rustup
+ENV CARGO_HOME=/usr/local/cargo RUSTUP_HOME=/usr/local/rustup PATH=/usr/local/cargo/bin:$PATH
+RUN pip install --no-cache-dir -q maturin==1.16.0
+WORKDIR /src
+COPY core/native core/native
+RUN cd core/native && maturin build --release --out /out/native && ls /out/native/*.whl >/dev/null
+
+# --- Caddy (nur das Programm) ---------------------------------------------------------------
+FROM caddy:${CADDY_VERSION} AS caddy
+
+# --- Node (nur das Programm, fuer Neubauten durch den Store) --------------------------------
+FROM node:${NODE_VERSION}-bookworm-slim AS node
+# npm aktuell halten - das des Basis-Images bringt alte Fassungen mit (brace-expansion, undici).
+RUN npm install -g --no-audit --no-fund --loglevel=error npm@11
+
+# --- Das Image ------------------------------------------------------------------------------
+FROM python:${PYTHON_VERSION}-slim AS final
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    VIRTUAL_ENV=/opt/venv \
+    PATH=/opt/venv/bin:$PATH \
+    HOME=/home/websuite \
+    XDG_CONFIG_HOME=/tmp/caddy-config \
+    XDG_DATA_HOME=/tmp/caddy-data
+
+# tzdata: Zeitzonen (Automationen rechnen in Europe/Berlin), slim bringt sie nicht mit.
+RUN apt-get update -qq \
+ && apt-get install -y -qq --no-install-recommends tzdata ca-certificates \
+ && rm -rf /var/lib/apt/lists/* \
+ && groupadd --gid 1000 websuite \
+ && useradd --uid 1000 --gid 1000 --home-dir /home/websuite --create-home --shell /usr/sbin/nologin websuite
+
+COPY --from=caddy /usr/bin/caddy /usr/local/bin/caddy
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/npm
+RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+ && ln -s ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx \
+ && node --version >/dev/null && caddy version >/dev/null
+
+COPY core/backend/requirements.txt /tmp/requirements.txt
+# pip selbst aktuell halten - das des Basis-Images bringt alte Fassungen mit (urllib3, msgpack im Lieferumfang
+# von pip; npm run security:image meldet sie).
+# Ausdrueckliche Pfade: die Shell merkte sich sonst `pip` von vor der venv und installierte daneben.
+RUN /usr/local/bin/python -m pip install -q --no-cache-dir --upgrade pip \
+ && /usr/local/bin/python -m venv /opt/venv \
+ && /opt/venv/bin/python -m pip install -q --no-cache-dir --upgrade pip \
+ && /opt/venv/bin/python -m pip install -q --no-cache-dir -r /tmp/requirements.txt && rm /tmp/requirements.txt
+# Der Rust-Teil des Core - ohne ihn liefe der Core in Python weiter (`core.backend.native`).
+COPY --from=native /out/native /tmp/native
+RUN pip install -q --no-deps /tmp/native/*.whl && rm -rf /tmp/native
+
+WORKDIR /app
+# Der Code gehoert dem Dienst wie unter /opt/modulstack: der Store spielt Module ein und baut neu.
+COPY --chown=1000:1000 . /app
+COPY --chown=1000:1000 --from=ui /app/node_modules /app/node_modules
+COPY --chown=1000:1000 --from=ui /app/build/app /app/build/app
+COPY --chown=1000:1000 --from=docs /out/docs /app/build/docs
+
+# Djangos eigene Dateien (nur /admin) - einmal beim Bau, nicht bei jedem Start.
+RUN MODULSTACK_DATA_DIR=/tmp/build-data MODULSTACK_STATIC_ROOT=/app/build/static \
+    python core/backend/manage.py collectstatic --no-input -v 0 \
+ && rm -rf /tmp/build-data \
+ && chown -R 1000:1000 /app/build/static \
+ && chown 1000:1000 /app \
+ && install -d -o 1000 -g 1000 -m 750 /data /data/media \
+ && chmod 755 /app/products/websuite/docker/entrypoint.sh
+
+USER 1000:1000
+VOLUME ["/data"]
+EXPOSE 8080
+
+ENV MODULSTACK_ROOT=/app \
+    MODULSTACK_DATA_DIR=/data \
+    MODULSTACK_STATIC_ROOT=/app/build/static \
+    MODULSTACK_DOCS_DIR=/app/build/docs \
+    MODULSTACK_PRODUCT=websuite
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=5m --retries=3 \
+  CMD ["/app/products/websuite/docker/entrypoint.sh", "health"]
+
+ENTRYPOINT ["/app/products/websuite/docker/entrypoint.sh"]
+CMD ["web"]
