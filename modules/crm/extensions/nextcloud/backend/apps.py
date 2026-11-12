@@ -35,6 +35,12 @@ class NextcloudFolderConfig(AppConfig):
         register_tables(TABLES, module=module)
         register_backup(NextcloudFolderBackup(), module=module)
         register_folder_provider(FolderProvider(), module=module)
+        # Lesen fuer KI-Chat und MCP: was im Ordner einer Organisation liegt (`mcp_tools.py`).
+        from core.backend.registry import register_mcp_tools
+
+        from .mcp_tools import TOOLS
+
+        register_mcp_tools(TOOLS, module=module)
         # Dieselbe Art wie bei Deck (`tickets.nextcloud_deck`), mit denselben Feldern - eine
         # Verbindung fuer beide; so gibt es sie auch ohne Deck.
         register_connection_kind(

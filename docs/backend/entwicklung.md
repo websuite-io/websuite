@@ -1,7 +1,7 @@
 # Entwicklung
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install -r core/backend/requirements.txt   # einmalig
+python3 -m venv .venv && .venv/bin/pip install -r core/backend/requirements.txt -r core/backend/requirements-dev.txt   # einmalig
 ./dev.sh                                   # Django auf 8000, Vite auf 5173, Migrationen vorweg
 .venv/bin/pytest                           # 11 pytest-Dateien, von der Repo-Wurzel aus
 .venv/bin/python core/backend/manage.py …  # jedes andere Kommando

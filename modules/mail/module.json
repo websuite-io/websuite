@@ -15,6 +15,7 @@
     "@lucide/svelte",
     "svelte-sonner"
   ],
+  "python_dependencies": ["nh3"],
   "extension_points": [
     "mail.actions",
     "mail.message",

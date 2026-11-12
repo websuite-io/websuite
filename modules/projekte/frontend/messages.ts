@@ -3,6 +3,12 @@
  * Schlüssel nur unter `projekte.`; Wörter des Core (`common.save` …) werden gelesen.
  */
 export const de = {
+  'projekte.onboarding.project': 'Ein Projekt anlegen',
+  'projekte.onboarding.project.hint': '„Neu“ oben in der Liste – auch aus einer Vorlage',
+  'projekte.onboarding.task': 'Eine Aufgabe anlegen',
+  'projekte.onboarding.task.hint': 'Im Projekt auf dem Board oder in der Liste',
+  'projekte.onboarding.settings': 'Die Einstellungen der Projekte ansehen',
+  'projekte.onboarding.settings.hint': 'Status, Vorlagen und Erweiterungen',
   'projekte.events.created': 'Projekte: Projekt angelegt',
   'projekte.events.statusChanged': 'Projekte: Status gewechselt',
   'projekte.events.taskDone': 'Projekte: Aufgabe erledigt',
@@ -219,6 +225,12 @@ export const de = {
 };
 
 export const en: Record<keyof typeof de, string> = {
+  'projekte.onboarding.project': 'Create a project',
+  'projekte.onboarding.project.hint': '“New” at the top of the list – also from a template',
+  'projekte.onboarding.task': 'Create a task',
+  'projekte.onboarding.task.hint': 'Inside the project, on the board or in the list',
+  'projekte.onboarding.settings': 'Look at the project settings',
+  'projekte.onboarding.settings.hint': 'Status, templates and extensions',
   'projekte.events.created': 'Projects: project created',
   'projekte.events.statusChanged': 'Projects: status changed',
   'projekte.events.taskDone': 'Projects: task done',

@@ -1,9 +1,9 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
   import { toast } from 'svelte-sonner';
-  import { Alert, AlertDescription, AlertTitle } from '#core/design/ui/alert/index.ts';
-  import { Badge } from '#core/design/ui/badge/index.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
+  import { Alert, AlertDescription, AlertTitle } from '#design/ui/alert/index.ts';
+  import { Badge } from '#design/ui/badge/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
   import { CornerDownRight, Package, ShieldAlert, Trash2, Users } from '@lucide/svelte';
   import ModuleAccessDialog from '#core/platform/ModuleAccessDialog.svelte';
   import DataCatalogButton from '#core/platform/DataCatalogButton.svelte';
@@ -12,8 +12,8 @@
   import UninstallModuleDialog from '#core/platform/UninstallModuleDialog.svelte';
   import { connection } from '#core/shell/connection.svelte.ts';
   import { currentUser } from '#core/auth/auth.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
-  import { Switch } from '#core/design/ui/switch/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
+  import { Switch } from '#design/ui/switch/index.ts';
   import SettingsSection from '#core/platform/SettingsSection.svelte';
   import { modules as registry } from '#core/shell/registry.svelte.ts';
   import { icon } from '#core/shell/icons.ts';

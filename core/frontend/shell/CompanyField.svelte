@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { Label } from '#core/design/ui/label/index.ts';
-  import InfoHint from '#core/design/InfoHint.svelte';
+  import { Label } from '#design/ui/label/index.ts';
+  import InfoHint from '#design/InfoHint.svelte';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { companies } from './companies.svelte.ts';
 

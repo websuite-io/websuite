@@ -308,7 +308,7 @@ function copyright(label, by, year) {
 
 SPDX-License-Identifier: \`AGPL-3.0-or-later\`
 
-Dieses Modul baut auf **modulstack.app** auf (Core: \`websuite-io/modulstack\`) und steht wie dieser
+Dieses Modul baut auf **modulstack.app** auf (Core: \`core/\` in \`websuite-io/websuite\`) und steht wie dieser
 unter der GNU Affero General Public License, Version 3 oder (nach Ihrer Wahl) jeder späteren
 Version. Der vollständige Text steht in [\`LICENSE\`](LICENSE).
 
@@ -740,9 +740,9 @@ function page(name, label) {
   import { onMount } from 'svelte';
   import { Box } from '@lucide/svelte';
   import { requireUser } from '#core/auth/auth.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
   import Contributions from '#core/shell/Contributions.svelte';
-  import PageShell from '#core/shell/PageShell.svelte';
+  import PageShell from '#design/PageShell.svelte';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { listEntries, type Entry } from '../api';
 
@@ -802,7 +802,7 @@ function settingsPage(name) {
   import { currentUser, requireUser } from '#core/auth/auth.ts';
   import ModuleExtensions from '#core/platform/ModuleExtensions.svelte';
   import Contributions from '#core/shell/Contributions.svelte';
-  import PageShell from '#core/shell/PageShell.svelte';
+  import PageShell from '#design/PageShell.svelte';
   import { modules } from '#core/shell/registry.svelte.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
 
@@ -1097,7 +1097,7 @@ function extensionButton(module, name, label, place) {
   import { Puzzle } from '@lucide/svelte';
   import { toast } from 'svelte-sonner';
   import { apiFetch, failureMessage, readJson } from '#core/api/http.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
 
   /**

@@ -84,7 +84,7 @@ services:
       - frappe-keys:/home/frappe/keys
     environment:
       DB_HOST: frappe-db
-      DB_ROOT_PASSWORD: ${FRAPPE_DB_PASSWORD:-frappe-db-intern}
+      DB_ROOT_PASSWORD: ${FRAPPE_DB_PASSWORD:?FRAPPE_DB_PASSWORD fehlt - in .env setzen, etwa openssl rand -hex 24}
       REDIS_CACHE: frappe-redis-cache:6379
       REDIS_QUEUE: frappe-redis-queue:6379
       ADMIN_PASSWORD: ${FRAPPE_ADMIN_PASSWORD:-}
@@ -149,7 +149,7 @@ services:
       retries: 10
     command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci, --skip-character-set-client-handshake]
     environment:
-      MARIADB_ROOT_PASSWORD: ${FRAPPE_DB_PASSWORD:-frappe-db-intern}
+      MARIADB_ROOT_PASSWORD: ${FRAPPE_DB_PASSWORD:?FRAPPE_DB_PASSWORD fehlt - in .env setzen, etwa openssl rand -hex 24}
     volumes:
       - frappe-db:/var/lib/mysql
 

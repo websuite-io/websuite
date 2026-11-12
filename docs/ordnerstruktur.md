@@ -19,14 +19,15 @@ modulstack/
 │   │   ├── outbound/             HTTP-Client nach aussen (httpx), Protokoll der Aufrufe
 │   │   └── platform/             Django-App "core": Einstellungen, Sicherung, Konto, API-Instanz, Schlüssel, Module
 │   ├── frontend/
-│   │   ├── design/               Tokens, app.css, Helligkeit, Akzent, Design-Editor
-│   │   │   ├── brand/            das Logo: Bildzeichen, Schriftzug hell und dunkel
-│   │   │   └── ui/               die shadcn-Komponenten
+│   │   ├── design/               Tokens (Namen), Helligkeit, Akzent, Design-Editor, Toaster - was das Design steuert
+│   │   │   └── brand/            das Logo: Bildzeichen, Schriftzug hell und dunkel
 │   │   ├── shell/                Rahmen, App-Menü, Seitenliste, Modul-Registry, Übersicht, Meldungen
 │   │   ├── auth/                 Anmeldung, Passwort
 │   │   ├── api/                  apiFetch, Datenschicht, CSRF, Konto, Module
 │   │   │   └── testing/          das Test-Doppel der Datenschicht
 │   │   └── platform/             Einstellungsseite, Sicherung, Geräte, Schnittstellen, Module
+│   ├── designs/                  Design-Pakete: die Gestaltung, vom Produkt gewählt (`#design/…`, Core 1.3.12)
+│   │   └── standard/             app.css, ui/ (die shadcn-Komponenten), Hint, InfoHint, PageShell …
 │   ├── extensions/               Erweiterungen des Core (`core.<name>`), schaltbar
 │   │   └── mcp/                  /mcp für KI-Assistenten, OAuth für claude.ai (`core.mcp`)
 │   ├── tools/                    Prüfungen, Routen spiegeln, Module packen, Skizzen-Generator, MkDocs-Hook
@@ -77,7 +78,7 @@ blendet `.vscode/settings.json` im Editor aus.
 
 **Innerhalb eines Bereichs gibt es keine weiteren Unterordner**, solange er überschaubar ist:
 eine Datei je Sache, direkt im Bereich. Unterordner nur, wo ein Werkzeug sie verlangt (shadcn
-in `design/ui/`, Django in `migrations/`) oder wo es sonst unübersichtlich würde (die rund
+in `designs/standard/ui/`, Django in `migrations/`) oder wo es sonst unübersichtlich würde (die rund
 fünfzig Dateien der Lernlogik in `lib/`).
 
 ## Die Regeln

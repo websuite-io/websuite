@@ -4,11 +4,11 @@
   import { Mailbox as MailboxIcon, Pencil, Plus, RefreshCw, ShieldCheck, Trash2 } from '@lucide/svelte';
   import { currentUser, requireUser } from '#core/auth/auth.ts';
   import { testConnection } from '#core/api/connections.ts';
-  import Hint from '#core/design/Hint.svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
+  import Hint from '#design/Hint.svelte';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
   import { confirmAction } from '#core/shell/confirmDialog.svelte.ts';
-  import PageShell from '#core/shell/PageShell.svelte';
+  import PageShell from '#design/PageShell.svelte';
   import { language, t } from '#core/i18n/i18n.svelte.ts';
   import { deleteMailbox, fetchNow, type Mailbox } from '../api';
   import MailboxDialog from '../components/MailboxDialog.svelte';

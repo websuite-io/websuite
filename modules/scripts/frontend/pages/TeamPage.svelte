@@ -2,9 +2,9 @@
   import { t, language } from '#core/i18n/i18n.svelte.ts';
   import { onMount } from 'svelte';
   import { requireUser } from '#core/auth/auth.ts';
-  import PageShell from '#core/shell/PageShell.svelte';
-  import InfoHint from '#core/design/InfoHint.svelte';
-  import { Progress } from '#core/design/ui/progress/index.ts';
+  import PageShell from '#design/PageShell.svelte';
+  import InfoHint from '#design/InfoHint.svelte';
+  import { Progress } from '#design/ui/progress/index.ts';
   import { loadTeam, type TeamMember, type TeamScript } from '#modules/scripts/frontend/lib/scriptsApi.ts';
 
   /**

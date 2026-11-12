@@ -1,7 +1,7 @@
 /** Leistungen im Portal - Endpunkt (`/api/portal/services`), Typ, Zahlungsart und Stand, Stand eines Projekts. */
 
 import { apiFetch, failureMessage, readJson } from '#core/api/http.ts';
-import type { BadgeVariant } from '#core/design/ui/badge/index.ts';
+import type { BadgeVariant } from '#design/ui/badge/index.ts';
 import { language, t } from '#core/i18n/i18n.svelte.ts';
 import type { ServiceProject } from './groups';
 

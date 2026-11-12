@@ -1,7 +1,7 @@
 <script lang="ts">
   import { toast } from 'svelte-sonner';
-  import InfoHint from '#core/design/InfoHint.svelte';
-  import Hint from '#core/design/Hint.svelte';
+  import InfoHint from '#design/InfoHint.svelte';
+  import Hint from '#design/Hint.svelte';
   import { companyColor } from '#core/api/companies.ts';
   import { companies } from '#core/shell/companies.svelte.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';

@@ -3,7 +3,7 @@
   import { onMount } from 'svelte';
   import { toast } from 'svelte-sonner';
   import type { WindowProps } from '#core/shell/windows.ts';
-  import { Alert, AlertDescription } from '#core/design/ui/alert/index.ts';
+  import { Alert, AlertDescription } from '#design/ui/alert/index.ts';
   import AppOverview from '#modules/libreworkspace/frontend/ws/components/app/AppOverview.svelte';
   import AppContainers from '#modules/libreworkspace/frontend/ws/components/app/AppContainers.svelte';
   import { ApiError, getApp, type AppDetail } from '#modules/libreworkspace/frontend/ws/api/client.ts';

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import SelectionPill from '#core/design/SelectionPill.svelte';
+  import SelectionPill from '#design/SelectionPill.svelte';
 
   /**
    * Die Seiten des Dashboards als Umschalter: die gewählte hell hinterlegt in einer Pille mit

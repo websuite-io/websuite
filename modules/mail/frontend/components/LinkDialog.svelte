@@ -1,8 +1,8 @@
 <script lang="ts">
   import { toast } from 'svelte-sonner';
   import { Search } from '@lucide/svelte';
-  import { Dialog, DialogContent, DialogHeader, DialogTitle } from '#core/design/ui/dialog/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
+  import { Dialog, DialogContent, DialogHeader, DialogTitle } from '#design/ui/dialog/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { addLink, searchTargets, type TargetGroup } from '../api';
 

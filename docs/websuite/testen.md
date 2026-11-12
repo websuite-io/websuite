@@ -132,10 +132,10 @@ Die meisten Punkte setzen die neue Beta auf dem Server voraus (Docker, [`websuit
 
 | Punkt | Wie | Erwartet | Stand |
 |---|---|---|---|
-| **Nummer an Ticket und Projekt** | ein Ticket und ein Projekt mit Produkt öffnen; hell/dunkel, 390 und 1280 px | Titel nur der Name; darunter neben der Organisation die Nummer mit Strichen (`O13398-P1002-PR8-T3`), grau | ○ |
-| **Nummer kopieren** | auf die Nummer klicken, dann in ein Textfeld einfügen; Rechtsklick auf die Nummer | Toast „Nummer … kopiert“, eingefügt wird die Form ohne Striche (`O13398P1002PR8T3`); das Kontextmenü zeigt „Nummer kopieren“ | ○ |
+| **Nummer an Ticket und Projekt** | ein Ticket und ein Projekt mit Produkt öffnen; hell/dunkel, 390 und 1280 px | Titel nur der Name; darunter neben der Organisation die Nummer mit Strichen (`O20417-P1202-PR8-T3`), grau | ○ |
+| **Nummer kopieren** | auf die Nummer klicken, dann in ein Textfeld einfügen; Rechtsklick auf die Nummer | Toast „Nummer … kopiert“, eingefügt wird die Form ohne Striche (`O20417P1202PR8T3`); das Kontextmenü zeigt „Nummer kopieren“ | ○ |
 | **Listen** | Tickets und Projekte | Nummer als kleine Spalte „Nr.“ hinter der Organisation; ein Klick auf die Zeile öffnet weiter das Ticket | ○ |
-| **Suchen mit Strichen** | in der Ticket-Liste und im App-Menü `O13398-P1002-PR8-T2` und `O13398P1002PR8T2` suchen | beide finden das Ticket; im App-Menü steht die Nummer mit Strichen | ○ |
+| **Suchen mit Strichen** | in der Ticket-Liste und im App-Menü `O20417-P1202-PR8-T2` und `O20417P1202PR8T2` suchen | beide finden das Ticket; im App-Menü steht die Nummer mit Strichen | ○ |
 | **Kunden-Portal** | als Kunde ein Anliegen und ein Projekt öffnen | Nummer klein mit Strichen; Mails an den Kunden tragen weiter die Form ohne Striche | ○ |
 | **Glocke** | ein Ticket einem anderen Konto zuteilen, dort die Glocke öffnen | die Meldung nennt die Nummer mit Strichen | ○ |
 

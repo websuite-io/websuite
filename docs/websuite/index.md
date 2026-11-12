@@ -26,6 +26,7 @@ Core steht und nur WebSuite braucht, zieht in Stufe 4 dorthin.
 ## Seiten
 
 - [WebSuite installieren](installation.md) – `get.sh` auf dem Server von Libre Workspace
+- [Editionen](editionen.md) – Community und Business, Schlüssel, Lizenzserver, Umzug
 - [Anmeldung über Libre Workspace](anmeldung-libre-workspace.md)
 - [Marke WebSuite](marke.md)
 - [Von Hand testen](testen.md) – was auf dem Server, am Handy und mit Fremdsystemen geprüft werden muss

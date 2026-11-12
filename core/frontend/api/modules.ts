@@ -21,6 +21,8 @@ export interface ManagedExtension extends ExtensionInfo {
   stage?: 'beta' | 'release';
   /** Nur auf einer Demo-Instanz (`demo_only` in `extension.json`) - sonst fehlt sie in der Liste. */
   demo_only?: boolean;
+  /** Vorab-Funktion (`"preview": true`): nur mit Business-Edition, von Haus aus aus. */
+  preview?: boolean;
   /** Sie selbst und ihr Modul sind eingeschaltet. */
   enabled: boolean;
 }

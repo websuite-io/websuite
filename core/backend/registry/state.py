@@ -6,7 +6,7 @@ ausgeliefert wird. Was danach installiert, deinstalliert oder abgeschaltet wird,
 steht hier: in `DATA_DIR/modules.json`, neben der Datenbank, weil es zum Betrieb
 gehoert und nicht zum Code.
 
-    {"modules": ["scripts", "crm"], "disabled": ["crm"], "removed": ["tickets"]}
+    {"modules": ["scripts", "crm"], "disabled": ["crm"], "removed": ["tickets"], "enabled": ["crm.neu"]}
 
 Eine Datei und keine Tabelle, weil `settings.py` sie lesen muss, bevor Django
 steht - `modules` entscheidet, was in `INSTALLED_APPS` kommt. Fehlt die Datei,
@@ -46,6 +46,8 @@ class ModuleState:
     disabled: frozenset[str] = field(default_factory=frozenset)
     #: Deinstalliert - auch wenn das Produkt sie nennt.
     removed: frozenset[str] = field(default_factory=frozenset)
+    #: Vorab-Funktionen (`"preview": true`), die ein Administrator eingeschaltet hat - sie sind sonst aus.
+    enabled: frozenset[str] = field(default_factory=frozenset)
 
 
 def state_path(data_dir: Path) -> Path:
@@ -64,18 +66,22 @@ def read_state(data_dir: Path) -> ModuleState | None:
     modules = data.get("modules", [])
     disabled = data.get("disabled", [])
     removed = data.get("removed", [])
+    enabled = data.get("enabled", [])
     if not isinstance(modules, list) or not all(isinstance(m, str) for m in modules):
         raise StateError(tr("{path}: 'modules' muss eine Liste von Namen sein.", path=path))
     if not isinstance(disabled, list) or not all(isinstance(m, str) for m in disabled):
         raise StateError(tr("{path}: 'disabled' muss eine Liste von Namen sein.", path=path))
     if not isinstance(removed, list) or not all(isinstance(m, str) for m in removed):
         raise StateError(tr("{path}: 'removed' muss eine Liste von Namen sein.", path=path))
+    if not isinstance(enabled, list) or not all(isinstance(m, str) for m in enabled):
+        raise StateError(tr("{path}: 'enabled' muss eine Liste von Namen sein.", path=path))
     return ModuleState(
         tuple(modules),
         # Module beim Namen, Erweiterungen als `<modul>.<name>` - deren Modul muss da sein. Die des
         # Core (`core.<name>`) gehoeren keinem Modul; der Core ist immer da.
         frozenset(m for m in disabled if m.split(".", 1)[0] in modules or m.startswith("core.")),
         frozenset(m for m in removed if m not in modules),
+        frozenset(m for m in enabled if "." in m),
     )
 
 
@@ -97,6 +103,7 @@ def write_state(data_dir: Path, state: ModuleState) -> None:
                 "modules": list(state.modules),
                 "disabled": sorted(state.disabled),
                 "removed": sorted(state.removed),
+                **({"enabled": sorted(state.enabled)} if state.enabled else {}),
             },
             ensure_ascii=False,
             indent=2,
@@ -146,7 +153,7 @@ def with_enabled(
                 tr("{value} braucht {name} - erst das ausschalten.", value=', '.join(map(repr, users)), name=repr(name))
             )
         disabled.add(name)
-    return ModuleState(state.modules, frozenset(disabled), state.removed)
+    return ModuleState(state.modules, frozenset(disabled), state.removed, state.enabled)
 
 
 def _with_extension_enabled(
@@ -163,11 +170,13 @@ def _with_extension_enabled(
     module = ext_id.split(".", 1)[0]
     if module != "core" and module not in state.modules:
         raise StateError(tr("Das Modul {module} ist nicht installiert.", module=repr(module)))
-    disabled = set(state.disabled)
+    disabled, chosen = set(state.disabled), set(state.enabled)
     if enabled:
         if module in disabled:
             raise StateError(tr("{ext_id} erweitert {module} - erst das Modul einschalten.", ext_id=repr(ext_id), module=repr(module)))
         disabled.discard(ext_id)
+        # Fuer Vorab-Funktionen (`preview`) zaehlt nur, was eingeschaltet wurde - bei anderen schadet es nicht.
+        chosen.add(ext_id)
     else:
         users = [
             other
@@ -180,7 +189,8 @@ def _with_extension_enabled(
                 tr("{value} braucht {ext_id} - erst das ausschalten.", value=', '.join(map(repr, users)), ext_id=repr(ext_id))
             )
         disabled.add(ext_id)
-    return ModuleState(state.modules, frozenset(disabled), state.removed)
+        chosen.discard(ext_id)
+    return ModuleState(state.modules, frozenset(disabled), state.removed, frozenset(chosen))
 
 
 # --- Zur Laufzeit ----------------------------------------------------------
@@ -221,6 +231,53 @@ def disabled_modules(data_dir: Path) -> frozenset[str]:
     return state.disabled if state else frozenset()
 
 
+#: Wie lange die Antwort „Business oder nicht“ gilt - `is_enabled` fragt bei jeder Anfrage.
+BUSINESS_SECONDS = 60
+_business: dict = {}
+
+
+def business_edition(data_dir: Path) -> bool:
+    """Laeuft dieser Server als Business (gueltiger Schluessel, `platform/edition.py`)? Eine Minute gemerkt."""
+    import time
+
+    from core.backend.platform.edition import edition_path, edition_status
+
+    try:
+        stamp = edition_path(data_dir).stat().st_mtime_ns
+    except OSError:
+        stamp = 0
+    key = (str(data_dir), stamp)
+    cached = _business.get(key)
+    if cached and time.monotonic() - cached[0] < BUSINESS_SECONDS:
+        return cached[1]
+    answer = edition_status(Path(data_dir))["edition"] == "business"
+    _business.clear()
+    _business[key] = (time.monotonic(), answer)
+    return answer
+
+
+def preview_off(data_dir: Path) -> frozenset[str]:
+    """
+    Vorab-Funktionen (`"preview": true` in extension.json), die gerade aus sind: alle ohne Business-Edition,
+    sonst die, die kein Administrator eingeschaltet hat (`enabled` in modules.json). Eine Vorab-Funktion bekommt
+    Community erst, wenn die Markierung weg ist (entschieden 7.11.2026, `docs/roadmap/v1-3/editionen.md`).
+    """
+    from django.conf import settings
+
+    previews = {e.id for e in getattr(settings.PRODUCT, "extensions", ()) if getattr(e, "preview", False)}
+    if not previews:
+        return frozenset()
+    if not business_edition(data_dir):
+        return frozenset(previews)
+    state = _cached_state(data_dir)
+    return frozenset(previews - (state.enabled if state else frozenset()))
+
+
+def effective_off(data_dir: Path) -> frozenset[str]:
+    """Was aus ist: abgeschaltet oder eine Vorab-Funktion, die nicht eingeschaltet ist."""
+    return disabled_modules(data_dir) | preview_off(data_dir)
+
+
 def is_installed(module: str) -> bool:
     """
     Ist das Modul (bei einer Erweiterung `<modul>.<name>`: ihr Modul) installiert - gleich, ob an
@@ -247,7 +304,7 @@ def is_enabled(module: str) -> bool:
         return True
     from django.conf import settings
 
-    off = disabled_modules(settings.DATA_DIR)
+    off = effective_off(settings.DATA_DIR)
     if module in off or module.split(".", 1)[0] in off:
         return False
     product = settings.PRODUCT
@@ -277,7 +334,10 @@ def listed_extensions(module: str) -> list[dict]:
     from core.backend.registry.activation import installed_extensions
 
     demo = bool(getattr(settings, "DEMO", False))
-    return [e for e in installed_extensions(module) if demo or not e.get("demo_only")]
+    # Vorab-Funktionen (`preview`) sieht nur ein Server mit Business-Edition.
+    business = business_edition(settings.DATA_DIR)
+    return [e for e in installed_extensions(module)
+            if (demo or not e.get("demo_only")) and (business or not e.get("preview"))]
 
 
 def effective_modules(product_modules, state: ModuleState | None) -> tuple[str, ...]:

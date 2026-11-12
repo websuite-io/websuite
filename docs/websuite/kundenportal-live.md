@@ -1,16 +1,16 @@
 # Kunden-Portal live schalten
 
-Der Weg von der Beta auf dem Mac zu einem Portal, das Kunden über das Internet erreichen — mit
+Der Weg von der Entwicklung zu einem Portal, das Kunden über das Internet erreichen — mit
 Nextcloud Deck für die Anliegen und dem Kundenordner in Nextcloud für Anhänge. Stand 26.10.2026.
 
 ## Vorher
 
 | Was | Wofür | Wer |
 |---|---|---|
-| **Nextcloud-Dienstbenutzer** mit App-Passwort (Nextcloud → Einstellungen → Sicherheit), Mitglied im Deck-Board der Tickets, Schreibrecht auf `/Kunden` | Karten, Kommentare, Anhänge, Inbox | Dustin |
-| **Server** mit Docker (oder Libre Workspace „Eigene App“) und eine **Domain** wie `portal.bit-tag.com` mit DNS-Eintrag auf den Server | das Portal im Internet, HTTPS | Dustin |
-| **Mail (SMTP)**: Server, Port, Benutzer, Passwort, Absender | Einladungen, Anmeldelinks, Antworten | Dustin |
-| **Forgejo-Token** (`MODULSTACK_FORGEJO_TOKEN`) und OK zum Push | Release und Image veröffentlichen | Dustin |
+| **Nextcloud-Dienstbenutzer** mit App-Passwort (Nextcloud → Einstellungen → Sicherheit), Mitglied im Deck-Board der Tickets, Schreibrecht auf `/Kunden` | Karten, Kommentare, Anhänge, Inbox | Betreiber |
+| **Server** mit Docker (oder Libre Workspace „Eigene App“) und eine **Domain** wie `portal.example.com` mit DNS-Eintrag auf den Server | das Portal im Internet, HTTPS | Betreiber |
+| **Mail (SMTP)**: Server, Port, Benutzer, Passwort, Absender | Einladungen, Anmeldelinks, Antworten | Betreiber |
+| **Forgejo-Token** (`MODULSTACK_FORGEJO_TOKEN`) und OK zum Push | Release und Image veröffentlichen | Betreiber |
 
 ## 1 · Nextcloud prüfen
 
@@ -28,7 +28,7 @@ und was im Code anzupassen ist.
 ## 2 · Release und Image
 
 ```bash
-npm run release -- beta --push                 # Tag, Paket, Katalog in websuite-dev (braucht den Forgejo-Token)
+npm run release -- beta --push                 # Tag, Paket, Katalog im privaten Entwicklungs-Repository (braucht den Forgejo-Token)
 ```
 
 **Images in `forgejo.bit-tag.com/websuite-io/…` sind öffentlich** – Pakete sind bei Forgejo so sichtbar wie
@@ -98,16 +98,16 @@ $M projekte_nummern_umstellen
 ## Zweites Unternehmen mit eigener Adresse
 
 Ein Portal je Unternehmen ([Core 1.3.5, Stufe 4](../roadmap/v1-3-5/index.md#stufe-4-kunden-portal-je-unternehmen)),
-etwa `portal.openmoto.de` neben der WebSuite:
+etwa `portal.example.org` neben der WebSuite:
 
 1. **DNS:** die Adresse zeigt auf denselben Server wie die WebSuite.
 2. **Proxy:** Caddy liefert die Adresse an dieselbe WebSuite aus (ein zweiter Name im selben Block,
-   z. B. `websuite.example.org, portal.openmoto.de { … }`) — Caddy holt das Zertifikat selbst.
+   z. B. `websuite.example.org, portal.example.org { … }`) — Caddy holt das Zertifikat selbst.
 3. **Freigeben:** die Adresse in `WEBSUITE_ALLOWED_HOSTS` (Docker, `.env`) bzw.
    `MODULSTACK_ALLOWED_HOSTS` eintragen, mehrere mit Komma, und neu starten. Ohne das antwortet der
    Server dort mit 400.
 4. **Einstellen:** Einstellungen → Organisation → Unternehmen → das Unternehmen: Adresse des
-   Kunden-Portals (`portal.openmoto.de`), Logo, Farbe, Absender der Mails. Der grüne Punkt neben der
+   Kunden-Portals (`portal.example.org`), Logo, Farbe, Absender der Mails. Der grüne Punkt neben der
    Adresse sagt, dass der Server sie annimmt.
 5. **Mails:** der Absender muss über den SMTP-Server verschicken dürfen (SPF/DKIM der Domain).
 6. **Ansprechpartner und KI:** CRM → Einstellungen → Kunden-Portal mit dem Unternehmen oben im

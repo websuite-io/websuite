@@ -1,6 +1,6 @@
 # 1.3.9: Ein Repository
 
-**Status:** ✅ fertig (30.10.2026). Entschieden am 30.10.2026 von Dustin; ersetzt die Trennung in zwei
+**Status:** ✅ fertig (30.10.2026). Entschieden am 30.10.2026; ersetzt die Trennung in zwei
 Repositories aus [Core und WebSuite trennen](../v1-3-2/core-und-websuite.md) (Stufe 8 und was
 daran hing) und die Modul-Repositories aus [Module aus eigenen Repositories](../v1-3/repositories.md).
 
@@ -24,7 +24,7 @@ daran hing) und die Modul-Repositories aus [Module aus eigenen Repositories](../
 > Repositories zu hinterlegen, Community-Repositories, über die man eigene Erweiterungen, eigene
 > Module usw. drauflädt — entweder als ZIP oder über ein Repository, worüber das automatisch
 > aktualisiert wird. WebSuite selbst soll nur noch ein Repository sein: alle Module samt Code,
-> samt Core, alles mit Dokumentation.“ (Dustin, 30.10.2026)
+> samt Core, alles mit Dokumentation.“ (BIT-TAG e.K., 30.10.2026)
 
 | Frage | Entscheidung |
 |---|---|
@@ -72,7 +72,7 @@ es hängt nicht an zwei Repositories:
   nicht (in [Core und WebSuite trennen](../v1-3-2/core-und-websuite.md#der-server-zieht-um) verworfen).
 - Der Kanal je Modul und das Einspielen einzelner Module ([Einzel-Updates](../v1-3-2/einzel-updates.md))
   gelten nur noch für Community-Module.
-- Forgejo-Repositories, die danach überflüssig sind, archiviert Dustin — siehe
+- Forgejo-Repositories, die danach überflüssig sind, räumt der Betreiber auf — siehe
   [Überflüssige Repositories](#überflüssige-repositories).
 
 ## Punkte
@@ -155,16 +155,5 @@ Erledigt: diese Seiten, dazu [Doku](../../doku.md), Dashboard und Learn (Reposit
 
 ## Überflüssige Repositories
 
-Aus Doku und Werkzeug abgeleitet (30.10.2026). Archivieren entscheidet und macht Dustin; der
-Code liegt vollständig in `websuite-io/websuite`.
-
-| Repository | War für | Danach |
-|---|---|---|
-| `websuite-io/modulstack` | der Core allein (Stufe 8, leer angelegt am 23.10.2026) | überflüssig |
-| `websuite-io/modulstack-scripts-modul`, `-crm-modul`, `-dashboard-modul`, `-desktop-modul`, `-store-modul`, `-libreworkspace-modul` | je ein Modul, Releases mit Paket für den Katalog | überflüssig |
-| `websuite-io/modulstack-katalog` | `katalog.json` mit den Modulen der WebSuite | überflüssig — oder später als erster Community-Katalog |
-| `websuite-io/modulstack-workspace-app` | neutrale Ausgabe „Modulstack Workspace“ (entfallen am 20.10.2026) | überflüssig |
-| `dustin/Modulstack` (Remote `alt`) | der alte Verlauf vor dem Umzug | überflüssig (war schon zum Archivieren vorgesehen) |
-
-Bleiben: `websuite-io/websuite` (alles), `websuite-io/websuite-frappe` (Image von Frappe, kein Modul),
-`github.com/websuite-io/.github` (Schaufenster).
+Die Repositories, die mit diesem Schritt überflüssig wurden, räumt der Betreiber auf; der Code liegt
+vollständig in `websuite-io/websuite`.

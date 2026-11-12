@@ -63,7 +63,11 @@ function* walk(dir) {
 
 const problems = [];
 let files = 0;
-for (const top of ['core', 'modules', 'src']) {
+// Die Designs der Produkte (`products/<p>/designs/`, Core 1.3.12) laufen wie der Core in der Seite.
+const productDesigns = existsSync(join(ROOT, 'products'))
+  ? readdirSync(join(ROOT, 'products')).map((p) => join('products', p, 'designs')).filter((d) => existsSync(join(ROOT, d)))
+  : [];
+for (const top of ['core', 'modules', 'src', ...productDesigns]) {
   for (const path of walk(join(ROOT, top))) {
     const rel = relative(ROOT, path);
     const isTest = /(^|\/)test_[^/]*\.py$|\.test\.ts$|\/tests\//.test(rel);

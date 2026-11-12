@@ -1,11 +1,11 @@
 <script lang="ts">
   import { toast } from 'svelte-sonner';
   import { ChevronDown } from '@lucide/svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '#core/design/ui/dialog/index.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
-  import { Textarea } from '#core/design/ui/textarea/index.ts';
-  import * as Collapsible from '#core/design/ui/collapsible/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '#design/ui/dialog/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
+  import { Textarea } from '#design/ui/textarea/index.ts';
+  import * as Collapsible from '#design/ui/collapsible/index.ts';
   import { loadInfo } from '#core/api/info.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { bugReport, collectContext, sendBugReport, type BugContext } from './bugReport.svelte';

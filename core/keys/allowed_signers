@@ -2,3 +2,4 @@
 # Format von ssh-keygen (ALLOWED SIGNERS): <name> namespaces="<zweck>" <oeffentlicher schluessel>
 # Den eigenen eintragen (Anleitung: docs/backend/module-verwalten.md#katalog-signieren), etwa:
 # release@websuite namespaces="modulstack-katalog" ssh-ed25519 AAAAC3Nza... release@websuite
+release namespaces="modulstack-katalog,websuite-release" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOI5VGhny5yzBuI0nuJXyexgzo5CWDGdYeFE7sszy3wo release@websuite

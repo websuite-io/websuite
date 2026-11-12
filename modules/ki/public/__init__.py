@@ -22,13 +22,23 @@ als Text fuer eine Aufgabe im Hintergrund (`complete`, `user=None`: der Anbieter
 Rechte, Bremse und Kontext prueft der Aufrufer; `ai_ready(user)` sagt, ob ein Anbieter da ist.
 `suggest_messages(context)` baut aus einem `Context` dieselben Nachrichten wie der Knopf „Vorschlag“ -
 fuer Entwuerfe, die eine Aufgabe im Hintergrund schreibt (`tickets.ki`).
+
+Antwortwege neben den Modellen (KI 1.1, `backend/engines.py`) - fuer Erweiterungen der KI wie
+`ki.n8n`: Eintraege im Modell-Menue mit eigenem Praefix (`agent:<id>`). `choices(user)` sagt, was
+dieses Konto waehlen darf; `stream(Ask)` setzt die Anfrage sofort ab und gibt `Pieces` zurueck
+(Textstuecke, `close()`, `tokens`) - oder wirft `GatewayError`, dann bleibt die Frage nicht stehen:
+
+    register_engine("agent", module="ki.n8n", choices=choices, stream=stream, label=label)
 """
 
-from modules.ki.backend.gateway import GatewayError
+
+from modules.ki.backend.engines import Ask, Choice, register_engine
+from modules.ki.backend.gateway import GatewayError, Pieces, too_slow
 from modules.ki.backend.providers import Access, register_provider
 from modules.ki.backend.serve import ai_ready, complete, stream_answer
 from modules.ki.backend.suggest import Context, Option, register_context
 from modules.ki.backend.suggest import messages_for as suggest_messages
 
-__all__ = ["Access", "Context", "GatewayError", "Option", "ai_ready", "complete", "register_context",
-           "register_provider", "stream_answer", "suggest_messages"]
+__all__ = ["Access", "Ask", "Choice", "Context", "GatewayError", "Option", "Pieces", "ai_ready", "complete",
+           "register_context", "register_engine", "register_provider", "stream_answer", "suggest_messages",
+           "too_slow"]

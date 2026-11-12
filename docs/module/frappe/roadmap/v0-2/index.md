@@ -45,7 +45,7 @@ dem Bedarf.
 | Frappe Lending | Kreditverwaltung für Kunden, die selbst Geld verleihen (Leasing, Finanzierung): Anträge, Auszahlung, Tilgung, Zinsen; braucht ERPNext. **Nicht** für Ratenzahlung eigener Kunden, die geht über [Leistungen 0.3](../../../leistungen/roadmap/v0-3/index.md) (*Payment Schedule* in ERPNext) | `frappe.lending`, nur auf Wunsch eines Kunden | ○ |
 | Builder | Webseiten aus Frappe-Daten | `frappe.builder` (neben dem Modul Webseiten) | ○ |
 | Gameplan | Abstimmung im Team, Diskussionen | `frappe.gameplan` | ○ |
-| Wiki | Wissensdatenbank | `frappe.wiki` | ○ |
+| Wiki | Wissensdatenbank – Inhalte auch als Quelle in [Wissen in Learn](../../../learn/wissen.md) (`learn.erpnext`) | `frappe.wiki` | ○ |
 | Raven | Chat im Team | `frappe.raven` (Matrix bleibt der Standard) | ○ |
 | Print Designer | Druckvorlagen für Rechnungen und Angebote | `frappe.print_designer` (Einstellung bei der Buchhaltung) | ○ |
 | Payments | Zahlungsanbieter für ERPNext und Webshop | `frappe.payments` | ○ |

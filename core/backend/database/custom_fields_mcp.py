@@ -29,14 +29,15 @@ def _table(user, arguments: dict):
     return name, table
 
 
-def _row(user, name: str, table, arguments: dict):
+def _row(user, name: str, table, arguments: dict, *, write: bool = False):
+    """Die Zeile, die das Konto sieht - mit `write` nur, wenn es sie aendern darf (wie `/api/db` PATCH)."""
     from core.backend.database.db_api import base_queryset
 
     try:
         pk = uuid.UUID(str(arguments.get("id")))
     except (ValueError, TypeError):
         pk = None
-    row = base_queryset(table, user).filter(pk=pk).first() if pk else None
+    row = base_queryset(table, user, write=write).filter(pk=pk).first() if pk else None
     if row is None:
         raise McpToolError(tr("In {table} gibt es keine Zeile mit der id {id}.", table=name,
                               id=repr(arguments.get("id"))))
@@ -73,7 +74,7 @@ def set_values(user, arguments):
     values = arguments.get("values")
     if not isinstance(values, dict) or not values:
         raise McpToolError(tr("values muss ein Objekt mit Feldern x_… sein."))
-    row = _row(user, name, table, arguments)
+    row = _row(user, name, table, arguments, write=True)
     stored = custom_fields.set_values(name, row, values, user)
     # Die Zeile gilt als geaendert - wie ein PATCH ueber `/api/db`. Frisch gelesen: was nach den Werten
     # an der Zeile nachgefuehrt wurde (Titel einer eigenen Tabelle), soll der alte Stand nicht ueberschreiben.

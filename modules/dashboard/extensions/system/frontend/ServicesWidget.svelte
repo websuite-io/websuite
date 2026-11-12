@@ -4,7 +4,7 @@
   import { onMount } from 'svelte';
   import type { WidgetProps } from '#core/shell/widgets.ts';
   import { WidgetNotice } from '#modules/dashboard/public/index.ts';
-  import { ScrollArea } from '#core/design/ui/scroll-area/index.ts';
+  import { ScrollArea } from '#design/ui/scroll-area/index.ts';
   import { loadSystem, type SystemInfo } from './system';
 
   let { report }: WidgetProps = $props();

@@ -4,13 +4,13 @@
 	encode zstd gzip
 
 	# Sicherheits-Header (Review 21.10.2026). Mit `?` nur als Vorgabe: was Django oder ein Block
-	# davor setzt (X-Frame-Options an /api, die Sandbox fuer Dateien), gilt. Rahmen-Regeln
-	# (frame-ancestors) bewusst nicht fuer alle Pfade - Libre Workspace bettet die App in sein Portal
-	# ein.
+	# davor setzt (X-Frame-Options an /api, die Sandbox fuer Dateien), gilt. Einrahmen darf nur die App
+	# selbst und, wer bei der Installation genannt ist (--frame-ancestors: das Portal von Libre Workspace) -
+	# nie eine fremde Seite (Clickjacking, 8.11.2026).
 	header {
 		?X-Content-Type-Options "nosniff"
 		?Referrer-Policy "strict-origin-when-cross-origin"
-		?Content-Security-Policy "object-src 'none'; base-uri 'self'"
+		?Content-Security-Policy "object-src 'none'; base-uri 'self'; frame-ancestors @@FRAME_ANCESTORS@@"
 		?Permissions-Policy "geolocation=(), payment=(), usb=()"
 		-Server
 		@@HSTS@@

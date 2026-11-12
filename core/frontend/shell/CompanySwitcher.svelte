@@ -1,7 +1,7 @@
 <script lang="ts">
   import { toast } from 'svelte-sonner';
   import { Layers } from '@lucide/svelte';
-  import * as DropdownMenu from '#core/design/ui/dropdown-menu/index.ts';
+  import * as DropdownMenu from '#design/ui/dropdown-menu/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { ALL, companyColor } from '#core/api/companies.ts';
   import { companies } from './companies.svelte.ts';

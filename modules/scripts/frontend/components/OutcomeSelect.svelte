@@ -1,5 +1,5 @@
 <script lang="ts">
-  import * as Select from '#core/design/ui/select/index.ts';
+  import * as Select from '#design/ui/select/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { OUTCOMES, outcomeLabelKey } from '#modules/scripts/frontend/lib/outcomes.ts';
 

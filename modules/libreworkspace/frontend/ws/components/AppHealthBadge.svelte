@@ -2,7 +2,7 @@
 	import { t } from '#core/i18n/i18n.svelte.ts';
 	import type { AppHealth } from '#modules/libreworkspace/frontend/ws/api/client.ts';
 	import { healthLook } from '#modules/libreworkspace/frontend/ws/appHealth.ts';
-	import { Badge } from '#core/design/ui/badge/index.ts';
+	import { Badge } from '#design/ui/badge/index.ts';
 
 	interface Props {
 		health: AppHealth | undefined;

@@ -3,11 +3,11 @@
   import { onMount } from 'svelte';
   import { page } from '$app/state';
   import { requireUser } from '#core/auth/auth.ts';
-  import PageShell from '#core/shell/PageShell.svelte';
+  import PageShell from '#design/PageShell.svelte';
   import DataTable from '#core/design/data-table/DataTable.svelte';
   import type { TableState } from '#core/design/data-table/dataTable.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
-  import * as Sheet from '#core/design/ui/sheet/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
+  import * as Sheet from '#design/ui/sheet/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import NocoDBFields from './NocoDBFields.svelte';
   import { loadExternalPage, loadExternalTable, loadRecordLeads } from './data';

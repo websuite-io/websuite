@@ -1,7 +1,7 @@
 <script lang="ts">
-  import Hint from '#core/design/Hint.svelte';
-  import { Dialog, DialogContent, DialogHeader, DialogTitle } from '#core/design/ui/dialog/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
+  import Hint from '#design/Hint.svelte';
+  import { Dialog, DialogContent, DialogHeader, DialogTitle } from '#design/ui/dialog/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
   import { t, language } from '#core/i18n/i18n.svelte.ts';
   import { loadRuleRuns, type RuleRun } from '../lib/rules';
 

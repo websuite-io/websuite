@@ -4,6 +4,7 @@
  * (`automationen.<programm>.template.<modul>.<name>.title`).
  */
 export const de = {
+  'automationen.retention.runs': 'Läufe der eigenen Regeln (nach dem Ende)',
   'automationen.description': 'Fertige Automationen für die Module und eigene Regeln – fertige laufen in einem Programm wie n8n.',
   'automationen.title': 'Automationen',
   'automationen.nav.list': 'Übersicht',
@@ -122,6 +123,7 @@ export const de = {
 };
 
 export const en: Record<keyof typeof de, string> = {
+  'automationen.retention.runs': 'Runs of your own rules (after they finished)',
   'automationen.description': 'Ready-made automations for the modules and your own rules – ready-made ones run in a program such as n8n.',
   'automationen.title': 'Automations',
   'automationen.nav.list': 'Overview',

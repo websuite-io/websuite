@@ -8,11 +8,11 @@
 <script lang="ts">
   import { toast } from 'svelte-sonner';
   import { loadAllCompanies, updateCompany, type CompanyInfo } from '#core/api/companies.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
-  import { RadioGroup, RadioGroupItem } from '#core/design/ui/radio-group/index.ts';
-  import { Switch } from '#core/design/ui/switch/index.ts';
-  import InfoHint from '#core/design/InfoHint.svelte';
+  import { Label } from '#design/ui/label/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
+  import { RadioGroup, RadioGroupItem } from '#design/ui/radio-group/index.ts';
+  import { Switch } from '#design/ui/switch/index.ts';
+  import InfoHint from '#design/InfoHint.svelte';
   import SettingsSection from '#core/platform/SettingsSection.svelte';
   import CompanyField from '#core/shell/CompanyField.svelte';
   import { companies } from '#core/shell/companies.svelte.ts';

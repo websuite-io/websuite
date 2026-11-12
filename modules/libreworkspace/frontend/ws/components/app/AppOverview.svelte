@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { safeWebUrl } from '#core/design/safeHref.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
 	import {
 		AlertTriangle,
@@ -22,16 +23,16 @@
 	import AppHealthBadge from '#modules/libreworkspace/frontend/ws/components/AppHealthBadge.svelte';
 	import AppActionConfirm from '#modules/libreworkspace/frontend/ws/components/app/AppActionConfirm.svelte';
 	import AppTaskProgress from '#modules/libreworkspace/frontend/ws/components/app/AppTaskProgress.svelte';
-	import { Alert, AlertDescription } from '#core/design/ui/alert/index.ts';
-	import { Badge } from '#core/design/ui/badge/index.ts';
-	import { Button } from '#core/design/ui/button/index.ts';
-	import { Checkbox } from '#core/design/ui/checkbox/index.ts';
+	import { Alert, AlertDescription } from '#design/ui/alert/index.ts';
+	import { Badge } from '#design/ui/badge/index.ts';
+	import { Button } from '#design/ui/button/index.ts';
+	import { Checkbox } from '#design/ui/checkbox/index.ts';
 	import {
 		Collapsible,
 		CollapsibleContent,
 		CollapsibleTrigger
-	} from '#core/design/ui/collapsible/index.ts';
-	import { Separator } from '#core/design/ui/separator/index.ts';
+	} from '#design/ui/collapsible/index.ts';
+	import { Separator } from '#design/ui/separator/index.ts';
 
 	interface Props {
 		app: AppDetail;
@@ -148,11 +149,12 @@
 		{/if}
 		<p class="text-muted-foreground/70 mt-1 flex flex-wrap items-center gap-x-2 text-xs">
 			{#if app.author}<span>{app.author}</span>{/if}
-			{#if app.homepage}
+			<!-- Die Adresse kommt aus den Daten eines Addons - nur http(s), nie `javascript:` (safeWebUrl). -->
+			{#if safeWebUrl(app.homepage)}
 				<a
-					href={app.homepage}
+					href={safeWebUrl(app.homepage)}
 					target="_blank"
-					rel="noreferrer"
+					rel="noopener noreferrer"
 					class="hover:text-foreground underline">{app.homepage}</a
 				>
 			{/if}

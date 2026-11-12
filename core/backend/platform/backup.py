@@ -719,16 +719,26 @@ class CustomTablesBackup:
             company = restore_company(user, row.get("company_id")) or str(first_company().pk)
             record = CustomRecord(id=pk, table=definition, user=user, company_id=company)
             wanted = as_int(row.get("number"), 0)
-            if user.is_staff and 0 < wanted <= 2_147_483_647 \
-                    and not CustomRecord.objects.filter(table=definition, number=wanted).exists():
+            # Mit Kurzzeichen des Unternehmens zaehlt eine Tabelle „je Unternehmen“ in eigenem Kreis (Core 1.3.8).
+            from core.backend.database.companies import number_prefix
+            from core.backend.platform.models import CustomTableCounter
+
+            own = number_prefix(company) if definition.per_company else ""
+            same_circle = CustomRecord.objects.filter(table=definition, **({"company_id": company} if own else {}))
+            if user.is_staff and 0 < wanted <= 2_147_483_647 and not same_circle.filter(number=wanted).exists():
                 record.number = wanted
-                record.display_id = compose(definition.prefix, wanted)
-                highest = CustomRecord.objects.filter(table=definition).aggregate(m=Max("number"))["m"] or 0
-                CustomTable.objects.filter(pk=definition.pk, counter__lt=max(wanted, highest)).update(
-                    counter=max(wanted, highest))
+                record.display_id = own + compose(definition.prefix, wanted)
+                highest = same_circle.aggregate(m=Max("number"))["m"] or 0
+                if own:
+                    CustomTableCounter.objects.get_or_create(table=definition, company_id=company)
+                    CustomTableCounter.objects.filter(table=definition, company_id=company,
+                                                      counter__lt=max(wanted, highest)).update(counter=max(wanted, highest))
+                else:
+                    CustomTable.objects.filter(pk=definition.pk, counter__lt=max(wanted, highest)).update(
+                        counter=max(wanted, highest))
             else:
-                record.number = reserve_number(definition.pk)
-                record.display_id = compose(definition.prefix, record.number)
+                record.number = reserve_number(definition.pk, company if own else None)
+                record.display_id = own + compose(definition.prefix, record.number)
             record.save(force_insert=True)
             count += 1
         if count:

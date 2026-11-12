@@ -9,8 +9,8 @@
 <script lang="ts">
   import { formatNumber } from '#core/design/numbers.ts';
   import RecordNumber from '#core/design/RecordNumber.svelte';
-  import { Label } from '#core/design/ui/label/index.ts';
-  import InfoHint from '#core/design/InfoHint.svelte';
+  import { Label } from '#design/ui/label/index.ts';
+  import InfoHint from '#design/InfoHint.svelte';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import StatusBadge from './StatusBadge.svelte';
   import { loadOrganizationProjects } from '../lib/api';

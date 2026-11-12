@@ -9,7 +9,9 @@ MODULE = "crm.frappe_crm"
 
 def on_record_changed(sender, kind, record_id, deleted, **kwargs):
     """Gleich in die Warteschlange - geschickt wird nach dem Speichern."""
-    if not is_enabled(MODULE) or not FrappeCrmSettings.load().ready:
+    # Nur lesen: `load()` legte die Zeile an - schon das Speichern einer Organisation schriebe sonst hier.
+    settings = FrappeCrmSettings.objects.filter(pk=1).first() if is_enabled(MODULE) else None
+    if settings is None or not settings.ready:
         return
     from . import sync
 

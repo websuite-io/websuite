@@ -1,8 +1,7 @@
 # Speicherorte und Dienste verschieben
 
 **Status:** ○ geplant (31.10.2026). Teil von [Libre Workspace 0.8](index.md), braucht Core 1.3.
-Gewünscht am 31.10.2026 nach der Serverstörung vom 30./31.10., Vorlage ist das erprobte Skript
-`datamove`.
+Gewünscht aus Erfahrungen im Betrieb; Vorlage ist das erprobte Skript `datamove`.
 
 Ein Server hat oft mehrere Speicher: eine schnelle lokale SSD und ein langsames Netzlaufwerk
 (Storage Box). Welcher Dienst wohin gehört, entscheidet über Tempo und Ausfallsicherheit.
@@ -10,10 +9,11 @@ Heute heißt Verschieben: Terminal, rsync, Mounts, `fstab`, Container von Hand s
 **Server → Speicher** soll das ein Knopf werden: Ziel wählen, Fortschritt sehen, fertig – und
 jederzeit zurück.
 
-## Lehren aus der Störung
+## Erfahrungen aus dem Betrieb
 
 - Datenbanken und Dienste mit vielen kleinen Zugriffen gehören auf die schnelle SSD, nie auf ein
   Netzlaufwerk wie sshfs. Die Seite warnt davor, verbietet es aber nicht.
+- Sicherungen laufen nicht über sshfs, sondern direkt zum Ziel (etwa per SSH).
 - Der Pfad aus Sicht des Dienstes ändert sich nie. Compose-Dateien und Libre Workspace merken
   nichts (Bind Mount am alten Pfad).
 - Alte Daten werden nie gelöscht, sondern bleiben als Rückfallebene liegen.
@@ -235,8 +235,8 @@ dem alten Ort wieder laufen lässt.
 
 ## Herkunft
 
-- Störungsbericht 30./31.10.2026 (VM-Disk und `/data` auf der Storage Box) und das Skript
-  `datamove` (Version 1.0, 31.10.2026), dessen Ablauf hier übernommen ist; das Skript selbst
+- Erfahrungen aus dem Betrieb (Datenbanken nicht auf Netzlaufwerken, Sicherung nicht über sshfs) und
+  das Skript `datamove` (Version 1.0), dessen Ablauf hier übernommen ist; das Skript selbst
   gehört nicht ins Repository, die Erweiterung baut die Schritte nach.
 - Noch offene Fragen: Soll „Speicher“ auch ganze Docker-Verzeichnisse (`/var/lib/docker`)
   umziehen können? Das braucht ein Zeitfenster und gehört in einen eigenen Schritt.

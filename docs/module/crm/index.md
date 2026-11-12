@@ -134,8 +134,8 @@ Von Hand geht es weiter:
 .venv/bin/python core/backend/manage.py crm_nocodb_import --user <name> [--dry-run]
 ```
 
-Holt alle Zeilen einer NocoDB-Tabelle, in der jede Zeile eine Person bei einer Firma ist (so
-die Tabelle „Organisationen“ bei BIT-TAG). Aus jeder Zeile werden Organisation (eine je
+Holt alle Zeilen einer NocoDB-Tabelle, in der jede Zeile eine Person bei einer Firma ist (etwa
+eine Tabelle „Organisationen“). Aus jeder Zeile werden Organisation (eine je
 Firmenname) und Kontakt; Status und Herkunft gehen an die Organisation (seit CRM 0.9 ohne Lead):
 
 | NocoDB | CRM |
@@ -189,7 +189,7 @@ in der Karte „Weitere Angaben“, im Formular und als Spalte und Filter in der
 | **Anrufe** (`crm.anrufe`, 0.2.0) | Organisationen der Reihe nach anrufen (`/crm/anrufen`), das Telefonskript daneben, Anrufarten mit dem Status aus einem Ergebnis; „Anrufe starten“ über der Liste, „Mit Skript“ an der Organisation, Skript je Anrufart und Anrufarten in den Einstellungen. Braucht „Skript üben“. Die Anrufarten und die Felder eines Anrufs bleiben im CRM (die Chronik zeigt sie); die Anrufarten stehen in der Sicherung (eingelesen nur, was nach Kennung und Name fehlt, nur von einem Administrator); aus sind Endpunkte (`/api/crm/anrufe`), Anrufarten in `/api/db` und in der Sicherung und die Oberfläche weg |
 | **Handy-Liste** (`crm.handy`, 0.1.0) | Organisationen in offenen Status als schlanke Liste fürs Handy mit Anruf-Knopf (`/crm/handy`), Eintrag in der Seitenleiste |
 | **NocoDB** (`crm.nocodb`, 0.2.0) | Organisationen mit Status und Kontakte aus NocoDB einlesen, weitere Tabellen spiegeln, Status zurückschreiben – siehe [Import aus NocoDB](#import-aus-nocodb) |
-| **Nextcloud-Ordner** (`crm.nextcloud`, 0.1.0, Beta) | An jeder Organisation ein Ordner in Nextcloud (Pfad), mit Punkt „vorhanden/fehlt“, „Anlegen“ und „In Nextcloud öffnen“; andere Module lesen ihn über `organization_folder` in `public/` (Tickets legen dort Anhänge in `Inbox` ab) – [CRM 0.7](roadmap/v0-7/index.md#nextcloud-ordner-an-der-organisation) |
+| **Nextcloud-Ordner** (`crm.nextcloud`, 0.1.0, Beta) | An jeder Organisation ein Ordner in Nextcloud (Pfad), mit Punkt „vorhanden/fehlt“, „Anlegen“ und „In Nextcloud öffnen“; andere Module lesen ihn über `organization_folder` in `public/` (Tickets legen dort Anhänge in `Inbox` ab); für KI-Chat und MCP das Werkzeug `crm_nextcloud_files` (was im Ordner liegt, nur Namen, seit 8.11.2026) – [CRM 0.7](roadmap/v0-7/index.md#nextcloud-ordner-an-der-organisation) |
 | **Gespräche** (`crm.gespraeche`, 0.1.0, Beta) | Opening, Setting, Closing, Kundenmeetings an der Organisation – siehe [Gespräche](#gespräche) |
 | **KI** (`crm.ki`, 0.1.0) | Vorschlag der KI an der E-Mail an eine Organisation (Platz `crm.email.assist`) – [KI 0.2](../ki/roadmap/v0-2/index.md) |
 | **Frappe CRM** (`crm.frappe_crm`, 0.2.0, Beta) | Die WebSuite führt, Frappe CRM bekommt eine Kopie: Organisationen, Kontakte und je Organisation ein Deal mit ihrem Status (die Status der WebSuite sind die Pipeline); der Status eines Deals kommt zurück. Knöpfe „In Frappe CRM öffnen“ für Organisation und Deal an der Organisation. Einrichten unter CRM → Einstellungen – [CRM 0.6](roadmap/v0-6/index.md) |

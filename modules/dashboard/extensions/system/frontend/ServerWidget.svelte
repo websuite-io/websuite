@@ -8,7 +8,7 @@
   import { onMount } from 'svelte';
   import type { WidgetProps } from '#core/shell/widgets.ts';
   import { WidgetNotice } from '#modules/dashboard/public/index.ts';
-  import { Progress } from '#core/design/ui/progress/index.ts';
+  import { Progress } from '#design/ui/progress/index.ts';
   import { formatBytes } from '#core/api/account.ts';
   import { loadSystem, percent, type SystemInfo } from './system';
 

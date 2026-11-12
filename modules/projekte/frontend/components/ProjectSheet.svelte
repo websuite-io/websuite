@@ -1,16 +1,16 @@
 <script lang="ts">
   import RecordNumber from '#core/design/RecordNumber.svelte';
-  import * as Sheet from '#core/design/ui/sheet/index.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
-  import { Textarea } from '#core/design/ui/textarea/index.ts';
+  import * as Sheet from '#design/ui/sheet/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
+  import { Textarea } from '#design/ui/textarea/index.ts';
   import Contributions from '#core/shell/Contributions.svelte';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import CustomFields from '#core/design/custom-fields/CustomFields.svelte';
   import { customPayload, customValues } from '#core/api/customFields.ts';
   import CompanyField from '#core/shell/CompanyField.svelte';
-  import InfoHint from '#core/design/InfoHint.svelte';
+  import InfoHint from '#design/InfoHint.svelte';
   import { loadTemplates, searchOrganizations } from '../lib/api';
   import { STATUSES, memberName, templateCounts } from '../lib/status';
   import { suggestedTemplate } from '../lib/forms';

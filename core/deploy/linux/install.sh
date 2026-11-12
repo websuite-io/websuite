@@ -11,6 +11,7 @@
 #   --branch NAME       Zweig oder Tag (Vorgabe: main)
 #   --address ADRESSE   Domain (HTTPS über Caddy) oder :PORT (HTTPS mit eigenem Zertifikat auf der IP)
 #   --caddyfile DATEI   den Block dort eintragen, prüfen, Caddy neu laden; ohne: nur ausgeben
+#   --frame-ancestors "URL …"  wer die App ausser ihr selbst einrahmen darf (https, etwa Libre Workspace)
 #   --tls-internal      eigenes Zertifikat von Caddy (lokales Netz, z. B. int.de)
 #   --insecure-http     ohne HTTPS (nur mit --address :PORT im eigenen Netz)
 #   --product NAME      Produkt unter products/ (Vorgabe: das einzige dort)
@@ -18,7 +19,8 @@
 #   --prebuilt DIR      Oberflaeche und Doku nicht hier bauen, sondern aus DIR/app und DIR/docs
 #                       nehmen (auf einem anderen Rechner gebaut, gleicher Stand) - fuer Server mit
 #                       wenig Speicher; `npm ci` braucht mehr als 2 GB
-#   --channel KANAL     beta oder alpha: die App zeigt „Beta“ und warnt; release: ohne Abzeichen.
+#   --channel KANAL     community (Vorgabe), business, beta oder alpha - der Kanal fuer Updates; beta nur
+#                       fuer Testserver, alpha rein intern (Abzeichen, Warnung). Der alte Name release gilt weiter.
 #                       Ohne Angabe bleibt, was gesetzt ist.
 #   --license-key KEY   Business-Schluessel (wsb1.…) der Business Edition; ohne: Community Edition. Steht
 #                       dann in der Prozessliste - besser --license-key-file oder die Umgebungsvariable
@@ -36,7 +38,7 @@
 
 set -euo pipefail
 
-SOURCE=""; BRANCH="main"; ADDRESS=""; CADDYFILE=""; TLS=""; INSECURE=0
+SOURCE=""; BRANCH="main"; ADDRESS=""; CADDYFILE=""; TLS=""; INSECURE=0; FRAME_ANCESTORS=""
 PRODUCT=""; API_PORT="8150"; PREBUILT=""; CHANNEL="-"; AUTO_UPDATES=1
 # Der Business-Schluessel: "-" = nichts angegeben (es bleibt, was gesetzt ist), sonst der Wert.
 LICENSE_KEY="${MODULSTACK_LICENSE_KEY:--}"
@@ -50,6 +52,7 @@ while [ $# -gt 0 ]; do
     --branch) BRANCH="$2"; shift 2 ;;
     --address) ADDRESS="$2"; shift 2 ;;
     --caddyfile) CADDYFILE="$2"; shift 2 ;;
+    --frame-ancestors) FRAME_ANCESTORS="$2"; shift 2 ;;
     --tls-internal) TLS="tls internal"; shift ;;
     --insecure-http) INSECURE=1; shift ;;
     --product) PRODUCT="$2"; shift 2 ;;
@@ -180,7 +183,9 @@ say "$(m Einstellungen Settings) ($ENVFILE)"
 SECRET="$(get_env MODULSTACK_SECRET_KEY)"
 [ -n "$SECRET" ] || SECRET="$(openssl rand -hex 48)"
 # Was schon drinsteht und nicht von hier kommt (OIDC, SMTP, Libre Workspace …), bleibt erhalten.
-KEEP="$(grep -v -E '^(MODULSTACK_(ENV|SECRET_KEY|PUBLIC_URL|INSECURE_HTTP|DATA_DIR|DOCS_DIR|PRODUCT|DB_[A-Z]+|API_PORT|RESTART_CMD|RESTART_FILE|ROOT|LANG)|VITE_MODULSTACK_PRODUCT|DJANGO_SETTINGS_MODULE)=' "$ENVFILE" 2>/dev/null || true)"
+# Wer die App einrahmen darf (Clickjacking): die Angabe, sonst was schon galt.
+FRAME_ANCESTORS="${FRAME_ANCESTORS:-$(get_env MODULSTACK_FRAME_ANCESTORS)}"
+KEEP="$(grep -v -E '^(MODULSTACK_(ENV|SECRET_KEY|PUBLIC_URL|INSECURE_HTTP|DATA_DIR|DOCS_DIR|PRODUCT|DB_[A-Z]+|API_PORT|RESTART_CMD|RESTART_FILE|ROOT|LANG|FRAME_ANCESTORS)|VITE_MODULSTACK_PRODUCT|DJANGO_SETTINGS_MODULE)=' "$ENVFILE" 2>/dev/null || true)"
 umask 027
 cat >"$ENVFILE" <<ENV
 # modulstack.app - geschrieben von core/deploy/linux/install.sh. Eigene Zeilen unten bleiben beim
@@ -196,6 +201,7 @@ MODULSTACK_PRODUCT="$PRODUCT"
 VITE_MODULSTACK_PRODUCT="$PRODUCT"
 MODULSTACK_ROOT="$APP"
 MODULSTACK_API_PORT="$API_PORT"
+MODULSTACK_FRAME_ANCESTORS="$FRAME_ANCESTORS"
 MODULSTACK_DB_NAME="$USER_NAME"
 MODULSTACK_DB_USER="$USER_NAME"
 MODULSTACK_DB_PASSWORD="$DB_PASSWORD"
@@ -206,10 +212,13 @@ MODULSTACK_LANG="$MODULSTACK_LANG"
 DJANGO_SETTINGS_MODULE="core.backend.config.settings"
 $KEEP
 ENV
-# Der Kanal (MODULSTACK_CHANNEL): in einer Vorabversion zeigt die App „Beta“ und warnt.
+# Der Kanal fuer Updates (MODULSTACK_UPDATE_CHANNEL); nur Alpha zeigt ein Abzeichen (MODULSTACK_CHANNEL).
 if [ "$CHANNEL" != "-" ]; then
-  sed -i '/^MODULSTACK_CHANNEL=/d' "$ENVFILE"
-  case "$CHANNEL" in release|"") ;; *) echo "MODULSTACK_CHANNEL=\"$CHANNEL\"" >>"$ENVFILE" ;; esac
+  case "$CHANNEL" in release|"") CHANNEL=community ;; alpha|beta|business|community) ;;
+    *) fail "--channel: alpha, beta, business oder community" ;; esac
+  sed -i -e '/^MODULSTACK_CHANNEL=/d' -e '/^MODULSTACK_UPDATE_CHANNEL=/d' "$ENVFILE"
+  echo "MODULSTACK_UPDATE_CHANNEL=\"$CHANNEL\"" >>"$ENVFILE"
+  [ "$CHANNEL" = alpha ] && echo "MODULSTACK_CHANNEL=\"alpha\"" >>"$ENVFILE"
 fi
 # Der Business-Schluessel (MODULSTACK_LICENSE_KEY): ein Geheimnis - nur in dieser Datei (640), nie ausgegeben.
 # Die Edition prueft der Server selbst (platform/edition.py); ein ungueltiger Schluessel macht ihn zu Community.
@@ -250,7 +259,8 @@ stage_copy() {
 say "Python-Pakete"
 [ -x "$APP/.venv/bin/python" ] || sudo -u "$USER_NAME" python3 -m venv "$APP/.venv"
 sudo -u "$USER_NAME" "$APP/.venv/bin/pip" install -q --upgrade pip
-sudo -u "$USER_NAME" "$APP/.venv/bin/pip" install -q -r "$APP/core/backend/requirements.txt" -r "$APP/docs/requirements.txt"
+# Mit Hashes (requirements.txt erzeugt `npm run pip:lock`): ein auf PyPI veraendertes Paket wird nicht installiert.
+sudo -u "$USER_NAME" "$APP/.venv/bin/pip" install -q --require-hashes -r "$APP/core/backend/requirements.txt"
 
 # Der Rust-Teil des Core (`core/native/`): das Paket fuer diese Architektur aus DIR/native, wenn es da
 # ist. Fehlt es oder scheitert die Installation, laeuft der Core in Python weiter (`core.backend.native`) -
@@ -321,7 +331,18 @@ say "Caddy"
 # HSTS nur mit HTTPS - ein Browser, der es einmal sah, ruft die Adresse nie mehr ohne auf.
 HSTS='Strict-Transport-Security "max-age=31536000"'
 if [ "$INSECURE" -eq 1 ]; then HSTS=""; fi
+# Wer die App einrahmen darf: nur sie selbst und die genannten Adressen (Libre Workspace bettet sie in sein
+# Portal ein, setup-modulstack nennt dessen Domain). Jede Angabe gegen eine enge Regel - nichts davon wird zu
+# Caddy-Syntax; was nicht passt, faellt mit Hinweis weg.
+FRAME="'self'"
+set -f  # `https://*.example.org` ist eine Adresse, kein Muster fuer Dateien
+for origin in $FRAME_ANCESTORS; do
+  if [[ "$origin" =~ ^https://(\*\.)?[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?(:[0-9]{1,5})?$ ]]; then FRAME="$FRAME $origin"
+  else echo "$(m "Uebergangen (keine https-Adresse)" "Skipped (not an https address)"): $origin" >&2; fi
+done
+set +f
 BLOCK="$(sed -e "s#@@ADDRESS@@#$CADDY_ADDRESS#" -e "s#@@TLS@@#$TLS#" -e "s#@@API_PORT@@#$API_PORT#" -e "s#@@HSTS@@#$HSTS#" \
+  -e "s#@@FRAME_ANCESTORS@@#$FRAME#" \
   -e "s#@@DATA@@#$DATA#g" -e "s#@@APP@@#$APP#g" "$HERE/Caddyfile.snippet")"
 # Seiten, die nie eingebettet werden (Core 1.3.8): aus den module.json der Module unter $APP - nur gelesen,
 # jeder Pfad gegen eine enge Regel geprueft (never_embedded.py).
@@ -383,6 +404,8 @@ install -o root -g root -m 755 "$HERE/update.sh" /usr/local/sbin/modulstack-upda
 install -d -o root -g root -m 755 /usr/local/lib/modulstack
 install -o root -g root -m 644 "$HERE/node.sh" /usr/local/lib/modulstack/node.sh
 install -o root -g root -m 644 "$HERE/../../backend/platform/channels.py" /usr/local/lib/modulstack/channels.py
+# Wem der Server bei Releases vertraut (Signatur, Zweck websuite-release) - root-eigen, nie aus $APP gelesen.
+install -o root -g root -m 644 "$HERE/../../keys/allowed_signers" /usr/local/lib/modulstack/allowed_signers
 # Das Programm des Update-Dienstes (Rust, `core/native/modulstack_update/`) aus dem vorgebauten Paket,
 # passend zur Architektur. Fehlt es oder antwortet es nicht, nimmt update.sh die Python-Fassung.
 install_update_tool() {

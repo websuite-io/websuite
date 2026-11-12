@@ -69,6 +69,29 @@ def test_leeres_geheimnis_behaelt_das_alte(admin):
     assert connections.get(data["id"], "probe").secret == "gut"
 
 
+def test_neues_ziel_nur_mit_neuem_geheimnis(admin, monkeypatch):
+    """Review 30.10.2026: wer Adresse, Host, Port oder „private Adressen“ aendert, gibt das Geheimnis neu ein -
+    sonst ginge das gespeicherte an einen fremden Server."""
+    data = anlegen(admin)
+    url = f"/api/connections/{data['id']}"
+    anders = post(admin, url, {"label": "N", "url": "https://boese.example.org", "secret": ""}, "put")
+    assert anders.status_code == 400 and "Geheimnis" in anders.json()["detail"]
+    assert Connection.objects.get().url == "https://data.example.org"
+    # Mit neuem Geheimnis geht es; nur der Name ohne Geheimnis auch.
+    assert post(admin, url, {"label": "N", "url": "https://neu.example.org", "secret": "gut"}, "put").status_code == 200
+    assert post(admin, url, {"label": "M", "url": "https://neu.example.org", "secret": ""}, "put").status_code == 200
+    # Felder einer Art, die das Ziel bestimmen (Host, Port, private Adressen), zaehlen genauso.
+    felder = (*FIELDS, {"name": "imap_host", "label": "x", "type": "text"},
+              {"name": "allow_private", "label": "x", "type": "toggle"})
+    kinds = {"probe": ConnectionKind("probe", "x.label", felder, pruefung, module="core")}
+    for ziel in (registry, connections, connections_api):
+        monkeypatch.setattr(ziel, "CONNECTION_KINDS", kinds)
+    basis = {"label": "M", "url": "https://neu.example.org", "secret": ""}
+    assert post(admin, url, {**basis, "options": {"imap_host": "a.example.org"}}, "put").status_code == 400
+    assert post(admin, url, {**basis, "options": {"allow_private": True}}, "put").status_code == 400
+    assert post(admin, url, {**basis, "options": {"base": "p2"}}, "put").status_code == 200
+
+
 def test_nur_https(admin):
     response = post(admin, "/api/connections", {"kind": "probe", "label": "x", "url": "http://data.example.org", "secret": "a"})
     assert response.status_code == 400

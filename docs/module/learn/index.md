@@ -1,11 +1,13 @@
 # Learn
 
-**Status:** ○ geplant · noch kein Code · **Art:** App (`/learn`) · **Repository:** das der WebSuite
+**Aktuelle Version:** v0.1.0 (Beta)
+
+**Status:** 🚧 0.1 gebaut ([Bauplan 0.1](roadmap/v0-1/bauplan.md), [So geht’s](hilfe.md)) · **Art:** App (`/learn`) · **Repository:** das der WebSuite
 ([ein Repository](../../roadmap/v1-3-9/index.md))
 
 Ein Lernsystem: Lerninhalte gegliedert anlegen, veröffentlichen und durcharbeiten. Die
 Gliederung folgt der LearningSuite, der Editor arbeitet wie Notion mit `/` und hat eine
-Blockpalette wie Elementor. Was geplant ist: [Roadmap](roadmap/index.md). **Entschieden am 6.11.2026:** Learn ist ein eigenes Modul, [Frappe Learning](roadmap/frappe-learning.md) die Vorlage für den Funktionsumfang (kein Code übernommen). Aus häufigen Fragen im Team entstehen Lektionen ([Fragen im Team und Wissen daraus](../tickets/roadmap/v1-0/wissen.md)).
+Blockpalette wie Elementor. Was geplant ist: [Roadmap](roadmap/index.md). **Entschieden am 6.11.2026:** Learn ist ein eigenes Modul, [Frappe Learning](roadmap/frappe-learning.md) die Vorlage für den Funktionsumfang (kein Code übernommen). Aus häufigen Fragen im Team entstehen Lektionen ([Fragen im Team und Wissen daraus](../tickets/roadmap/v1-0/wissen.md)). **Entschieden am 8.11.2026:** Learn ist auch die **Wissensdatenbank** der WebSuite – eigene Artikel und Wissen aus BookStack, Nextcloud, ERPNext, Helpdesk und Forgejo, für Menschen, den KI-Chat und Programme über MCP ([Wissen in Learn](wissen.md)).
 
 **Quelle:** das Konzept „LEARN – Konzept & technische Spezifikation" mit der „Verbindlichen
 Aktualisierung ModulStack Core + Learn" vom 18. Oktober 2026 (PDF, 9 Seiten). Es liegt nur
@@ -23,19 +25,23 @@ Editor. Die Wireframes darin sind Richtung, keine pixelgenaue Vorlage.
 
 ## Gliederung
 
-Vier Stufen, vorläufig. Die endgültige Gliederung reicht der Auftraggeber noch nach:
+Vier Stufen, **entschieden am 11.11.2026**:
 
-| Stufe | Was |
-|---|---|
-| App | oberster Behälter eines Lernbereichs, etwa „Websuite" |
-| Modul | ein Kursbereich darin, etwa „Grundlagen" |
-| Sektion | ein geordnetes Kapitel eines Moduls, etwa „Einführung" |
-| Lektion | die kleinste Lerneinheit: Text, Video, Medien, Checklisten, später Quiz |
+| Stufe | Was | Tabelle |
+|---|---|---|
+| Akademie | oberster Behälter eines Lernbereichs, etwa „WebSuite-Akademie" | `learn_academy` |
+| Kurs | ein Kurs darin, etwa „Grundlagen"; hier wird freigegeben, wer ihn sieht | `learn_course` |
+| Modul | ein geordnetes Kapitel eines Kurses, etwa „Einführung" | `learn_module` |
+| Lektion | die kleinste Lerneinheit: Text, Video, Medien, Checklisten, später Quiz | `learn_lesson` |
 
 Das ist ein Datenmodell **in** Learn, nicht der Aufbau von modulstack.app (so auch im
-[White Paper](../../index.md#module)). Die Wörter **App** und **Modul** bedeuten in
-modulstack.app aber schon etwas anderes. Vor den Tabellen muss deshalb entschieden werden, wie die
-Stufen heißen ([Offen](#offen)).
+[White Paper](../../index.md#module)). „Modul“ heißt hier immer **Modul eines Kurses**; im Code steht es nur als
+`learn_module`/`LearnModule`, nie allein als `Module`, damit es nicht mit den Modulen der WebSuite verwechselt wird.
+
+**Wer sieht was** (entschieden am 11.11.2026): **Freigabe je Kurs** über das Teilen mit Gruppen des Core – „lesen“
+heißt lernen, „bearbeiten“ heißt mitschreiben. Akademien und Kurse legt an, wer das Recht `learn.author` hat. Lernende
+sehen nur veröffentlichte Lektionen freigegebener Kurse; die Akademie zeigt nur die Kurse, die das Konto sehen darf.
+Einzelheiten: [Bauplan 0.1](roadmap/v0-1/bauplan.md#rechte-im-einzelnen).
 
 ## Manager
 
@@ -78,23 +84,23 @@ dem Kursbaum links aus dem ersten Konzept):
 
 ```
 ┌──────────────────────────────────────┐  ┌────────────────────────┐
-│ H1: Titel der Lektion                │  │ Titel der Sektion      │
+│ H1: Titel der Lektion                │  │ Titel des Moduls       │
 │                                      │  │ ┌────┐ Lektion         │
 │ Blöcke der Lektion                   │  │ │Bild│ Kurztext        │
 │ (Text, Video, Hinweis, Checkliste …) │  │ └────┘                 │
 │                                      │  │ ┌────┐ Lektion  ◀ hier │
 │                                      │  │ │Bild│ Kurztext        │
 │                                      │  │ └────┘ …               │
-│                                      │  │ ‹ vorherige  nächste › │
+│                                      │  │ ‹ voriges   nächstes › │
 └──────────────────────────────────────┘  └────────────────────────┘
 ```
 
 - **Links, breit:** der Titel der Lektion und ihre Blöcke.
 - **Rechts, schmaler:**
-  - der Titel der Sektion;
-  - eine Karte je Lektion der Sektion mit Vorschaubild, Titel und Kurztext; die aktuelle ist
+  - der Titel des Moduls;
+  - eine Karte je Lektion des Moduls mit Vorschaubild, Titel und Kurztext; die aktuelle ist
     hervorgehoben;
-  - darunter „vorherige Sektion" und „nächste Sektion".
+  - darunter „voriges Modul" und „nächstes Modul".
 
   Bei langen Lektionen darf die rechte Spalte mitlaufen (sticky).
 - **Am Handy** steht die Navigation unter dem Inhalt oder klappt ein.
@@ -112,22 +118,16 @@ django-ninja statt Django REST Framework, Routen unter `/api/learn/`.
 
 | Tabelle | Felder (Auswahl) |
 |---|---|
-| `learn_app` | Titel, Slug |
-| `learn_module` | App, Position |
-| `learn_section` | Modul, Position |
-| `learn_lesson` | Sektion, Position, Stand, Inhalt als JSON (Format des Blockeditors), Revision |
+| `learn_academy` | Titel, Slug, Position |
+| `learn_course` | Akademie, Titel, Position, freigegebene Gruppen |
+| `learn_module` | Kurs, Titel, Position |
+| `learn_lesson` | Modul, Position, Stand, Inhalt als JSON (Format des Blockeditors), Revision |
 | `learn_progress` | Konto, Lektion, abgeschlossen am |
 
-Medien laufen über die Ablage des Core ([Medien im Core](../../roadmap/v1-3-2/index.md#medien-im-core)),
-nicht über eine eigene Tabelle `LearnMedia`. Die Positionen innerhalb einer Stufe sind
-eindeutig, das sichert der Server.
+Medien laufen über die Ablage des Core ([Medien im Core](../../roadmap/v1-3-11/medien.md), entschieden am 11.11.2026),
+nicht über eine eigene Tabelle `LearnMedia`. Die Reihenfolge innerhalb einer Stufe hält der Server.
 
-| Endpunkt | Was |
-|---|---|
-| `GET /api/learn/apps/<id>/tree` | die Gliederung, nur was das Konto sehen darf |
-| `POST`/`PATCH`/`DELETE` je Stufe | anlegen, ändern, löschen |
-| `PATCH /api/learn/lessons/<id>/content` | Inhalt mit Revision, bei Konflikt 409 |
-| `PUT /api/learn/lessons/<id>/progress` | Fortschritt des angemeldeten Kontos |
+Felder, Endpunkte und Rechte im Einzelnen: [Bauplan 0.1](roadmap/v0-1/bauplan.md).
 
 ## Sicherheit
 
@@ -147,7 +147,7 @@ Abgeglichen mit dem Stand vom 18. Oktober 2026:
 |---|---|
 | Django REST Framework | **django-ninja**, Router mit `register_router()` |
 | Rollen Admin, Autor, Lernender | Gruppen aus [Rollen und Gruppen](../../roadmap/v1-3/index.md#rollen-und-gruppen) (lokal oder aus Libre Workspace); Admin ist `is_staff` |
-| Medien mit Django Storage, S3 | heute hat nur Skript eine eigene Ablage (`modules/scripts/backend/media.py`, mit `X-Accel-Redirect`); gemeinsam wird sie mit [Core 1.3.2](../../roadmap/v1-3-2/index.md#medien-im-core) |
+| Medien mit Django Storage, S3 | heute hat nur Skript eine eigene Ablage (`modules/scripts/backend/media.py`, mit `X-Accel-Redirect`); gemeinsam wird sie mit [Medien im Core](../../roadmap/v1-3-11/medien.md) (Core 1.3.11), S3 später |
 | PostgreSQL bevorzugt | kommt mit dem Server ([Core 1.1](../../roadmap/v1-1/index.md)); bis dahin SQLite |
 | Tiptap als Kandidat | **gestrichen** durch die Aktualisierung: eigener Blockeditor im Core |
 | shadcn-svelte, Bits UI | vorhanden in `core/frontend/design/ui/`; es gelten die [Designrichtlinie](../../frontend/designrichtlinie.md) (`AppSidebarLayout` für Manager, keine Karte in einer Karte) und [Sprachen](../../frontend/sprachen.md) |
@@ -157,13 +157,10 @@ Abgeglichen mit dem Stand vom 18. Oktober 2026:
 
 Vor Tabellen und Verträgen zu entscheiden (das Konzept verlangt es ausdrücklich):
 
-- **Die endgültige Gliederung** reicht der Auftraggeber nach. Bleibt es bei vier Stufen?
-- **Namen der Stufen:** „App" und „Modul" sind in modulstack.app belegt. Im Code und in der
-  Oberfläche wären etwa **Bereich → Kurs → Kapitel → Lektion** eindeutiger. Die Tabellen
-  hießen dann `learn_area`, `learn_course`, `learn_chapter` und `learn_lesson`.
-- **Wer sieht was:** reichen Gruppen je App bzw. Bereich, oder braucht es Freigaben je Kurs
-  („optionale Kursfreigaben" aus Phase 3)?
-- **Medien:** Ablage im Core zuerst (Core 1.3.2), oder in Learn beginnen und später umziehen?
+- ~~Gliederung und Namen der Stufen~~ – entschieden am 11.11.2026: **Akademie → Kurs → Modul → Lektion**
+  ([Gliederung](#gliederung)).
+- ~~Wer sieht was~~ – entschieden am 11.11.2026: **Freigabe je Kurs** an Gruppen.
+- ~~Medien~~ – entschieden am 11.11.2026: zuerst die **Ablage im Core** ([Medien im Core](../../roadmap/v1-3-11/medien.md)).
 - **Einbettungen:** welche Anbieter (YouTube, Vimeo, Nextcloud)?
 - **Verhältnis zur [Software-Dokumentation](../software-doku/index.md):** Die plant AFFiNE und
-  LearningSuite einzubinden. Ersetzt Learn dort die LearningSuite, oder bleiben beide?
+  LearningSuite einzubinden. Ersetzt Learn dort die LearningSuite, oder bleiben beide? Mit [Wissen in Learn](wissen.md) kann AFFiNE auch eine Quelle werden.

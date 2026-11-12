@@ -1,7 +1,7 @@
 <!-- Platten des Servers (Server 0.1.5): SMART, RAID und LVM - warnt, wenn eine Platte auffällig wird. Alle 5 Minuten neu, nur Administratoren. -->
 <script lang="ts">
   import { t } from '#core/i18n/i18n.svelte.ts';
-  import Hint from '#core/design/Hint.svelte';
+  import Hint from '#design/Hint.svelte';
   import { onMount } from 'svelte';
   import type { WidgetProps } from '#core/shell/widgets.ts';
   import { loadSystemData, type SystemData } from '../lib/healthApi';

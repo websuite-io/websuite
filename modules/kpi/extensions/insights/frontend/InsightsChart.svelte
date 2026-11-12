@@ -1,9 +1,9 @@
 <script lang="ts">
   import { AreaChart, BarChart, LineChart, PieChart } from 'layerchart';
-  import * as Chart from '#core/design/ui/chart/index.ts';
-  import * as Table from '#core/design/ui/table/index.ts';
-  import { Stat, change } from '#core/design/ui/stat/index.ts';
-  import Hint from '#core/design/Hint.svelte';
+  import * as Chart from '#design/ui/chart/index.ts';
+  import * as Table from '#design/ui/table/index.ts';
+  import { Stat, change } from '#design/ui/stat/index.ts';
+  import Hint from '#design/Hint.svelte';
   import { language, t } from '#core/i18n/i18n.svelte.ts';
   import type { ChartData, NumberColumn } from './api';
   import { formatCell, formatNumber, toNumber } from './format';

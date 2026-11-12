@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { ExternalLink } from '@lucide/svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Progress } from '#core/design/ui/progress/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Progress } from '#design/ui/progress/index.ts';
   import { safeWebUrl } from '#core/design/safeHref.ts';
   import { linkSandbox } from '../lib/sandbox';
   import { frameCheck } from '../lib/frameCheck';

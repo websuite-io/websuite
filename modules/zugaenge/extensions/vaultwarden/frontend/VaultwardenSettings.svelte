@@ -2,9 +2,9 @@
   import { onMount } from 'svelte';
   import { toast } from 'svelte-sonner';
   import { Plug } from '@lucide/svelte';
-  import InfoHint from '#core/design/InfoHint.svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
+  import InfoHint from '#design/InfoHint.svelte';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
   import { loadConnections, type ConnectionKind } from '#core/api/connections.ts';
   import ConnectionDialog from '#core/platform/connections/ConnectionDialog.svelte';
   import ConnectionPicker from '#core/platform/connections/ConnectionPicker.svelte';

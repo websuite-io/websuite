@@ -314,7 +314,7 @@ def install(ctx: Context, job: Job, package: Path) -> Job:
         with run.step("eintragen"):
             write_state(
                 ctx.data_dir,
-                ModuleState((*before.modules, spec.name), before.disabled, before.removed - {spec.name}),
+                ModuleState((*before.modules, spec.name), before.disabled, before.removed - {spec.name}, before.enabled),
             )
             run.undo.append(("Eintragen", lambda: write_state(ctx.data_dir, before)))
 
@@ -372,7 +372,7 @@ def install_builtin(ctx: Context, job: Job) -> Job:
             write_state(
                 ctx.data_dir,
                 ModuleState((*[m for m in before.modules if m != name], name), before.disabled - {name},
-                            before.removed - {name}),
+                            before.removed - {name}, before.enabled),
             )
             run.undo.append(("Eintragen", lambda: write_state(ctx.data_dir, before)))
         with run.step("migrieren"):
@@ -606,12 +606,14 @@ def uninstall(ctx: Context, job: Job) -> Job:
 
         state = _current_state(ctx)
         with run.step("abschalten"):
-            write_state(ctx.data_dir, ModuleState(state.modules, state.disabled | {name}, state.removed))
+            write_state(ctx.data_dir, ModuleState(state.modules, state.disabled | {name}, state.removed, state.enabled))
             # Kein Rueckweg: abgeschaltet ist ein guter Zustand, wenn danach etwas scheitert.
 
         if drop:
             with run.step("tabellen"):
                 run.command([*ctx.manage, "migrate", name, "zero", "--no-input"], {}, "Das Löschen der Tabellen")
+                # Gehen die Inhalte, gehen ihre Dateien mit (Medien im Core, Core 1.3.11).
+                run.command([*ctx.manage, "medien_entfernen", name], {}, "Das Löschen der Medien")
                 ctx.forget_settings(name)
         else:
             run.skip("tabellen", "Die Tabellen bleiben - bei einer neuen Installation sind die Daten wieder da.")
@@ -625,6 +627,7 @@ def uninstall(ctx: Context, job: Job) -> Job:
                     tuple(m for m in state.modules if m != name),
                     frozenset(state.disabled - {name}),
                     state.removed | {name},
+                    frozenset(e for e in state.enabled if e.split(".", 1)[0] != name),
                 ),
             )
             run.undo.append(("Austragen", lambda: write_state(ctx.data_dir, disabled_state)))
@@ -670,6 +673,7 @@ def _uninstall_extension(ctx: Context, job: Job) -> Job:
             with run.step("tabellen"):
                 run.command([*ctx.manage, "migrate", f"{module}_{name}", "zero", "--no-input"], {},
                             "Das Löschen der Tabellen")
+                run.command([*ctx.manage, "medien_entfernen", ext_id], {}, "Das Löschen der Medien")
                 ctx.forget_settings(ext_id)
         else:
             run.skip("tabellen", "Die Tabellen bleiben." if drop is False else "Die Erweiterung hat keine Tabellen.")

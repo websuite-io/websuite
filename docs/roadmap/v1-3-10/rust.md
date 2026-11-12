@@ -134,7 +134,7 @@ Stehen seit 6.11.2026 hier und in
 | 0 | Gerüst: Cargo-Workspace `core/native/`, PyO3 und maturin, Bau für amd64/arm64 im Release und im Docker-Image, Prüfungen in `npm run check` und `npm run security`, Schalter `MODULSTACK_NATIVE` | 1 Woche | ✅ (6.11.2026) |
 | 1 | **Tabellen und Word lesen** in Rust: CSV, xlsx, vCard, docx; gleiche Tests, Vergleich, Fuzzing; Grenze von 10 000 Zeilen neu bestimmen | 1 Woche | ✅ (7.11.2026) – offen nur die Grenze von 10 000 Zeilen |
 | 2 | **Signaturen** ohne `ssh-keygen` (Ed25519); das Entpacken bleibt in Python ([Begründung](#stufe-2-signaturen-7112026)) | 1–1½ Wochen | ✅ (7.11.2026) |
-| 3 | **Update-Dienst** als Rust-Programm (root): (a) fremde Daten lesen – Kanal-Regel, Auftrag der App, Stand; (b) Paket laden und prüfen, Business-Schlüssel; (c) Sicherung, Tauschen, Rückweg | 2 Wochen | 🚧 (a) ✅ (7.11.2026) |
+| 3 | **Update-Dienst** als Rust-Programm (root): (a) fremde Daten lesen – Kanal-Regel, Auftrag der App, Stand; (b) Paket laden und prüfen, Business-Schlüssel; (c) Sicherung, Tauschen, Rückweg | 2 Wochen | 🚧 (a) ✅, (b) anders gelöst ✅ (7.11.2026), (c) ○ |
 | 4 | **WASM für Module:** `wasmtime`, Welt `modulstack:module`, Rechte aus `permissions`, Grenzen, Beispielmodul, eigenes Sicherheits-Review | 3–4 Wochen | ○ |
 | 5 | Nach Messung: Voll-Sicherung packen und verschlüsseln, große Exporte | je 1 Woche | ○ |
 
@@ -169,9 +169,12 @@ Sprung.
     root-eigen nach `/usr/local/lib/modulstack/`. `update.sh` nimmt es nur root-eigen, wenn es antwortet
     und `MODULSTACK_NATIVE` nicht `0` ist; sonst Python. Geprüft in Debian 13 auf arm64 und amd64.
   - Fuzz-Ziel `update` (rund 1,4 Millionen Läufe ohne Fund).
-- **(b) Paket laden und prüfen** ○: Laden mit Frist und Größengrenze, Prüfsumme, Entpacken in einen
-  frischen Ordner (heute `curl`, `sha256sum`, `tar` als Dienst-Benutzer); der Business-Schlüssel aus den
-  [Editionen](../v1-3/editionen.md), sobald der Lizenzserver steht.
+- **(b) Paket laden und prüfen** – anders gelöst (7.11.2026): Business lädt Paket und Code über den
+  Lizenzserver ([Editionen](../v1-3/editionen.md)); das macht ein kleiner Client in `update.sh`
+  (`LICENSE_CLIENT`, Python-Standardbibliothek) **als Dienst-Benutzer**, mit Frist, Größengrenze, Prüfsumme
+  und nur Adressen des Lizenzservers. Root fasst die geladenen Daten nicht an – ein Rust-Programm dafür
+  brächte kaum Sicherheit. Offen bleibt die **Signatur** der Releases (Prüfsumme und Paket kommen heute vom
+  selben Server); die Prüfung kann `sshsig.rs` aus Stufe 2 übernehmen.
 - **(c) Sicherung, Tauschen, Rückweg** ○: der Ablauf selbst (`pg_dump`, `systemctl`, Prüfung der
   Gesundheit, Zurückspielen) – zuletzt, wenn (a) und (b) im Betrieb laufen.
 - **Offen:** Eine neue Fassung des Programms kommt heute nur mit `install.sh --prebuilt` auf den Server.

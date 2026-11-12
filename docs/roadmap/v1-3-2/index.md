@@ -1,9 +1,50 @@
-# Version 1.3.2 — Blockeditor und Medien
+# Version 1.3.2 — Editionen, Onboarding, signierte Releases
 
-**Status:** ○ geplant — die nächste Version nach [1.3.1](../v1-3-1/index.md) (bis 24.10.2026 als 1.4 geplant). Setzt [1.3](../v1-3/index.md) voraus (Sprachen, Rollen und Gruppen).
+**Status:** ✅ Release v1.3.2 (11.11.2026) – der erste Core allein, öffentlich in `websuite-io/modulstack`.
+Am 11.11.2026 nach [1.3.11](../v1-3-11/index.md) verschoben: der Rest der Voll-Sicherung (Stufen 2–5), das
+Signieren des Core-Pakets (Einzel-Updates) und Stufe 4 von „Core und WebSuite trennen“ ohne das Rechtliche.
+Vorher: die nächste Version nach [1.3.1](../v1-3-1/index.md); `core/core.json` steht seit 7.11.2026
+auf 1.3.2. Sie bringt, was seit 1.3.1 in [1.3](../v1-3/editionen.md) (Editionen, vier Stränge, Testserver),
+[1.3.8](../v1-3-8/onboarding.md) (Onboarding) und [1.3.10](../v1-3-10/rust.md) gebaut wurde, dazu die Prüfung vor
+der Veröffentlichung vom 8.11.2026 (signierte Releases, Härtung). Blockeditor, Medien und die übrigen offenen
+Punkte sind am 8.11.2026 nach [1.3.11](../v1-3-11/index.md) gewandert. Setzt
+[1.3](../v1-3/index.md) voraus (Sprachen, Rollen und Gruppen).
 Dazu kommen die großen Vorhaben, die bei 1.3 noch offen waren (Abschluss von 1.3 am 22.10.2026).
 Braucht den Server aus [1.1](../v1-1/index.md) nicht, wohl aber für Videos auf dem Handy
 (Byte-Ranges über Caddy).
+
+## Neu in dieser Version
+
+- **Neu:** **Erste Schritte je Modul:** Im CRM, in Tickets, Projekten, Leistungen und Skripten steht unten rechts „Erste Schritte“ – eine Checkliste mit dem, was Sie zuerst tun; Sie sehen nur, was Ihre Rechte erlauben.
+- **Neu:** **Üben, ohne zu speichern:** In der Checkliste startet „Üben“ den Übungsmodus – Sie legen an wie sonst, aber nichts wird gespeichert und nichts geht nach außen; „Beenden“ im Streifen oben führt zurück.
+- **Neu:** **KI-Chat mit der WebSuite:** Im Chat lässt sich „WebSuite“ als Quelle wählen – die KI fragt dann CRM, Tickets, Projekte und Skripte mit Ihren Rechten ab; Änderungen erst nach „Ausführen“.
+- **Neu:** **Beispieldaten auf Knopf:** Administratoren legen in der Checkliste eines leeren Moduls Beispieldaten an – etwa Kunden im CRM – und entfernen genau diese später wieder; dabei geht nichts nach außen und die Kennzahlen bleiben echt.
+- **Neu:** **Onboarding neu starten:** Unter Einstellungen → Mein Konto → Onboarding sehen Sie Ihren Stand je Modul und starten ihn neu; Administratoren schalten es dort je Modul für alle ab.
+- **Neu:** **Vier Update-Kanäle:** Community (14 Tage nach Business), Business (sofort), Beta (die nächste Version vorab) und Alpha (nur intern).
+- **Neu:** **Testserver und Produktion:** Mit Business-Schlüssel bekommt der Testserver die Beta; der Produktivserver zeigt, was dort läuft, und übernimmt es mit einem Klick.
+- **Neu:** **Sicherheits- und Funktionsupdates getrennt:** Auf dem Produktivserver stellen Sie für beide ein, ob sie direkt kommen oder erst über den Testserver.
+- **Neu:** **Vorab-Funktionen:** Mit Business-Schlüssel schalten Sie neue Funktionen eines Moduls schon vorab ein – unter den Einstellungen des Moduls → Erweiterungen, Abzeichen „Vorab“.
+- **Neu:** **Signierte Releases:** Der Server spielt ein Update erst ein, wenn die Signatur des Herstellers stimmt.
+- **Neu:** **Dienstkonten:** Unter Einstellungen → Organisation → Konten legen Administratoren Konten für Programme an – ohne Menschen, nur mit Schlüssel; n8n und Activepieces nutzen so ein eigenes Konto statt Ihres.
+- **Neu:** **Aufbewahrung:** Unter Einstellungen → Daten → Aufbewahrung sehen Administratoren, nach wie vielen Tagen alte Daten gehen – etwa Unterhaltungen der KI –, und ändern es, auch auf „nie“.
+- **Neu:** **Beta sichtbar:** Solange WebSuite in der Beta ist, steht das in der Kopfzeile neben der Edition („Community · Beta“).
+- **Geändert:** **Bestätigen mit Code:** Wer einen zweiten Faktor eingerichtet hat, gibt vor heiklen Aktionen neben dem Passwort auch den Code aus der App ein.
+- **Geändert:** **Einbetten nur durch eigene Seiten:** WebSuite lässt sich nur noch in sich selbst und im eigenen Libre Workspace einrahmen.
+- **Behoben:** **Sicherheit vor der öffentlichen Beta:** Öffentliche Formulare und Mail-Regeln sind gebremst, Sicherungen prüfen Unternehmen und Größe, die Anmeldung über verbundene Dienste prüft wie der normale Login.
+- **Geändert:** **Community-Abzeichen:** Ein Klick auf „Community“ in der Kopfzeile öffnet die Webseite der WebSuite.
+
+### Backend
+
+- **Neu:** **Übungsmodus im Core:** `X-Modulstack-Practice: 1` rollt die Anfrage zurück, Ereignisse stumm, HTTP und Mail angehalten; Module melden Wege mit `register_practice` an.
+- **Neu:** **Beispieldaten im Betrieb:** `platform/samples.py` legt die Demo eines Moduls nur in dessen eigenen Tabellen an (Prüfung jeder schreibenden Abfrage), unter dem Dienstkonto „Beispieldaten“, und entfernt genau das; `/api/onboarding/samples`.
+- **Neu:** **Core allein:** `websuite-io/modulstack` (Community) und ein privates Repository (Business) bekommen mit jeder Version den Core ohne Module, mit dem Starter-Produkt.
+- **Neu:** **Rechtstexte des Core:** Die Kopie des Core hat eigene Texte ohne die Marke WebSuite (`COPYRIGHT.md`, Zusätze nach §7 nur für Vermerke und Kennzeichnung) und `CONTRIBUTING.md` mit DCO; die Lizenzseite zeigt nur die Texte, die das Produkt unter `legal` nennt.
+- **Neu:** **Installation geprüft:** `get.sh` braucht keinen Token mehr und prüft Prüfsumme, Signatur und den Code des Tags (`release.txt`), bevor es etwas entpackt; `update.sh` prüft den Code ebenso.
+- **Neu:** **Python-Pakete mit Hashes:** `requirements.in` als Quelle, `requirements.txt` mit allen Fassungen und Hashes (`npm run pip:lock`); Server und Images installieren mit `--require-hashes`, pytest nur in `requirements-dev.txt`.
+- **Geändert:** **Härtung:** Abrufe nach außen nie zu Metadaten der Cloud oder Link-Local; `/api/db` ändert und löscht höchstens 1000 Zeilen je Anfrage und sucht nie in versteckten Spalten; der Import prüft Lese- und Schreibrechte der Felder wie `/api/db`.
+- **Neu:** **Zugangsdaten verschlüsselt:** Geheimnisse der Verbindungen stehen mit AES-GCM in der Datenbank (Schlüssel aus `SECRET_KEY`, Migration `0035`); `SECRET_KEY` nur mit `SECRET_KEY_FALLBACKS` wechseln.
+- **Neu:** **Doku als Webseite:** Image `websuite-io/docs` mit docs.websuite.io und docs.modulstack.app aus jeder Community-Version.
+- **Neu:** **Freigeben:** `npm run release -- alpha|beta|business|community`, mit `--security` für Sicherheitsupdates; der Lizenzserver gibt Betas nur gemeldeten Servern.
 
 Was der Core für das Modul [Learn](../../module/learn/index.md) bauen muss. Laut der
 „Verbindlichen Aktualisierung ModulStack Core + Learn" vom 18. Oktober 2026 gehört der Editor
@@ -12,18 +53,11 @@ installiert ist.
 
 | Punkt | Aufwand | Für | Status |
 |---|---|---|---|
-| [Core und WebSuite trennen](core-und-websuite.md) — modulstack.app als Unterbau für eigene Apps (Sicherheit, Verbindungen); Core mit Erweiterungen wie ein Modul; WebSuite als Erweiterungen und Module mit eigener Version ab 0.8. Das eigene Repository für den Core ist verworfen am 30.10.2026 – siehe [1.3.9](../v1-3-9/index.md) | 2½–3 Wochen | alle | 🚧 Stufen 1–3a, 5 ✅; 6–9 verworfen |
-| [Voll-Sicherung](voll-sicherung.md) — der ganze Server (WebSuite, wahlweise Libre Workspace) als eine verschlüsselte Datei; einspielen bei der Neuinstallation mit Code | 1–1½ Wochen | alle, libreworkspace | 🚧 Stufe 1 (Format) ✅ |
-| [Einzel-Updates](einzel-updates.md) — Core, Module und Erweiterungen aktualisieren sich je für sich, mit Kanal (Alpha, Beta, Release) und „getestet mit Core“ | 1½–2 Wochen | store, alle Module | 🚧 Stufen 1–7 ✅ (Katalog signiert); Core-Paket signieren offen |
+| [Core und WebSuite trennen](core-und-websuite.md) — modulstack.app als Unterbau für eigene Apps (Sicherheit, Verbindungen); Core mit Erweiterungen wie ein Modul; WebSuite als Erweiterungen und Module mit eigener Version ab 0.8. Das eigene Repository für den Core ist verworfen am 30.10.2026 – siehe [1.3.9](../v1-3-9/index.md) | 2½–3 Wochen | alle | ✅ Stufen 1–3a, 5, 10 und das Rechtliche aus 4 (11.11.2026); 6–9 verworfen; Rest von 4 → [1.3.11](../v1-3-11/index.md) |
+| [Voll-Sicherung](voll-sicherung.md) — der ganze Server (WebSuite, wahlweise Libre Workspace) als eine verschlüsselte Datei; einspielen bei der Neuinstallation mit Code | 1–1½ Wochen | alle, libreworkspace | ✅ Stufe 1 (Format); Stufen 2–5 → [1.3.11](../v1-3-11/index.md) |
+| [Einzel-Updates](einzel-updates.md) — Core, Module und Erweiterungen aktualisieren sich je für sich, mit Kanal (Alpha, Beta, Release) und „getestet mit Core“ | 1½–2 Wochen | store, alle Module | ✅ Stufen 1–7 (Katalog signiert); Core-Paket signieren → [1.3.11](../v1-3-11/index.md) |
 | [Module aus eigenen Repositories](../v1-3/repositories.md) | 1½–2 Wochen | alle Produkte | ✗ verworfen am 30.10.2026 – siehe [1.3.9](../v1-3-9/index.md) |
-| [Ereignisspeicher](../v1-3/ereignisspeicher.md) — alles, was geschieht, allgemein festhalten; Grundlage für KPI und Zeiterfassung; Datenkatalog je Modul | 1–2 Wochen | KPI, Zeiterfassung | ○ aus [1.3](../v1-3/index.md) |
-| [Verbindungen je Konto](../v1-3/index.md#verbindungen-je-konto) | 1–2 Tage | tickets (Nextcloud Talk), später Kalender und Mail | ○ aus [1.3](../v1-3/index.md) |
-| [Demo auf dem eigenen Server](../v1-3/demo-server.md) — Helpdesk und Frappe CRM auf einem echten Libre Workspace, Aufgaben in Betrieb und Entwicklung | 1–2 Tage | Tickets, CRM, Libre Workspace | ○ aus [1.3](../v1-3/index.md) |
-| [Testversion (Demo-Modus)](../v1-3/testversion.md) | ein bis drei Tage | Testversion | ○ aus [1.3](../v1-3/index.md) |
-| [Apps: verbinden oder installieren](../v1-3/apps.md) — Docker-Installer, Kacheln wie die Module, Name und Logo änderbar | 1½–2 Wochen | ERPNext, Tickets (Nextcloud), Webseiten (Umami), alle | ○ aus [1.3](../v1-3/index.md) |
-| [Module für Aufgaben, Apps als Anbieter](../v1-3/anbieter.md) — Kalender, Mail, Aufgaben, Dateien, Buchhaltung, HR; allein oder mit Nextcloud, Paperless-ngx, ERPNext, Google; Oberfläche eigen, im Fenster oder als Link | 4–6 Wochen | Kalender, Dateien, Mail, HR, Buchhaltung (ERPNext), Tickets | ○ aus [1.3](../v1-3/index.md) |
-| [Offenes aus dem Sicherheits-Review](#offenes-aus-dem-sicherheits-review) | 2–3 Tage | alle | ○ aus [1.3](../v1-3/index.md#sicherheits-review-vom-21102026) |
-| [Datenzugriff der Module](datenzugriff.md) — unter Einstellungen → Module je Modul festlegen, auf welche Daten anderer Module es zugreift; fremden Code prüfen | 1–1½ Wochen (ohne Stufe 4) | alle Module, Store | ○ Konzept |
+| [Offenes aus dem Sicherheits-Review](#offenes-aus-dem-sicherheits-review) | 2–3 Tage | alle | ✅ Rahmen-Regel (8.11.2026), Rest → [1.3.11](../v1-3-11/index.md) |
 | [Exporte nur mit Recht](#exporte-nur-mit-recht) — Dateien mit vielen Daten (Sicherung des Kontos, CSV, Excel, Word …) und API-Schlüssel nur für Admins und wem es freigegeben ist | 1 Tag | alle | ✅ |
 | [Sicherheits-Review vom 26.10.2026](#sicherheits-review-vom-26102026) — nach Organisationen statt Leads, Kundenansicht, Nummern und Übernahme aus NocoDB | ½ Tag | alle | ✅ |
 | [Sicherheits-Review vom 25.10.2026](#sicherheits-review-vom-25102026) — vor dem Beta-Release mit Kunden-Portal 0.4.1 | 1 Tag | alle | ✅ |
@@ -34,9 +68,6 @@ installiert ist.
 | Einstellungen → Module: Link „Einstellungen“ bei jedem eingeschalteten Modul mit `settingsHref`, auch ohne Erweiterungen (für Frappe) | Stunden | frappe | ✅ |
 | Steckplatz `floating` unten rechts (nur Team, nicht im Portal) und Modulnamen ab 2 Zeichen — für den Chat der [KI](../../module/ki/roadmap/v0-1/index.md) | Stunden | ki | ✅ |
 | [Widgets mit Detailansicht](#widgets-mit-detailansicht) — ein Klick öffnet ein Widget groß (Idee aus `openMoto-webdesk`) | Stunden | dashboard, alle Module mit Widgets | ✅ |
-| [Blockeditor](blockeditor.md) | 1½–2 Wochen | Learn, später Tickets, Projekt, Software-Doku | ○ |
-| [Medien im Core](#medien-im-core) | zwei bis drei Tage | Learn, später Skript | ○ |
-| [Sicherheitshinweise an alle Server](sicherheitshinweise.md) — signierte Hinweise abholen, warnen, auf Wunsch selbst aktualisieren | 4–6 Tage | alle Server, libreworkspace | ○ |
 | [Beschreibungen im Manifest in zwei Sprachen](#beschreibungen-im-manifest-in-zwei-sprachen) | ½ Tag | Store, Einstellungen → Module, alle Module | ✅ |
 | [Meldungen des Servers in zwei Sprachen](#meldungen-des-servers-in-zwei-sprachen) | 2–3 Tage | alle | ✅ |
 | [Seitenleiste für Erweiterungen](#seitenleiste-für-erweiterungen) | ½–1 Tag | crm (NocoDB-Tabellen), alle Module mit Erweiterungen | ✅ |
@@ -50,7 +81,7 @@ beim Abschluss von 1.3 hierher verschoben — keine Lücken, sondern zusätzlich
 
 | Punkt | Status |
 |---|---|
-| Weitere Härtung im Browser und bei gespeicherten Verbindungen (Einzelheiten im lokalen Bericht des Reviews) | ○ |
+| Weitere Härtung im Browser und bei gespeicherten Verbindungen (Einzelheiten im lokalen Bericht des Reviews) | ✅ Rahmen-Regel für alle Seiten (8.11.2026); der Rest → [1.3.11](../v1-3-11/index.md#weitere-härtung) |
 
 ## Exporte nur mit Recht
 
@@ -141,7 +172,7 @@ behoben, der vorher scheiterte (Commits „Sicherheit: …“).
 | Profilbild mit `sandbox`, und es geht mit dem Konto | niedrig |
 | Keine Demo mit bekanntem Passwort im Echtbetrieb | niedrig |
 
-Weiter offen, schon geplant: das Core-Paket signieren ([Einzel-Updates](einzel-updates.md)).
+Weiter offen, schon geplant: das Core-Paket signieren ([Einzel-Updates](einzel-updates.md)) – seit 11.11.2026 in [1.3.11](../v1-3-11/index.md).
 Ohne Befund: Geheimnisse im Repository, Migrationen, Host-Header in Mails, Übersetzung (`tr`),
 Leistungen, Caddy (`/login/link`).
 
@@ -276,8 +307,8 @@ und der Blockeditor braucht einen Vertrag dafür, ohne Learn zu kennen.
   Vorschaubilder als Hintergrundauftrag.
 - **Skript** kann danach umziehen. Das ist ein Punkt in seiner eigenen Roadmap, nicht hier.
 
-**Offen:** Ob Learn mit einer eigenen Ablage beginnt und später umzieht, oder ob diese
-zuerst kommt ([Learn: Offen](../../module/learn/index.md#offen)).
+**Entschieden am 11.11.2026:** diese Ablage kommt zuerst, Learn nutzt sie von Anfang an. Der Plan steht jetzt
+unter [Core 1.3.11 – Medien im Core](../v1-3-11/medien.md).
 
 ## SvelteKit 3
 

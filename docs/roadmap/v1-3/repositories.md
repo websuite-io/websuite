@@ -27,7 +27,7 @@ Einstellungen → Module.
 | Open Source und Marke | **Geändert am 20.10.2026:** WebSuite wird **offen unter ihrem Namen** veröffentlicht (`websuite-io/websuite`), der Core als **modulstack.app** (`websuite-io/modulstack`). Den Namen schützen Marke und `ADDITIONAL-TERMS.md`, nicht ein privates Repository — wie bei Firefox; Forks müssen umbenennen. Die neutrale Ausgabe „Modulstack Workspace“ entfällt — siehe [Veröffentlichen](#veröffentlichen) |
 | Versionen | Jede Version ist ein **Git-Tag** (`v0.8.1`), gleich der Version in `module.json`; das fertige Paket (`npm run pack`) hängt am Release |
 | Einbinden | Das Produkt nennt je Modul eine Version; ein Befehl holt genau diese Tags (**Versionsliste + Werkzeug**, keine Git-Submodule) |
-| Entwickeln | **Ein** Ordner `04 Software/WebSuite/` und ein Editor-Fenster; darin liegen die Repositories nebeneinander, jedes pusht an seinen Ort |
+| Entwickeln | **Ein** Ordner `WebSuite/` und ein Editor-Fenster; darin liegen die Repositories nebeneinander, jedes pusht an seinen Ort |
 | Doku | **Eine** Website „WebSuite“ (bis 23.10.2026 „modulstack.app“), mit dem Core als Teil für Entwickler; die Doku eines Moduls liegt in dessen Repository und wird beim Bauen eingesammelt — [Namen](../../namen.md) |
 
 ## Repositories
@@ -43,7 +43,7 @@ Einstellungen → Module.
 | `websuite-io/websuite` | **Marken-Build WebSuite**, privat: Logo, Wortmarke, Markenfarbe, Texte, Store- und Update-Kanal, Partnerfunktionen, Pipeline der offiziellen Images — baut auf `modulstack-workspace-app` auf. **Erst später**, mit [Marke aus dem Produkt](index.md#marke-aus-dem-produkt): bis dahin ist der Fork stillgelegt und archiviert, und der Name ist frei. | `marke/` |
 
 Weitere Module (`modulstack-desktop-modul`, `-store-modul`, `-libreworkspace-modul`) bekommen ihr Repository
-mit dem ersten Code. `dustin/Modulstack` wird nach dem Umzug archiviert; der Verlauf lebt im
+mit dem ersten Code. Das alte private Repository wird nach dem Umzug archiviert; der Verlauf lebt im
 Core-Repository weiter, die Module bekommen ihren Verlauf mit `git subtree split`.
 
 Bis zum Trennen tragen die Module ihre Versionen im gemeinsamen Repository als Tags mit
@@ -56,9 +56,9 @@ Präfix: `scripts-v0.8.1`, `crm-v0.1.1`, `dashboard-v0.1.0`; der Core `v1.0.1`.
 
 | Schritt | Wer | Was |
 |---|---|---|
-| 1 | Dustin | Den Libre-Workspace-Fork `websuite-io/WebSuite` umbenennen in `libreworkspace-fork` und archivieren — Forgejo unterscheidet Gross- und Kleinschreibung nicht, der Name `websuite` wäre sonst belegt |
-| 2 | Dustin | `websuite-io/modulstack` umbenennen in `modulstack-archiv`, privat lassen — dort bleibt der Verlauf mit allen alten Ständen |
-| 3 | Dustin | Neu, öffentlich und leer anlegen: `websuite-io/websuite`, `websuite-io/modulstack-core`, `websuite-io/websuite-frappe` |
+| 1 | Betreiber | Den Libre-Workspace-Fork `websuite-io/WebSuite` umbenennen in `libreworkspace-fork` und archivieren — Forgejo unterscheidet Gross- und Kleinschreibung nicht, der Name `websuite` wäre sonst belegt |
+| 2 | Betreiber | `websuite-io/modulstack` in ein privates Archiv umbenennen — dort bleibt der Verlauf mit allen alten Ständen |
+| 3 | Betreiber | Neu, öffentlich und leer anlegen: `websuite-io/websuite`, `websuite-io/modulstack-core`, `websuite-io/websuite-frappe` |
 | 4 | Entwicklung | Den bereinigten Stand als ersten Commit nach `websuite` pushen — Core, Module und Produkt zusammen, wie heute; das Frappe-Image nach `modulstack-frappe` |
 | 5 | Entwicklung | Verweise umstellen: Remotes, Doku, Image-Adresse, `README.md` |
 | 6 | später | Der Core zieht mit seinem Verlauf nach `modulstack` ([Core und WebSuite trennen](../v1-3-2/core-und-websuite.md)), wenn die Module eigene Repositories bekommen; bis dahin steht dort nur ein Verweis auf `websuite` |
@@ -71,7 +71,7 @@ das Repository, in dem eine Datei liegt. Der Ordner selbst ist **kein** Git-Repo
 Repositories liegen darin nebeneinander, und VS Code zeigt sie in einem Fenster.
 
 ```
-04 Software/WebSuite/                   ein Ordner, ein Editor-Fenster
+WebSuite/                               ein Ordner, ein Editor-Fenster
   modulstack-dev/             websuite-io/modulstack — Core (bis Schritt 3 mit den Modulen), Zweig main
   modulstack-productive/      derselbe, als worktree auf dem Zweig beta — die Beta (prod.sh)
   module/scripts/ crm/ dashboard/   je ein Repository (modulstack-<name>-modul) — mit Schritt 3
@@ -84,7 +84,6 @@ Repositories liegen darin nebeneinander, und VS Code zeigt sie in einem Fenster.
   marke/                      websuite-io/websuite (privat): Marken-Schicht — später
   LibreWorkspace/             websuite-io/WebSuite (Fork von Libre Workspace), bis zur Stilllegung
   github-profil/              github.com/websuite-io/.github — das Schaufenster
-  unterlagen/                 nur lokal: Business Plan, design, Learningsuite, Logo, Neue Module
 ```
 
 Woran du gerade arbeitest, steht in `modulstack.local.json` und kommt aus dem lokalen
@@ -96,7 +95,7 @@ Ordner; alles andere in seiner festen Version von Forgejo.
 > WebSuite ist offen unter ihrem Namen. Es gilt die Regel auf [Namen](../../namen.md): **der Core
 > heißt modulstack.app, alles, was darauf aufbaut, ist WebSuite.** Der Abschnitt bleibt als Verlauf.
 
-Nach dem eigenen Lizenzmodell (*WebSuite-Lizenzmodell*, Business Plan, Folien 5–7) — das
+Nach dem eigenen Lizenzmodell — das
 **Drei-Namen-Modell**, Vorbild Chromium und Chrome:
 
 | Name | Was | Lizenz |
@@ -109,7 +108,7 @@ Der offene Code steht also **nicht unter „WebSuite“**: eine Open-Source-Lize
 Umbenennen nicht verbieten, das regelt nur die Marke — und die steht deshalb nicht im
 offenen Repository.
 
-**Technisch getrennt** (Folie 7):
+**Technisch getrennt:**
 
 - `modulstack-workspace-app` baut die **neutrale Ausgabe**: Name „Modulstack Workspace“,
   neutrales Logo, Akzent aus den Tokens, Updates aus den offenen Repositories, kein Account.
@@ -121,10 +120,10 @@ offenen Repository.
 ✅ **Lizenzdateien erledigt** (17. Oktober 2026): `LICENSE` (AGPL v3, unveränderter Text
 von gnu.org), `COPYRIGHT.md` (Dustin Ludwig, `AGPL-3.0-or-later`, MIT-Hinweis für die
 Komponenten aus shadcn-svelte), `ADDITIONAL-TERMS.md` (Abschnitt 7: Vermerke, Kennzeichnung,
-keine Markenrechte — **Entwurf** für den Anwalt), `license` in `package.json`, Hinweis in
+keine Markenrechte), `license` in `package.json`, Hinweis in
 Einstellungen → Über. Beim Trennen bekommt jedes Repository dieselben drei Dateien.
 
-**Vor dem Veröffentlichen zu klären** (Folie 11, auch in den Aufgaben):
+**Vor dem Veröffentlichen zu klären:**
 
 - LICENSE von Libre Workspace lesen. Die LW-Erweiterung (`modules/libreworkspace/server/`)
   importiert dessen Bibliotheken — ist sie ein abgeleitetes Werk? AGPL 3.0 und GPL 3.0 lassen
@@ -142,13 +141,13 @@ bleiben auf Forgejo.
 - **Jetzt:** Organisation **`websuite-io`** mit dem Repository `.github`; dessen
   `profile/README.md` ist die Startseite der Organisation und listet Core, Module und App mit
   Version und Link nach Forgejo. Die Datei liegt beim Entwickeln in
-  `04 Software/WebSuite/github-profil/` (eigenes Git-Repository).
+  einem eigenen Git-Repository `github-profil/`.
 - **Später**, wenn die Repositories öffentlich sind: auf Forgejo je Repository ein
   **Push-Spiegel** nach `github.com/websuite-io/<name>` — schreibgeschützt, Issues aus, im
   README der Hinweis „Entwicklung auf Forgejo“.
 
 **Warum `websuite-io`:** `github.com/modulstack` gehört Modulstack S.r.l. (Italien,
-transportable Logistikmodule, modulstack.com), `OpenMoto` und `websuite` sind ebenfalls
+transportable Logistikmodule, modulstack.com), `websuite` ist ebenfalls
 vergeben. Die Organisation trägt den Namen des Herstellers (wie `nextcloud`), die
 Repositories darin die neutralen Namen. Der Namensgleichstand mit Modulstack S.r.l. ist ein
 Punkt für die Markenrecherche.
@@ -179,7 +178,7 @@ mit Rückweg wie beim Installieren.
 
 | # | Schritt | Aufwand | Status |
 |---|---|---|---|
-| 1 | Stand sichern: Commits, Tags, Push nach `dustin/Modulstack` | 1–2 Stunden | ✅ |
+| 1 | Stand sichern: Commits, Tags, Push in das alte private Repository | 1–2 Stunden | ✅ |
 | 2 | Repositories trennen, mit Verlauf und Tags | ½–1 Tag | ✅ |
 | 3 | Produkt-Repository und Werkzeug `module:*` | 2–3 Tage | ✗ verworfen am 30.10.2026 – siehe [1.3.9](../v1-3-9/index.md) |
 | 3a | Eine Doku: Modul-Doku in die Modul-Repositories, Hook sammelt ein, WebSuite-Doku aufteilen | ½–1 Tag | ✗ verworfen am 30.10.2026 – die Doku liegt mit dem Code in einem Repository |
@@ -189,7 +188,7 @@ mit Rückweg wie beim Installieren.
 | | **Zusammen** | **≈ 1½–2 Wochen** | |
 
 Schritt 1 ✅ **Erledigt** (17. Oktober 2026): drei Commits, Tags `v1.0.1`,
-`scripts-v0.8.1`, `crm-v0.1.1`, `dashboard-v0.1.0`, alles auf `dustin/Modulstack`.
+`scripts-v0.8.1`, `crm-v0.1.1`, `dashboard-v0.1.0`, alles im alten privaten Repository.
 
 Schritt 2 ✅ **Erledigt** (17. Oktober 2026):
 
@@ -197,17 +196,20 @@ Schritt 2 ✅ **Erledigt** (17. Oktober 2026):
   `git subtree split` (Verlauf ab dem Umzug nach `modules/`), Tags `v0.8.1`, `v0.1.1`,
   `v0.1.0`, je mit `LICENSE`, `COPYRIGHT.md`, `ADDITIONAL-TERMS.md`.
 - `websuite-io/modulstack`: der Core mit ganzem Verlauf und allen Tags; ist jetzt `origin`,
-  `dustin/Modulstack` bleibt als `alt` erreichbar, bis es archiviert wird. Die Module liegen
+  das alte private Repository bleibt als `alt` erreichbar, bis es archiviert wird. Die Module liegen
   **vorerst noch im Core** — sie kommen heraus, wenn `module:sync` steht (Schritt 3); bis
   dahin werden Änderungen an einem Modul im Core gemacht und beim Release erneut
   herausgelöst.
 - `websuite-io/modulstack-workspace-app`: `product.json` mit den Versionen (Core 1.0.1,
   Dashboard 0.1.0, Skript 0.8.1, CRM 0.1.1), README, Lizenz, Tag `v0.1.0`.
 
-Schritt 3b ✅ **Erledigt** (17. Oktober 2026): ein Ordner `04 Software/WebSuite/` mit
-`modulstack/`, `apps/workspace/`, `libre-workspace-fork/`, `github-profil/` und
-`unterlagen/`. Die Ordner `module/<name>/` entstehen mit Schritt 3, wenn die Module den Core
+Schritt 3b ✅ **Erledigt** (17. Oktober 2026): ein Ordner `WebSuite/` mit
+`modulstack/`, `apps/workspace/`, `libre-workspace-fork/` und `github-profil/`. Die Ordner `module/<name>/` entstehen mit Schritt 3, wenn die Module den Core
 verlassen.
+
+**Umbenannt** (11. November 2026): `modulstack-dev/` → `websuite-dev/`, `modulstack-productive/` → `websuite-produktiv/`,
+`modulstack-frappe/` → `websuite-frappe/`; daneben `modulstack/`, ein Klon der veröffentlichten Kopie des Core
+(`websuite-io/modulstack`), nur zum Ansehen.
 
 **Umbenannt** (18. Oktober 2026): `modulstack/` → `modulstack-dev/`, daneben die Beta
 `modulstack-productive/` (Beta auf dem Mac);

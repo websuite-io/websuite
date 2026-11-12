@@ -68,7 +68,7 @@ Grundlage: die Beschreibung eines bestehenden n8n-Ablaufs (ein Deck-Board mit de
 | In n8n | Hier |
 |---|---|
 | Nur Karten mit dem Label **„Kundenfeedback“** sind Kundentickets; neue Karten bekommen es | Einstellung „Label für Kundentickets“ — ohne es wird die Karte nicht gespiegelt; neue Karten bekommen es |
-| Kunden-Label = **Slug** aus NocoDB (`Organisations-URL`, z. B. `beispiel-gmbh-10012`), fehlt es: anlegen | Gleich: Name aus dem Feld `Organisations-URL` an den Leads der Organisation (einstellbar), sonst ihr Name; ein vorhandenes Label wird beim Abgleich der Organisation mit diesem Slug zugeordnet |
+| Kunden-Label = **Slug** aus NocoDB (`Organisations-URL`, z. B. `beispiel-gmbh-20005`), fehlt es: anlegen | Gleich: Name aus dem Feld `Organisations-URL` an den Leads der Organisation (einstellbar), sonst ihr Name; ein vorhandenes Label wird beim Abgleich der Organisation mit diesem Slug zugeordnet |
 | Label **„Storniert“** statt Löschen | Einstellung „Label für storniert“ — solche Karten gelten als erledigt; „Stornieren“ im Portal setzt das Label |
 | Feedback des Kunden als Kommentar „Kundenfeedback: …“, Karte zurück nach „Geplant“ | Antwort im Portal → Kommentar „Kundenfeedback (Name): …“; die Antwort öffnet das Ticket wieder, die Karte geht in die Spalte „Offen“. Alte Kommentare „Kundenfeedback: …“ werden als Kundenantwort erkannt |
 | „Erledigt markieren“ → Karte nach „Fertig“ | Knopf „Erledigt“ im Portal ([Kunden-Portal 0.3.1](../../../kunden-portal/roadmap/v0-3/index.md#erledigt-und-stornieren)); jeder Statuswechsel in der WebSuite verschiebt die Karte |
@@ -95,7 +95,7 @@ Core räumen Verbindungen nur außerhalb einer Transaktion auf. Tests gegen ein 
 **Gewünscht am 20.10.2026:** schnell ein Ticketsystem mit Kunden-Portal, dessen Backend schon alles
 kann — SLA, Zuweisung, Teams, Vorlagen, Aktivitäten. Frappe Helpdesk ist dieses Backend, die WebSuite
 die Oberfläche für Kunden. Gehört zum Plan [Frappe](../../../frappe/index.md): installiert wird der Helpdesk mit dem Image
-`modulstack-frappe` über Libre Workspace; die Verbindungsart `frappe` teilt er sich mit Frappe CRM
+`websuite-frappe` über Libre Workspace; die Verbindungsart `frappe` teilt er sich mit Frappe CRM
 ([CRM 0.6](../../../crm/roadmap/v0-6/index.md)).
 
 - **Der Helpdesk ist die Quelle.** Das Team arbeitet im Helpdesk. Die WebSuite holt alle paar

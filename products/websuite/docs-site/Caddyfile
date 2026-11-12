@@ -1,0 +1,43 @@
+# Zwei Doku-Seiten in einem Container - welche, sagt der Name der Anfrage. HTTPS macht der Proxy davor.
+# Namen aus der Umgebung: DOCS_WEBSUITE_HOST (Vorgabe docs.websuite.io), DOCS_CORE_HOST (docs.modulstack.app).
+{
+	admin off
+	auto_https off
+	persist_config off
+	log {
+		output stderr
+		level ERROR
+	}
+}
+
+(sicher) {
+	encode zstd gzip
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+		X-Frame-Options "DENY"
+		-Server
+	}
+	header /assets/* Cache-Control "public, max-age=86400"
+	handle_errors {
+		respond "{err.status_code}" {err.status_code}
+	}
+}
+
+http://{$DOCS_WEBSUITE_HOST:docs.websuite.io}:8080 {
+	import sicher
+	root * /srv/websuite
+	file_server
+}
+
+http://{$DOCS_CORE_HOST:docs.modulstack.app}:8080 {
+	import sicher
+	root * /srv/core
+	file_server
+}
+
+# Jeder andere Name: nichts.
+http://:8080 {
+	respond 404
+}

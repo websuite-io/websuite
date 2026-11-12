@@ -2,8 +2,8 @@
   import type { Snippet } from 'svelte';
   import { onMount } from 'svelte';
   import { CornerDownRight, Maximize2, Minimize2, Minus, PanelsTopLeft, X } from '@lucide/svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import * as Popover from '#core/design/ui/popover/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import * as Popover from '#design/ui/popover/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { windowManager } from '#core/shell/windowManager.svelte.ts';
   import { goto } from '$app/navigation';

@@ -17,6 +17,8 @@ Erneute Anmeldung und Passwortwechsel pruefen das Passwort direkt (`check_passwo
 from __future__ import annotations
 
 import ipaddress
+from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import timedelta
 
 from django.contrib.auth.backends import BaseBackend
@@ -105,6 +107,26 @@ def failed(request, username: str = "") -> None:
             entry.save()
 
 
+#: Im Uebungsmodus (`platform/practice.py`) rollt die Anfrage alles zurueck - auch diese Zaehler. Was hier gezaehlt
+#: wurde, zaehlt die Middleware danach noch einmal, ausserhalb der verworfenen Transaktion (`replay_counted`).
+_counted: ContextVar[list | None] = ContextVar("throttle_counted", default=None)
+
+
+@contextmanager
+def counted_after_rollback():
+    """Fuer die Dauer des Blocks merken, was `too_often` zaehlt - danach mit `replay` wirklich zaehlen."""
+    token = _counted.set([])
+    try:
+        yield _counted.get()
+    finally:
+        _counted.reset(token)
+
+
+def replay(counted: list) -> None:
+    for key, limit, window in counted:
+        too_often(key, limit, window)
+
+
 def too_often(key: str, limit: int, window: timedelta) -> bool:
     """
     Die Bremse fuer haeufige Vorgaenge, die kein Raten sind (Abrufe, neue Zugaenge): zaehlt einen
@@ -116,6 +138,9 @@ def too_often(key: str, limit: int, window: timedelta) -> bool:
     """
     from core.backend.platform.models import LoginThrottle
 
+    pending = _counted.get()
+    if pending is not None:
+        pending.append((key, limit, window))
     now = timezone.now()
     key = f"rate:{key}"[:200]
     with transaction.atomic():

@@ -9,16 +9,16 @@
   import { detectVersion, stripVersion } from '#modules/scripts/frontend/lib/version.ts';
   import { createScriptFromImport } from '#modules/scripts/frontend/lib/scriptCreate.ts';
   import type { ScriptSection, ScriptBranch } from '#modules/scripts/frontend/types.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Card, CardContent, CardHeader, CardTitle } from '#core/design/ui/card/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
-  import { Textarea } from '#core/design/ui/textarea/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Card, CardContent, CardHeader, CardTitle } from '#design/ui/card/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
+  import { Textarea } from '#design/ui/textarea/index.ts';
   import ScriptTreeEditor from '#modules/scripts/frontend/components/ScriptTreeEditor.svelte';
   import ScriptTextPreview from '#modules/scripts/frontend/components/ScriptTextPreview.svelte';
   import { formatSeconds, sizeHint, spokenSeconds } from '#modules/scripts/frontend/lib/chunkSize.ts';
   import { ArrowLeft, Upload, FileText } from '@lucide/svelte';
-  import PageShell from '#core/shell/PageShell.svelte';
+  import PageShell from '#design/PageShell.svelte';
 
   let raw = $state('');
   let title = $state('');

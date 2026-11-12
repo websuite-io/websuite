@@ -6,7 +6,7 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Label } from '#core/design/ui/label/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { isOpen, loadProjects, type PortalProject } from './projects';
 

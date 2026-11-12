@@ -1,7 +1,7 @@
 <!-- Was zuletzt geschah - **Beispieldaten** (`lib/sample.ts`), bis die Module eine Chronik melden. -->
 <script lang="ts">
   import type { WidgetProps } from '#core/shell/widgets.ts';
-  import { ScrollArea } from '#core/design/ui/scroll-area/index.ts';
+  import { ScrollArea } from '#design/ui/scroll-area/index.ts';
   import { ACTIVITY } from './sample';
 
   let {}: WidgetProps = $props();

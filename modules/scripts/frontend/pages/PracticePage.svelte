@@ -14,10 +14,10 @@
   import {
     loadProgress as loadSectionProgress, recordHit, recordMiss, recordRetry, scoreOf
   } from '#modules/scripts/frontend/lib/progressStore.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Textarea } from '#core/design/ui/textarea/index.ts';
-  import { Badge } from '#core/design/ui/badge/index.ts';
-  import * as InputGroup from '#core/design/ui/input-group/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Textarea } from '#design/ui/textarea/index.ts';
+  import { Badge } from '#design/ui/badge/index.ts';
+  import * as InputGroup from '#design/ui/input-group/index.ts';
   import { BookOpen, Pencil, FileCheck, CheckCircle, XCircle, AlertCircle, Info, Lightbulb, StickyNote } from '@lucide/svelte';
   import { useSpeechRecognition } from '#modules/scripts/frontend/lib/speechRecognition.svelte.ts';
   import { usesLocalRecognition } from '#modules/scripts/frontend/lib/recognitionChoice.ts';

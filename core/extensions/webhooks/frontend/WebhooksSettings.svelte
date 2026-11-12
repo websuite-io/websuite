@@ -2,11 +2,11 @@
   import { onMount } from 'svelte';
   import { toast } from 'svelte-sonner';
   import { History, KeyRound, Pencil, Plus, Send, Trash2 } from '@lucide/svelte';
-  import Hint from '#core/design/Hint.svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Dialog, DialogContent, DialogHeader, DialogTitle } from '#core/design/ui/dialog/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
-  import { Switch } from '#core/design/ui/switch/index.ts';
+  import Hint from '#design/Hint.svelte';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Dialog, DialogContent, DialogHeader, DialogTitle } from '#design/ui/dialog/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
+  import { Switch } from '#design/ui/switch/index.ts';
   import { confirmAction } from '#core/shell/confirmDialog.svelte.ts';
   import { modules } from '#core/shell/registry.svelte.ts';
   import { t, language } from '#core/i18n/i18n.svelte.ts';

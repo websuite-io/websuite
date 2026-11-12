@@ -49,7 +49,7 @@ die WebSuite stört (Warteschlange, Add-on-Format, OIDC, Caddyfile), erreicht ke
 
 - **Fork auf Forgejo:** ein eigenes Repository für Libre Workspace (`upstream` = Codeberg,
   `Libre_Workspace/libre-workspace`), Zweig `main` folgt dem offiziellen Stand. Der heutige Ordner
-  `LibreWorkspace/` neben `modulstack-dev/` ist ein Fork mit eigener Oberfläche („WebSuite 0.7 …,
+  `LibreWorkspace/` neben `websuite-dev/` ist ein Fork mit eigener Oberfläche („WebSuite 0.7 …,
   eingefroren“) – der neue Fork ist davon getrennt und bleibt so nah am Original wie möglich.
 - **Eigene Änderungen nur, wo es nicht anders geht**, als einzelne, benannte Commits über dem
   offiziellen Stand (etwa ein Fehler, der die WebSuite blockiert und upstream noch offen ist) – und

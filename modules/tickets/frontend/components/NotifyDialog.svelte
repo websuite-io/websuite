@@ -1,9 +1,9 @@
 <script lang="ts">
   import { toast } from 'svelte-sonner';
-  import { Dialog, DialogContent, DialogHeader, DialogTitle } from '#core/design/ui/dialog/index.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
-  import { Switch } from '#core/design/ui/switch/index.ts';
-  import InfoHint from '#core/design/InfoHint.svelte';
+  import { Dialog, DialogContent, DialogHeader, DialogTitle } from '#design/ui/dialog/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
+  import { Switch } from '#design/ui/switch/index.ts';
+  import InfoHint from '#design/InfoHint.svelte';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { loadNotifySettings, saveNotifySettings, type NotifySettings } from '../lib/api';
 

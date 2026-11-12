@@ -437,3 +437,19 @@ def test_zuruecksetzen_durch_das_team_widerruft_schluessel(kunde):
     assert reset_by_team(kunde, actor=None) is True
     schluessel.refresh_from_db(), token.refresh_from_db()
     assert schluessel.revoked_at and token.revoked_at
+
+
+def test_frisch_anmelden_braucht_auch_den_zweiten_faktor(client):
+    """Wer eine Sitzung uebernommen hat und das Passwort kennt, kommt ohne den Code nicht an Heikles."""
+    anna = get_user_model().objects.create_user("anna", password="Richtig-2026-x")
+    secret = einrichten(anna)
+    assert post(client, "/api/auth/login", {"username": "anna", "password": "Richtig-2026-x"}).json() == {"two_factor": True}
+    assert post(client, "/api/auth/2fa/verify", {"code": two_factor.totp(secret)}).status_code == 200
+    TwoFactor.objects.filter(user=anna).update(last_step=0)
+
+    ohne_code = post(client, "/api/auth/reauth", {"password": "Richtig-2026-x"})
+    assert ohne_code.status_code == 403 and ohne_code.json().get("code") == "two_factor_required"
+    falsch = post(client, "/api/auth/reauth", {"password": "Richtig-2026-x", "code": "000000" if two_factor.totp(secret) != "000000" else "111111"})
+    assert falsch.status_code == 403
+    richtig = post(client, "/api/auth/reauth", {"password": "Richtig-2026-x", "code": two_factor.totp(secret)})
+    assert richtig.status_code == 200, richtig.content

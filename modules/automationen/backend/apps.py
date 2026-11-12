@@ -25,6 +25,13 @@ class AutomationenConfig(AppConfig):
         # Eigene Regeln: Ereignisse vom Core einreihen, im Zeitplan ausfuehren (`rules.py`).
         register_router("/automationen/rules", rules_router, module="automationen")
         register_event_handler(rules.on_event, module="automationen")
+        # Fertige Laeufe der Regeln gehen nach 90 Tagen (Core 1.3.8, Aufbewahrungsfristen); wartende bleiben.
+        from core.backend.registry import register_retention
+
+        from .models import RuleRun
+
+        register_retention("automationen.runs", model=RuleRun, field="finished_at", days=90,
+                           label="automationen.retention.runs", module="automationen")
         register_schedule("automationen.rules", label="automationen.rules.schedule.label", every=rules.interval,
                           job=rules.run, module="automationen")
 

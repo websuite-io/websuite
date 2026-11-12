@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Mail } from '@lucide/svelte';
   import { apiFetch, readJson } from '#core/api/http.ts';
-  import Hint from '#core/design/Hint.svelte';
+  import Hint from '#design/Hint.svelte';
   import { t } from '#core/i18n/i18n.svelte.ts';
 
   /** Am Ticket aus einer Mail: an wen Antworten gehen, und als Punkt, wie die letzte ging. */

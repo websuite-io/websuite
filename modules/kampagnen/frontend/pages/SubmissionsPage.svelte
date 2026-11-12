@@ -2,10 +2,10 @@
   import { goto } from '$app/navigation';
   import { onMount } from 'svelte';
   import { requireUser } from '#core/auth/auth.ts';
-  import PageShell from '#core/shell/PageShell.svelte';
+  import PageShell from '#design/PageShell.svelte';
   import DataTable from '#core/design/data-table/DataTable.svelte';
   import type { TableConfig, TableState } from '#core/design/data-table/dataTable.ts';
-  import { Badge } from '#core/design/ui/badge/index.ts';
+  import { Badge } from '#design/ui/badge/index.ts';
   import { t, language } from '#core/i18n/i18n.svelte.ts';
   import { loadAttributionPage } from '../lib/api';
   import { canAnalyze } from '../lib/rights';

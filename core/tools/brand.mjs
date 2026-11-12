@@ -22,7 +22,7 @@
  *     }
  *
  * Was hier entsteht:
- * - das Modul `virtual:brand` (`{ name, icon, iconDark, logoLight, logoDark }`) für die Oberfläche,
+ * - das Modul `virtual:brand` (`{ name, oidc, source, legal, icon, iconDark, logoLight, logoDark }`) für die Oberfläche,
  *   gelesen über `core/frontend/design/brand/brand.ts`;
  * - `PUBLIC_BRAND_NAME` für `src/app.html`;
  * - `PUBLIC_BRAND_STYLE` für `src/app.html`: die Markenfarbe als `--brand`/`--brand-dark` - sie ist
@@ -76,6 +76,9 @@ const FILES = ['icon', 'icon_dark', 'logo_light', 'logo_dark', 'favicon', 'apple
 /** @type {Record<string, string>} */
 const SERVED = { favicon: 'favicon.png', apple_touch_icon: 'apple-touch-icon.png', icon_192: 'icon-192.png', icon_512: 'icon-512.png' };
 
+/** Die Rechtstexte, die ein Produkt unter `legal` nennen kann - wie `LEGAL_TEXTS` in `registry/activation.py`. */
+export const LEGAL_TEXTS = ['terms', 'trademarks', 'commercial'];
+
 /**
  * @param {string} [root]
  * @returns {Record<string, string>}
@@ -116,6 +119,9 @@ export function readBrand(root = process.cwd()) {
     /* Vorgabe bleibt */
   }
   brand.source = typeof legal.source_url === 'string' ? legal.source_url : coreHome;
+  // Welche Rechtstexte das Produkt mitbringt (`legal.terms`, `.trademarks`, `.commercial`) - die Lizenzseite
+  // zeigt nur diese; ohne Markenrichtlinie (Starter, die Kopie des Core) auch keinen Punkt zur Marke.
+  brand.legal = LEGAL_TEXTS.filter((key) => typeof legal[key] === 'string').join(',');
   for (const key of ['color', 'color_dark']) {
     if (declared[key] === undefined) continue;
     // Landet in einem style-Attribut von `app.html` - nur eine Hex-Farbe, nichts sonst.
@@ -209,6 +215,7 @@ export function brandPlugin() {
   hash.update(brand.name);
   hash.update(brand.oidc);
   hash.update(brand.source);
+  hash.update(brand.legal);
   process.env.PUBLIC_BRAND_VERSION = hash.digest('hex').slice(0, 10);
 
   return {
@@ -223,15 +230,17 @@ export function brandPlugin() {
         `import iconDark from ${JSON.stringify(brand.icon_dark)};`,
         `import logoLight from ${JSON.stringify(brand.logo_light)};`,
         `import logoDark from ${JSON.stringify(brand.logo_dark)};`,
-        `export default { name: ${JSON.stringify(brand.name)}, oidc: ${JSON.stringify(brand.oidc)}, source: ${JSON.stringify(brand.source)}, icon, iconDark, logoLight, logoDark };`
+        `export default { name: ${JSON.stringify(brand.name)}, oidc: ${JSON.stringify(brand.oidc)}, source: ${JSON.stringify(brand.source)}, legal: ${JSON.stringify(brand.legal ? brand.legal.split(',') : [])}, icon, iconDark, logoLight, logoDark };`
       ].join('\n');
     },
     configureServer(server) {
-      // Name und Logo stehen im Produkt - aendert es sich, faengt der Server neu an.
+      // Name und Logo stehen im Produkt - aendert es sich, faengt der Server neu an. Die Designs darin
+      // (`designs/`) nicht: dort laedt Vite neu, `design.mjs` startet nur bei `design.json` neu.
       const product = resolve(process.cwd(), 'products', productFolder(process.cwd()));
+      const designs = join(product, 'designs');
       server.watcher.add(product);
       server.watcher.on('change', (file) => {
-        if (file.startsWith(product)) void server.restart();
+        if (file.startsWith(product) && !file.startsWith(designs)) void server.restart();
       });
       server.middlewares.use((req, res, next) => {
         const path = (req.url || '').split('?')[0];

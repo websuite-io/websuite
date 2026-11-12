@@ -101,7 +101,7 @@ benannte Ordner (`Containerfile.dockerignore`, Positivliste).
 **Berichte mit Einzelheiten zu offenen Lücken gehören nicht ins Repository** — es ist öffentlich.
 Sie liegen lokal oder beim Betreiber; ins Repository kommt, was behoben ist, und die Roadmap ohne
 Angriffswege. Meldungen von außen kommen nicht über öffentliche Issues, sondern per Mail an
-`security@bit-tag.com` — Ablauf und Fristen in [`SECURITY.md`](../../SECURITY.md).
+`security@websuite.io` — Ablauf und Fristen in [`SECURITY.md`](../../SECURITY.md).
 
 ## Wer darf herein (Stand 0.7)
 
@@ -212,10 +212,10 @@ sind die einzigen, die keinen künftigen Tag abwarten.
 Entwurfsgrenzen, nicht Mängel. Diese Trennung ist der Zweck des Abschnitts — ohne
 sie „behebt" irgendwann jemand den Zuschnitt und hält es für Fortschritt.
 
-- **Keine Rollen, keine Teams, keine Freigaben.** Zwei Regeln: Eigentum — und für
-  Tabellen, die ein Modul ausdrücklich `shared` anmeldet (das CRM), gemeinsam für alle
-  angemeldeten Konten. Teilen einzelner Zeilen gibt es nicht. Das ist kein Ergebnis von
-  Sparsamkeit, sondern von Zuschnitt.
+- **Keine eigenen Rechtesysteme der Module.** Drei Regeln: Eigentum; für Tabellen, die ein Modul
+  ausdrücklich `shared` anmeldet (das CRM), gemeinsam für alle angemeldeten Konten; und seit Core 1.3.8
+  **Teilen mit Gruppen** für Tabellen, die ein Modul `sharable` anmeldet (`database/sharing.py`, `core.Share` –
+  Skripte, Kurse in Learn). Dazu Rechte über Gruppen (`register_right`). Ein Modul baut keine eigenen Freigaben.
 - **Keine Selbstregistrierung.** Konten legt der Admin an.
 - **Öffentliche Endpunkte nur mit Erklärung.** Ein Modul kann Endpunkte ohne Anmeldung
   öffnen, etwa für die Einrichtung, aber nur mit der Berechtigung `public` in

@@ -8,7 +8,27 @@ Funktion ein Modul.
 Entwickelt wird auf [Forgejo](https://forgejo.bit-tag.com/websuite-io/websuite); die Doku liegt
 unter [`docs/`](docs/index.md).
 
+**Status: Beta.** WebSuite ist noch in der Beta; Rückmeldungen sind willkommen.
+
 Sicherheitslücken bitte nicht als Issue, sondern wie in [`SECURITY.md`](SECURITY.md) beschrieben melden.
+
+## Installieren
+
+Auf einem Server mit Libre Workspace:
+
+```bash
+curl -fsSL https://forgejo.bit-tag.com/api/v1/repos/websuite-io/websuite/raw/get.sh | sudo bash
+```
+
+Die Pakete sind signiert; `get.sh` prüft Signatur und Code, bevor es etwas entpackt. Mit Docker:
+[`products/websuite/docker/README.md`](products/websuite/docker/README.md). Mehr in
+[docs/websuite/installation.md](docs/websuite/installation.md).
+
+**Editionen:** Community ist öffentlich und bekommt jede Version 14 Tage nach Business; beide stehen
+unter der AGPL — [docs/websuite/editionen.md](docs/websuite/editionen.md).
+
+**Keine Telemetrie:** WebSuite meldet nichts nach Hause; nach außen spricht sie nur mit Diensten,
+die du einrichtest.
 
 ## Module
 
@@ -42,7 +62,7 @@ Alle Befehle an einer Stelle: [docs/befehle.md](docs/befehle.md).
 
 ```bash
 npm install
-python3 -m venv .venv && .venv/bin/pip install -r core/backend/requirements.txt
+python3 -m venv .venv && .venv/bin/pip install -r core/backend/requirements.txt -r core/backend/requirements-dev.txt
 ./dev.sh         # Django auf 8000, Vite auf 5173
 npm run check    # Typen, Svelte und die Schichtregeln
 npm test         # Vitest: Lernlogik, Einstellungen, Design, Registry
@@ -58,8 +78,8 @@ anschauen, nur durchrechnen.
 
 ## Daten
 
-Alles liegt auf dem Server — Django mit SQLite in `core/data/`, der Code in `core/backend/` und
-`modules/*/backend/`. Der Browser
+Alles liegt auf dem Server — Django mit PostgreSQL im Betrieb (SQLite in `core/data/` nur beim
+Entwickeln), der Code in `core/backend/` und `modules/*/backend/`. Der Browser
 spricht über `core/frontend/api/db.ts` einen Ausschnitt des PostgREST-Dialekts
 (`.from().select().eq()`); welche Tabellen und Spalten er dabei erreicht, meldet
 jedes Modul an einer Stelle an — für „Skript üben" in `modules/scripts/backend/tables.py`.
@@ -81,4 +101,4 @@ Bedingungen nach Abschnitt 7: [`licenses/ADDITIONAL-TERMS.md`](licenses/ADDITION
 
 Der Code ist offen, der Name nicht: **WebSuite** ist eine Marke und nicht Teil dieser Lizenz.
 Wer den Code verändert weitergibt, gibt ihm einen anderen Namen und ein anderes Logo: [Markenrichtlinie](licenses/TRADEMARKS.md),
-[Partnermodell](licenses/COMMERCIAL-LICENSING.md) (beides Entwürfe).
+[Partnermodell](licenses/COMMERCIAL-LICENSING.md).

@@ -36,6 +36,7 @@ import * as customFields from './messages/customFields';
 import * as customTables from './messages/customTables';
 import * as terms from './messages/terms';
 import * as companies from './messages/companies';
+import * as editor from './messages/editor';
 
 export const en: Record<MessageKey, string> = {
   ...common.en,
@@ -67,5 +68,6 @@ export const en: Record<MessageKey, string> = {
   ...customFields.en,
   ...customTables.en,
   ...terms.en,
-  ...companies.en
+  ...companies.en,
+  ...editor.en
 };

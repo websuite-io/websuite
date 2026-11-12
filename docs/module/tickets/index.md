@@ -9,7 +9,7 @@ Organisation und einem Kontakt aus dem [CRM](../crm/index.md).
 
 ## Was dazugehört
 
-- **Tickets** mit Nummer nach dem [ID-Schema](../crm/roadmap/funktionsliste.md#allgemeine-verlinkungen-und-id-regeln) (`O3305T4`, mit Projekt beim Anlegen `O3305PR1T1`; gezählt je Organisation bzw. Projekt, nie geändert), Titel, Beschreibung, Status (offen, in Arbeit, wartet,
+- **Tickets** mit Nummer nach dem [ID-Schema](../crm/roadmap/funktionsliste.md#allgemeine-verlinkungen-und-id-regeln) (`O2051T4`, mit Projekt beim Anlegen `O2051PR1T1`; gezählt je Organisation bzw. Projekt, nie geändert), Titel, Beschreibung, Status (offen, in Arbeit, wartet,
   erledigt), Priorität (niedrig, normal, hoch) und zuständigem Konto. Alle Tickets gehören dem
   Team (`scope="shared"`), wie die Daten im CRM.
 - **Bezug zum CRM** – ein Ticket hängt an einer Organisation (optional mit Kontakt), als

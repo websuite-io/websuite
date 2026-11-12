@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { Sparkles } from '@lucide/svelte';
   import { toast } from 'svelte-sonner';
-  import { Button } from '#core/design/ui/button/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { acceptDraft, discardDraft, loadDraft, type ReplyDraft } from './api';
 

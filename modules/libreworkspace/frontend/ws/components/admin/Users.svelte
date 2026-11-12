@@ -3,9 +3,9 @@
 	import { KeyRound, Pencil, Plus, Trash2 } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
-	import Hint from '#core/design/Hint.svelte';
-	import { Badge } from '#core/design/ui/badge/index.ts';
-	import { Button } from '#core/design/ui/button/index.ts';
+	import Hint from '#design/Hint.svelte';
+	import { Badge } from '#design/ui/badge/index.ts';
+	import { Button } from '#design/ui/button/index.ts';
 	import { confirmAction } from '#core/shell/confirmDialog.svelte.ts';
 	import {
 		deleteUser,

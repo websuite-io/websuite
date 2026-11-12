@@ -31,7 +31,7 @@ wenn eine Regel nachts schiefgeht.
 
 | Punkt | Aufwand | Status |
 |---|---|---|
-| **Dienstkonto „Automationen“** statt Schlüssel eines Administrators für n8n/Activepieces, mit genau den Rechten der Vorlagen — Baustein aus Core 1.3.8 | 1 Tag | ○ |
+| **Dienstkonto „Automationen“** statt Schlüssel eines Administrators für n8n/Activepieces, mit genau den Rechten der Vorlagen — Baustein aus Core 1.3.8 | 1 Tag | ✅ (7.11.2026): Schlüssel für das Dienstkonto, Zugang zu den Modulen aus `needs` der Vorlage ([Dienstkonten](../../../../roadmap/v1-3-8/index.md#dienstkonten)) |
 | **Sicherheit:** Regeln können nichts, was ihr Ersteller nicht darf (gleiche Prüfung wie API); Webhooks nur über `outbound`; Review | 1 Tag | ○ |
 | **Auswahlen aus Frappe** (`meta/doctypes`, `meta/fields`) nach denselben Regeln wie Auslöser und Aktionen einschränken — zur Entscheidung (gefunden 30.10.2026) | ¼ Tag | ○ |
 | **Tests im Frontend** für den Regel-Editor (Bedingungen, Platzhalter) | 1 Tag | ○ |

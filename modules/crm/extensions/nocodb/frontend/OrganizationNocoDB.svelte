@@ -5,7 +5,7 @@
   Leads. Ohne Daten aus NocoDB erscheint nichts.
 -->
 <script lang="ts">
-  import InfoHint from '#core/design/InfoHint.svelte';
+  import InfoHint from '#design/InfoHint.svelte';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import NocoDBDetails from './NocoDBDetails.svelte';
   import { loadExternalLinks, loadOrganizationRows, type ExternalLink, type NocoDBRow } from './data';

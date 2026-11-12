@@ -20,6 +20,16 @@ class LeistungenConfig(AppConfig):
         from .tables import TABLES
 
         register_tables(TABLES, module="leistungen")
+
+        # Onboarding (Core 1.3.8): erledigt, sobald das Konto selbst so etwas angelegt hat - auch vorher schon.
+        from core.backend.registry import register_onboarding_check
+
+        from .models import Product, Service
+
+        register_onboarding_check("leistungen.leistung-anlegen", lambda user: Service.objects.filter(user=user).exists(), module="leistungen",
+                                  who=lambda: Service.objects.values_list("user_id", flat=True).distinct())
+        register_onboarding_check("leistungen.produkt-anlegen", lambda user: Product.objects.filter(user=user).exists(), module="leistungen",
+                                  who=lambda: Product.objects.values_list("user_id", flat=True).distinct())
         register_backup(LeistungenBackup(), module="leistungen")
 
         # Suche über alle Module (Leistungen 1.0): Leistungen und Produkte, nur was `/api/db` dem Konto zeigt.

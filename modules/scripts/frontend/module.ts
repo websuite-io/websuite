@@ -26,6 +26,11 @@ export function register(): void {
     icon: 'FileText',
     href: '/scripts',
     settingsHref: '/scripts/einstellungen',
+    // Erste Schritte (Core 1.3.8, Onboarding): erledigt per Prüfung in apps.py; anlegen lässt sich üben.
+    onboarding: [
+      { id: 'scripts.skript-anlegen', target: 'scripts.neu', title: 'scripts.onboarding.script', hint: 'scripts.onboarding.script.hint', href: '/scripts', practice: true, order: 10 },
+      { id: 'scripts.einstellungen', title: 'scripts.onboarding.settings', hint: 'scripts.onboarding.settings.hint', href: '/scripts/einstellungen', admin: true, manual: true, order: 40 }
+    ],
     order: 10,
     builtin: true,
     // Alle Texte des Moduls (seit 25.10.2026 die ganze Oberfläche, Deutsch und Englisch).

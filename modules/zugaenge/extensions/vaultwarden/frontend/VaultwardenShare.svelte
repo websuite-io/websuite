@@ -1,9 +1,9 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { ExternalLink, Send } from '@lucide/svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
-  import InfoHint from '#core/design/InfoHint.svelte';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
+  import InfoHint from '#design/InfoHint.svelte';
   import { windowManager } from '#core/shell/windowManager.svelte.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { loadVaultwardenSettings, sendsUrl, type VaultwardenSettings } from './api';

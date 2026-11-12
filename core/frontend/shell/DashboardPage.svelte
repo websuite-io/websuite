@@ -3,10 +3,10 @@
   import { requireUser } from '#core/auth/auth.ts';
   import { modules } from '#core/shell/registry.svelte.ts';
   import { icon } from '#core/shell/icons.ts';
-  import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '#core/design/ui/card/index.ts';
-  import PageShell from '#core/shell/PageShell.svelte';
+  import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '#design/ui/card/index.ts';
+  import PageShell from '#design/PageShell.svelte';
   import ErrorPanel from '#core/shell/ErrorPanel.svelte';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
 
   /**

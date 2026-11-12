@@ -2,10 +2,12 @@ import type { Component } from 'svelte';
 import type { SideGroup } from './sideList';
 import type { ModuleSettingsContribution } from '#core/platform/moduleSettings.ts';
 import type { WidgetDefinition, WidgetMove } from './widgets';
+import type { BlockDefinition } from '../editor/blocks.ts';
 import type { WindowDefinition } from './windows';
 import type { StoreSource } from './store';
 import type { Locale, Messages } from '#core/i18n/translate.ts';
 import type { SetupStepDefinition } from './setupSteps';
+import type { OnboardingStepDefinition } from './onboarding';
 
 /**
  * Welche Module es gibt und wo sie in der Navigation stehen.
@@ -51,23 +53,33 @@ export const ICON_NAMES = [
   'Clock',
   'Cloud',
   'Database',
+  'File',
   'FileText',
   'Folder',
   'Globe',
+  'Heading1',
+  'Heading2',
+  'Heading3',
   'Headphones',
   'Image',
   'Inbox',
+  'Info',
   'Kanban',
   'KeyRound',
   'Link',
+  'List',
   'ListChecks',
+  'ListOrdered',
   'Mail',
   'MessageSquare',
   'Mic',
+  'Minus',
+  'MousePointerClick',
   'Package',
   'Palette',
   'Phone',
   'Puzzle',
+  'Quote',
   'Receipt',
   'Server',
   'Settings',
@@ -76,7 +88,10 @@ export const ICON_NAMES = [
   'Tag',
   'Ticket',
   'Timer',
+  'Type',
   'Users',
+  'Video',
+  'Volume2',
   'Workflow',
   'Wrench'
 ] as const;
@@ -188,6 +203,8 @@ export interface ModuleEntry {
   widgets?: WidgetDefinition[];
   /** Widgets dieses Moduls, die es nicht mehr gibt, und wohin sie gezogen sind - siehe `widgets.ts`. */
   widgetMoves?: WidgetMove[];
+  /** Blöcke für den Blockeditor (`learn.quiz`) - siehe `core/frontend/editor/blocks.ts`. */
+  blocks?: BlockDefinition[];
   /** Fensterarten, die ein Desktop zeichnen kann - siehe `windows.ts`. */
   windows?: WindowDefinition[];
   /**
@@ -264,6 +281,8 @@ export interface ModuleEntry {
   overrides?: Partial<Record<Locale, Messages>>;
   /** Schritte in der Einrichtung (`/einrichtung`) - siehe `setupSteps.ts`. */
   setupSteps?: SetupStepDefinition[];
+  /** Die ersten Schritte im Onboarding (Core 1.3.8) - siehe `onboarding.ts`. */
+  onboarding?: OnboardingStepDefinition[];
 }
 
 /**

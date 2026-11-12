@@ -6,12 +6,12 @@
   „Diese Seite als Vorlage speichern“ steht oben - die Seite, die gerade offen ist.
 -->
 <script lang="ts">
-  import * as Dialog from '#core/design/ui/dialog/index.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
-  import Hint from '#core/design/Hint.svelte';
+  import * as Dialog from '#design/ui/dialog/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
+  import Hint from '#design/Hint.svelte';
   import ShareDialog from '#core/platform/sharing/ShareDialog.svelte';
   import { confirmAction } from '#core/shell/confirmDialog.svelte.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';

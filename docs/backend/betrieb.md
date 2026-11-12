@@ -37,7 +37,7 @@ auch der Store, wenn er ein Modul installiert. Node braucht der Server deshalb a
 ```bash
 # als root auf dem Server - der Code kommt per git clone
 sudo core/deploy/linux/install.sh \
-  --source https://github.com/websuite-io/modulstack.git --branch main \
+  --source https://forgejo.bit-tag.com/websuite-io/websuite.git --branch main \
   --address websuite.example.org --caddyfile /etc/caddy/Caddyfile
 ```
 
@@ -106,10 +106,22 @@ Plan: [Editionen](../roadmap/v1-3/editionen.md).
 
 ```bash
 export MODULSTACK_FORGEJO_TOKEN=<token>
-npm run release -- beta            # Probelauf: prüft, testet, baut das Paket
-npm run release -- beta --push     # Tag v<version>-beta.<n+1>, Release mit Paket und .sha256
-npm run release -- stable --push   # die letzte Beta wird v<version>, mit ihrem Paket
+npm run release -- beta              # Probelauf: prüft, testet, baut das Paket
+npm run release -- alpha --push      # v<version>-alpha.<n+1>: rein intern, Paket ohne Bundle und Image
+npm run release -- beta --push       # v<version>-beta.<n+1>: Paket, Bundle, Image beta - für Testserver
+npm run release -- business --push   # die letzte Beta wird v<version>: Bundle, Image latest, Core in der privaten Organisation - für Business
+npm run release -- community --push  # v<version> 14 Tage später ins öffentliche Repository, danach der Core allein
+npm run release -- core --push       # nur den Core nachholen: Business (privat) und Community (websuite-io)
 ```
+
+Mit `--security` gilt das Release als **Sicherheitsupdate** (Text „Sicherheitsupdate“ am Release). Daran
+entscheidet ein Business-Produktivserver nachts, ob seine Einstellung für Sicherheits- oder für
+Funktionsupdates gilt (direkt oder über den Testserver,
+[Editionen](../roadmap/v1-3/editionen.md#vom-testserver-in-die-produktion-entschieden-7112026)).
+
+Alpha-Stände gibt es nur, solange die Version in `core/core.json` noch keine Beta hat; sie sind rein intern
+und kommen nur aus dem Repository. Betas bekommen Kunden über den Lizenzserver, und nur der Server, der sich
+dort mit der Rolle **Test** gemeldet hat ([vier Stränge](../roadmap/v1-3/kanaele.md#vier-stränge-entschieden-7112026)).
 
 **Auf dem Server** führt `modulstack-update --channel` aus, was die App will: neueste Version des
 Kanals bestimmen (`core/backend/platform/channels.py`, für root das Programm `modulstack-update-tool`); ist sie nicht neuer als die laufende,
@@ -123,10 +135,11 @@ eine gescheiterte Version nicht noch einmal versucht, aus der App schon.
 | Was | Wo |
 |---|---|
 | Wunsch der App (Kanal, automatisch) | `/var/lib/modulstack/data/update.json` |
+| Kanal des letzten Updates (Vorgabe ohne Wunsch der App) | `MODULSTACK_UPDATE_CHANNEL` in der Einstellungsdatei – `alpha`, `business` oder `community`; die alten Namen `beta` und `release` gelten weiter |
 | Auftrag der App | `/var/lib/modulstack/data/update-request` → `modulstack-update-request.path` |
 | nachts | `modulstack-update-auto.timer` (3:30–4:00); wartet, solange `hold` in `update.json` steht (ein Modul lässt die neue Version nicht zu); danach die Module (`store.updates.nightly`, 4:15–5:45) |
 | Stand und Protokoll (root, für die App lesbar) | `/var/lib/modulstack-update/status.json`, `update.log` |
-| Kanal-Regel und Node für root | `/usr/local/lib/modulstack/channels.py`, `node.sh` |
+| Kanal-Regel, Node und vertraute Schlüssel für root | `/usr/local/lib/modulstack/channels.py`, `node.sh`, `allowed_signers` |
 | Programm des Update-Dienstes (Rust): Kanal-Regel, Auftrag der App und Stand lesen und schreiben | `/usr/local/lib/modulstack/modulstack-update-tool` – von `install.sh --prebuilt` aus dem Paket (`native/`); fehlt es oder steht `MODULSTACK_NATIVE=0` in der Einstellungsdatei, nimmt `modulstack-update` Python |
 | Module aus dem Store | `/var/lib/modulstack/data/packages/` — nach jedem Core-Update wieder eingespielt, wenn neuer als im Core; dann baut der Server die Oberfläche neu |
 
@@ -134,6 +147,26 @@ Die App darf kein `sudo` (seit 22.10.2026 auch nicht mehr für den Neustart); si
 Werte. Die Units schreibt `modulstack-update --setup-units` selbst (`install.sh` ruft es auf), nicht
 aus dem Baum des Dienstes. `MODULSTACK_PACKAGE_URL` in der Einstellungsdatei ersetzt die Adresse
 der Pakete (`<adresse>/<tag>/websuite-prebuilt.tar.gz`), etwa für einen Spiegel.
+
+## Releases signieren
+
+Paket und Code einer Version tragen eine **Signatur des Herstellers** (SSH, Zweck `websuite-release`). So
+reicht es nicht, den Server zu übernehmen, auf dem die Pakete liegen: ein fremdes Paket hätte keine
+gültige Signatur.
+
+- **Einschalten** (einmal, beim Hersteller): einen Schlüssel anlegen
+  (`ssh-keygen -t ed25519 -f ~/.ssh/modulstack-release`) und den öffentlichen Teil in
+  `core/keys/allowed_signers` eintragen:
+  `release namespaces="modulstack-katalog,websuite-release" ssh-ed25519 AAAA…`. Ab dann signiert
+  `npm run release` Paket und Bundle (Schlüssel aus `MODULSTACK_SIGNING_KEY`, Vorgabe
+  `~/.ssh/modulstack-release`) und bricht ohne Schlüssel ab, bevor ein Tag gesetzt wird. Jede Signatur
+  wird gleich gegen die Liste geprüft. Community übernimmt die Signatur der Beta.
+- **Auf dem Server** prüft `modulstack-update` gegen eine **root-eigene Kopie** der Liste
+  (`/usr/local/lib/modulstack/allowed_signers`, von `install.sh`). Nennt sie einen Schlüssel für
+  `websuite-release`, ist die Signatur Pflicht – geprüft als Dienst-Benutzer und **vor dem Entpacken**;
+  fehlt sie oder passt sie nicht, ändert sich nichts. Über den Lizenzserver kommt die Signatur mit
+  (`/v1/download`). Ohne Kopie (ältere Installation) wird nicht geprüft; der Hinweis nach dem Update nennt
+  den Befehl zum Übernehmen – still übernommen wird sie nie.
 
 ## Aktualisieren und entfernen
 

@@ -7,9 +7,9 @@
 <script lang="ts">
   import type { WidgetProps } from '#core/shell/widgets.ts';
   import { language, t } from '#core/i18n/i18n.svelte.ts';
-  import Hint from '#core/design/Hint.svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { ScrollArea } from '#core/design/ui/scroll-area/index.ts';
+  import Hint from '#design/Hint.svelte';
+  import { Button } from '#design/ui/button/index.ts';
+  import { ScrollArea } from '#design/ui/scroll-area/index.ts';
   import { currentUser } from '#core/auth/auth.ts';
   import { CONNECTIONS_HREF, WidgetNotice } from '#modules/dashboard/public/index.ts';
   import { ChevronLeft, ChevronRight } from '@lucide/svelte';

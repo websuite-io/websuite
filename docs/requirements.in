@@ -1,0 +1,5 @@
+# Was die Doku baut (MkDocs) - die festgelegten Fassungen mit Hashes stehen in requirements.txt daneben, erzeugt
+# mit `npm run pip:lock` (pip-compile --generate-hashes). Nur hier aendern, dann neu erzeugen.
+mkdocs==1.6.1
+mkdocs-material==9.7.7
+mdx_truly_sane_lists==1.3

@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { Button } from '#core/design/ui/button/index.ts';
-  import PillButton from '#core/design/PillButton.svelte';
-  import SelectionPill from '#core/design/SelectionPill.svelte';
-  import { Input } from '#core/design/ui/input/index.ts';
-  import { Textarea } from '#core/design/ui/textarea/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import PillButton from '#design/PillButton.svelte';
+  import SelectionPill from '#design/SelectionPill.svelte';
+  import { Input } from '#design/ui/input/index.ts';
+  import { Textarea } from '#design/ui/textarea/index.ts';
   import { toast } from 'svelte-sonner';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import Contributions from '#core/shell/Contributions.svelte';

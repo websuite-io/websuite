@@ -16,7 +16,7 @@
 #      Datenbank nach /var/backups/websuite (stop_additional_services.sh) - PostgreSQL haelt
 #      Libre Workspace nicht an, eine Kopie der laufenden Dateien waere nicht verlaesslich.
 # `--prebuilt DIR` reicht die fertige Oberflaeche an install.sh durch (DIR/app, DIR/docs) - auf dem
-# Server wird dann nichts gebaut. `--channel beta|alpha|release` reicht den Kanal durch.
+# Server wird dann nichts gebaut. `--channel community|business|beta|alpha` reicht den Kanal durch.
 # `--lang de|en`: Sprache im Terminal (sonst MODULSTACK_LANG von get.sh, sonst die Shell), reicht
 # sie an install.sh weiter. `--ext-port N`: Port der Erweiterung, wenn 11124 belegt ist (wird gemerkt). Ein zweiter Aufruf aktualisiert und behaelt Client, Schluessel
 # und Daten.
@@ -80,7 +80,8 @@ TLS=()
 
 say "WebSuite $(m unter at) $PUBLIC"
 bash "$WORK/src/core/deploy/linux/install.sh" --source "$SOURCE" --branch "$BRANCH" --address "$ADDRESS" \
-  --caddyfile /etc/caddy/Caddyfile "${TLS[@]}" "${PREBUILT[@]}" "${CHANNEL[@]}"
+  --caddyfile /etc/caddy/Caddyfile "${TLS[@]}" "${PREBUILT[@]}" "${CHANNEL[@]}" \
+  --frame-ancestors "https://$DOMAIN https://*.$DOMAIN"
 # Die Adresse, die die Installation wirklich eingetragen hat (sie nimmt die IP des Servers).
 PUBLIC="$(sed -n 's/^MODULSTACK_PUBLIC_URL="\(.*\)"$/\1/p' "$ENVFILE")"
 

@@ -37,6 +37,7 @@ den Start ab — lieber laut als ein falsches Logo.
 | Was | Wo |
 |---|---|
 | `BRAND.name`, `BRAND.icon`, `BRAND.iconDark`, `BRAND.logoLight`, `BRAND.logoDark` | `core/frontend/design/brand/brand.ts` (Modul `virtual:brand`) |
+| `BRAND.legal` — welche Rechtstexte das Produkt unter `legal` nennt (`terms`, `trademarks`, `commercial`); die Lizenzseite zeigt nur diese, den Punkt zur Marke nur mit `trademarks` | `core/frontend/platform/license/summary.ts` |
 | `{brand}` in jedem Text | `t()` setzt es selbst ein (`core/frontend/i18n/i18n.svelte.ts`) |
 | Titel vor dem ersten Zeichnen, Name auf dem Startbildschirm | `%sveltekit.env.PUBLIC_BRAND_NAME%` in `src/app.html` |
 | `/favicon.png`, `/apple-touch-icon.png`, `/icon-192.png`, `/icon-512.png`, `/manifest.webmanifest` | beim Entwickeln ausgeliefert, beim Bauen geschrieben |

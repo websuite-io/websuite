@@ -44,6 +44,14 @@ export function register(): void {
       spec: crmSettingsSpec,
       component: CrmSettingsTab
     },
+    // Erste Schritte (Core 1.3.8, Onboarding): erledigt, sobald das Konto selbst etwas angelegt hat
+    // (`register_onboarding_check` in apps.py); anlegen lässt sich auch üben.
+    onboarding: [
+      { id: 'crm.organisation-anlegen', target: 'crm.neu', title: 'crm.onboarding.organization', hint: 'crm.onboarding.organization.hint', href: '/crm', practice: true, order: 10 },
+      { id: 'crm.kontakt-anlegen', title: 'crm.onboarding.contact', hint: 'crm.onboarding.contact.hint', href: '/crm', practice: true, order: 20 },
+      { id: 'crm.wiedervorlage-anlegen', title: 'crm.onboarding.followup', hint: 'crm.onboarding.followup.hint', href: '/crm/wiedervorlagen', practice: true, order: 30 },
+      { id: 'crm.einstellungen', title: 'crm.onboarding.settings', hint: 'crm.onboarding.settings.hint', href: '/crm/einstellungen', admin: true, manual: true, order: 40 }
+    ],
     widgets: [
       {
         type: 'crm.leads',

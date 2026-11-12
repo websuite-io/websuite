@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Hint from '#core/design/Hint.svelte';
+  import Hint from '#design/Hint.svelte';
   import { t, language } from '#core/i18n/i18n.svelte.ts';
   import { statusColor, statusLabelKey } from '../lib/status';
   import type { Site } from '../types';

@@ -1,10 +1,10 @@
 <script lang="ts">
   import { Database } from '@lucide/svelte';
-  import { Badge } from '#core/design/ui/badge/index.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
-  import * as Sheet from '#core/design/ui/sheet/index.ts';
-  import Hint from '#core/design/Hint.svelte';
+  import { Badge } from '#design/ui/badge/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
+  import * as Sheet from '#design/ui/sheet/index.ts';
+  import Hint from '#design/Hint.svelte';
   import { language, t } from '#core/i18n/i18n.svelte.ts';
   import { loadModuleData, type ModuleData } from '#core/api/modules.ts';
 

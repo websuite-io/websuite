@@ -12,15 +12,13 @@ Anhänge an Tickets - hochladen, prüfen, ausliefern, aufräumen.
 
 from __future__ import annotations
 
-import os
-from urllib.parse import quote
 
-from django.conf import settings
 from django.core.files.base import ContentFile
 from django.db import transaction
 from django.db.models.signals import post_delete
 from django.dispatch import receiver
-from django.http import FileResponse, HttpResponse
+
+from core.backend.platform import files
 
 from .models import Ticket, TicketAttachment, TicketEvent
 from core.backend.i18n import tr
@@ -30,16 +28,6 @@ MAX_BYTES = 20 * 1024 * 1024
 MAX_FILES = 10
 #: So viel darf eine Anfrage mit Anhängen tragen - geprüft, bevor Django sie liest.
 MAX_REQUEST_BYTES = MAX_BYTES * MAX_FILES
-INTERNAL_PREFIX = "/protected-media/"
-
-#: Was der Browser anzeigen darf - erkannt an den ersten Bytes.
-SHOWN = (
-    (b"\x89PNG\r\n\x1a\n", "image/png"),
-    (b"\xff\xd8\xff", "image/jpeg"),
-    (b"GIF87a", "image/gif"),
-    (b"GIF89a", "image/gif"),
-    (b"%PDF-", "application/pdf"),
-)
 
 
 class AttachmentError(ValueError):
@@ -47,12 +35,8 @@ class AttachmentError(ValueError):
 
 
 def detect(head: bytes) -> str:
-    for magic, kind in SHOWN:
-        if head.startswith(magic):
-            return kind
-    if head[:4] == b"RIFF" and head[8:12] == b"WEBP":
-        return "image/webp"
-    return "application/octet-stream"
+    """Der Typ am Inhalt - der Baustein des Core (`platform/files.py`)."""
+    return files.detect(head)
 
 
 def store(ticket: Ticket, event: TicketEvent, uploaded, user, *, source: str = "", external_id: str = "") -> TicketAttachment:
@@ -66,7 +50,7 @@ def store(ticket: Ticket, event: TicketEvent, uploaded, user, *, source: str = "
         raise AttachmentError(tr("Die Datei ist zu gross (höchstens {mb} MB).", mb=MAX_BYTES // (1024 * 1024)))
     if not data:
         raise AttachmentError(tr("Die Datei ist leer."))
-    name = os.path.basename(getattr(uploaded, "name", "") or "datei")[:255] or "datei"
+    name = files.safe_name(getattr(uploaded, "name", ""))
     attachment = TicketAttachment(
         user=user if getattr(user, "is_authenticated", False) else None, ticket=ticket, event=event,
         name=name, size=len(data), content_type=detect(data[:16]), source=source, external_id=external_id,
@@ -84,20 +68,7 @@ def attachment_out(attachment: TicketAttachment, url: str) -> dict:
 
 def serve(attachment: TicketAttachment, *, download: bool = False):
     """Die Datei - angezeigt, wenn sie ein Bild oder PDF ist und nicht `download`, sonst als Download."""
-    inline = not download and attachment.content_type != "application/octet-stream"
-    disposition = f"{'inline' if inline else 'attachment'}; filename*=UTF-8''{quote(attachment.name)}"
-    if getattr(settings, "USE_X_ACCEL_REDIRECT", False):
-        response = HttpResponse(status=200)
-        response["X-Accel-Redirect"] = INTERNAL_PREFIX + attachment.file.name
-    else:
-        response = FileResponse(attachment.file.open("rb"))
-    response["Content-Type"] = attachment.content_type
-    response["Content-Disposition"] = disposition
-    response["X-Content-Type-Options"] = "nosniff"
-    # Ein Anhang ist nie eine Seite der WebSuite - auch wenn ein Browser ihn doch als HTML naehme.
-    response["Content-Security-Policy"] = "sandbox"
-    response["Cache-Control"] = "private, max-age=3600"
-    return response
+    return files.serve(attachment.file, attachment.name, attachment.content_type, download=download)
 
 
 @receiver(post_delete, sender=TicketAttachment, dispatch_uid="tickets_attachment_file")

@@ -47,9 +47,41 @@ def formular(db):
     return FormHook.objects.create(name="Kontakt Webseite", user=chefin, lead_source="Webseite")
 
 
+class Antwort:
+    """Die Antwort des Webhooks - und, fuer die Tests, was `receive` intern ergab (die Antwort nennt keine Kennungen)."""
+
+    def __init__(self, response, result):
+        self.response, self.result = response, result
+        self.status_code, self.content = response.status_code, response.content
+
+    def json(self):
+        return self.result if self.result is not None else self.response.json()
+
+
 def senden(client, form, payload, **headers):
-    body = json.dumps(payload).encode()
-    return client.post(f"/api/kampagnen/hook/{form.token}", data=body, content_type="application/json", **headers)
+    from . import api
+
+    gesehen = {}
+    original = api.receive
+
+    def mitlesen(*args, **kwargs):
+        gesehen["ergebnis"] = original(*args, **kwargs)
+        return gesehen["ergebnis"]
+
+    api.receive = mitlesen
+    try:
+        body = json.dumps(payload).encode()
+        response = client.post(f"/api/kampagnen/hook/{form.token}", data=body, content_type="application/json", **headers)
+    finally:
+        api.receive = original
+    return Antwort(response, gesehen.get("ergebnis"))
+
+
+def test_antwort_des_webhooks_nennt_keine_kennungen(client, formular):
+    """Wer die Adresse kennt, erfaehrt aus der Antwort nicht, ob eine Adresse schon Kunde ist."""
+    body = json.dumps(EINSENDUNG).encode()
+    antwort = client.post(f"/api/kampagnen/hook/{formular.token}", data=body, content_type="application/json")
+    assert antwort.status_code == 200 and antwort.json() == {"ok": True}
 
 
 def test_felder_rollen_und_herkunft_lesen():
@@ -326,3 +358,22 @@ def test_uebersicht_ohne_besucherquelle(admin, monkeypatch):
     monkeypatch.setattr(visitors, "_SOURCE", {})
     daten = admin.get("/api/kampagnen/overview?days=30").json()
     assert daten["umami"] is False and daten["totals"]["visitors"] == 0
+
+
+@pytest.mark.parametrize("mit_geheimnis", [False, True])
+def test_einsendungen_sind_gebremst(client, formular, monkeypatch, mit_geheimnis):
+    """
+    Ein oeffentliches Formular darf nicht beliebig viele Leads (und daran haengende Mails der Automationen) ausloesen:
+    je Formular und Stunde begrenzt - auch signiert, denn OpnForm signiert jede Einsendung eines Besuchers.
+    """
+    from . import api
+
+    monkeypatch.setattr(api, "HOOK_LIMIT_PER_FORM", 2)
+    if mit_geheimnis:
+        formular.secret = "streng-geheim"
+        formular.save()
+    body = json.dumps(EINSENDUNG).encode()
+    headers = {"HTTP_X_WEBHOOK_SIGNATURE": "sha256=" + hmac.new(b"streng-geheim", body, hashlib.sha256).hexdigest()}
+    antworten = [client.post(f"/api/kampagnen/hook/{formular.token}", data=body, content_type="application/json",
+                             **(headers if mit_geheimnis else {})).status_code for _ in range(3)]
+    assert antworten == [200, 200, 429]

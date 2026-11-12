@@ -89,6 +89,9 @@ derselben `module.json` wie ein eingebautes Modul, dazu:
 - **`npm_dependencies`** — die npm-Pakete, die das Modul importiert. Mitgebracht werden sie
   nicht: der Core muss sie in `package.json` haben (so wie Python-Pakete auch). Die
   Schichtprüfung (`npm run check`) meldet jeden Import, der hier fehlt.
+- **`python_dependencies`** (Core 1.3.8) — die Python-Pakete, die das Modul importiert, etwa `["nh3"]` bei Mail.
+  Ebenso nicht mitgebracht: der Server muss sie haben (`core/backend/requirements.txt`), sonst lehnt der
+  Installer das Modul ab. Ein Paket aus fremder Quelle installiert der Server nie von selbst.
 - **`never_embedded`** (Core 1.3.8) — Seiten, die nie im Rahmen einer fremden Seite laufen dürfen
   (Clickjacking), etwa `["/kundenportal"]` für ein Portal, das ins Internet geht. Nur Pfade des Moduls
   (`/<name>` oder darunter); `core/deploy/linux/install.sh` schreibt daraus die Regel in den

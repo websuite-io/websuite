@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Box, Plus } from '@lucide/svelte';
-  import * as DropdownMenu from '#core/design/ui/dropdown-menu/index.ts';
-  import { buttonVariants } from '#core/design/ui/button/index.ts';
+  import * as DropdownMenu from '#design/ui/dropdown-menu/index.ts';
+  import { buttonVariants } from '#design/ui/button/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { loadTypes, type AssetType } from './api.svelte';
 

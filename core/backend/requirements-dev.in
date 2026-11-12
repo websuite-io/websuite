@@ -1,0 +1,5 @@
+# Nur zum Entwickeln und Pruefen - nie auf dem Server. Mit denselben Fassungen wie der Server (-c).
+-c requirements.txt
+pytest==9.1.1
+pytest-django==4.14.0
+pip-tools

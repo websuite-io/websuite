@@ -1,13 +1,13 @@
 {
 	"$schema": "https://shadcn-svelte.com/schema.json",
 	"tailwind": {
-		"css": "core/frontend/design/app.css",
+		"css": "core/designs/standard/app.css",
 		"baseColor": "neutral"
 	},
 	"aliases": {
 		"components": "#core/design",
 		"utils": "#core/design/utils",
-		"ui": "#core/design/ui",
+		"ui": "#design/ui",
 		"hooks": "#core/design",
 		"lib": "#core/design"
 	},

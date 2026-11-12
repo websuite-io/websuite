@@ -5,8 +5,8 @@
     type Node, type Edge, type NodeTypes, type EdgeTypes, type Connection
   } from '@xyflow/svelte';
   import '@xyflow/svelte/dist/style.css';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import Hint from '#core/design/Hint.svelte';
+  import { Button } from '#design/ui/button/index.ts';
+  import Hint from '#design/Hint.svelte';
   import { theme } from '#core/design/theme.ts';
   import { Plus, Flag, MessageSquareWarning, Link2, LayoutGrid, GitMerge, GitBranch, Info } from '@lucide/svelte';
   import { sectionName, type ScriptSection, type ScriptBranch, type ScriptOpenAnswer } from '#modules/scripts/frontend/types.ts';

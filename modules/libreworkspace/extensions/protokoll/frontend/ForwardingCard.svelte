@@ -1,9 +1,9 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import Hint from '#core/design/Hint.svelte';
-  import InfoHint from '#core/design/InfoHint.svelte';
-  import { Progress } from '#core/design/ui/progress/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
+  import Hint from '#design/Hint.svelte';
+  import InfoHint from '#design/InfoHint.svelte';
+  import { Progress } from '#design/ui/progress/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
   import { language, t } from '#core/i18n/i18n.svelte.ts';
   import { STATE_DOT, ago, bufferPercent, formatSize, loadForwarding, type Forwarding } from './forwarding';
 

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { FlaskConical } from '@lucide/svelte';
-  import Hint from '#core/design/Hint.svelte';
+  import Hint from '#design/Hint.svelte';
   import { currentUser } from '#core/auth/auth.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { getInfo } from '../api';

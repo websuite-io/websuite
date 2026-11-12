@@ -1,7 +1,7 @@
 <script lang="ts">
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { CircleCheck, CircleX, Clock, LoaderCircle } from '@lucide/svelte';
-  import * as Attachment from '#core/design/ui/attachment/index.ts';
+  import * as Attachment from '#design/ui/attachment/index.ts';
   import type { TaskSummary } from '#modules/libreworkspace/frontend/ws/api/client.ts';
   import { openTaskCenter, taskStore } from '#modules/libreworkspace/frontend/ws/tasks.svelte.ts';
   import { appIconUrl } from '../lib/api';

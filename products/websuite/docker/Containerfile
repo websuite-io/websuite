@@ -15,7 +15,11 @@
 #           Oberflaeche neu, wenn er ein Modul installiert.
 #
 # Laeuft als `websuite` (UID 1000). Daten liegen in /data (Volume), der Code in /app.
+#
+# Ein anderes Produkt auf demselben Core (`products/<name>/`): `--build-arg PRODUCT=<name>` - Oberflaeche, Doku
+# (wenn es eine `mkdocs.yml` hat) und Laufzeit nehmen dann dessen Module.
 
+ARG PRODUCT=websuite
 ARG PYTHON_VERSION=3.14
 ARG NODE_VERSION=24
 ARG CADDY_VERSION=2.11
@@ -23,6 +27,8 @@ ARG RUST_VERSION=1.99
 
 # --- Oberflaeche ----------------------------------------------------------------------------
 FROM node:${NODE_VERSION}-bookworm-slim AS ui
+ARG PRODUCT
+ENV VITE_MODULSTACK_PRODUCT=${PRODUCT}
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund --loglevel=error
@@ -31,17 +37,21 @@ RUN npm run build --silent && test -f build/app/index.html
 
 # --- Doku -----------------------------------------------------------------------------------
 FROM python:${PYTHON_VERSION}-slim AS docs
+ARG PRODUCT
 WORKDIR /app
 COPY docs/requirements.txt docs/requirements.txt
-RUN pip install --no-cache-dir -q -r docs/requirements.txt
+RUN pip install --no-cache-dir -q --require-hashes -r docs/requirements.txt
 COPY . .
-RUN mkdocs build -q -f products/websuite/mkdocs.yml -d /out/docs
+# Ein Produkt ohne eigene Doku bekommt eine leere - die App „Doku“ hat es dann nicht.
+RUN if [ -f "products/${PRODUCT}/mkdocs.yml" ]; then mkdocs build -q -f "products/${PRODUCT}/mkdocs.yml" -d /out/docs; \
+    else mkdir -p /out/docs; fi
 
 # --- Rust-Teil des Core (Plan: docs/roadmap/v1-3-10/rust.md) --------------------------------
 # Gebaut fuer die Plattform des Images (amd64 oder arm64, auch mit `docker buildx --platform`).
 FROM rust:${RUST_VERSION}-slim-bookworm AS rust
 FROM python:${PYTHON_VERSION}-slim AS native
-RUN apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev \
+RUN sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list.d/debian.sources \
+ && apt-get update --error-on=any -o Acquire::Retries=5 && apt-get install -y --no-install-recommends gcc libc6-dev \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=rust /usr/local/cargo /usr/local/cargo
 COPY --from=rust /usr/local/rustup /usr/local/rustup
@@ -61,6 +71,7 @@ RUN npm install -g --no-audit --no-fund --loglevel=error npm@11
 
 # --- Das Image ------------------------------------------------------------------------------
 FROM python:${PYTHON_VERSION}-slim AS final
+ARG PRODUCT
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -73,7 +84,13 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     XDG_DATA_HOME=/tmp/caddy-data
 
 # tzdata: Zeitzonen (Automationen rechnen in Europe/Berlin), slim bringt sie nicht mit.
-RUN apt-get update -qq \
+# upgrade: die Sicherheitsupdates von Debian, auch wenn das Basis-Image sie noch nicht hat (v1.3.2: zlib1g mit
+# CVE-2026-85091, Trivy brach das Release ab). --error-on=any: scheitert das Laden der Paketlisten (das Netz von
+# Docker setzte am Mac aus), bricht der Build ab - sonst fand upgrade still nichts und das Image blieb alt.
+# Die Quellen über https: Port 80 setzte dabei aus, https nicht.
+RUN sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list.d/debian.sources \
+ && apt-get update -qq --error-on=any -o Acquire::Retries=5 \
+ && apt-get upgrade -y -qq --no-install-recommends \
  && apt-get install -y -qq --no-install-recommends tzdata ca-certificates \
  && rm -rf /var/lib/apt/lists/* \
  && groupadd --gid 1000 websuite \
@@ -93,7 +110,7 @@ COPY core/backend/requirements.txt /tmp/requirements.txt
 RUN /usr/local/bin/python -m pip install -q --no-cache-dir --upgrade pip \
  && /usr/local/bin/python -m venv /opt/venv \
  && /opt/venv/bin/python -m pip install -q --no-cache-dir --upgrade pip \
- && /opt/venv/bin/python -m pip install -q --no-cache-dir -r /tmp/requirements.txt && rm /tmp/requirements.txt
+ && /opt/venv/bin/python -m pip install -q --no-cache-dir --require-hashes -r /tmp/requirements.txt && rm /tmp/requirements.txt
 # Der Rust-Teil des Core - ohne ihn liefe der Core in Python weiter (`core.backend.native`).
 COPY --from=native /out/native /tmp/native
 RUN pip install -q --no-deps /tmp/native/*.whl && rm -rf /tmp/native
@@ -106,7 +123,7 @@ COPY --chown=1000:1000 --from=ui /app/build/app /app/build/app
 COPY --chown=1000:1000 --from=docs /out/docs /app/build/docs
 
 # Djangos eigene Dateien (nur /admin) - einmal beim Bau, nicht bei jedem Start.
-RUN MODULSTACK_DATA_DIR=/tmp/build-data MODULSTACK_STATIC_ROOT=/app/build/static \
+RUN MODULSTACK_DATA_DIR=/tmp/build-data MODULSTACK_STATIC_ROOT=/app/build/static MODULSTACK_PRODUCT=${PRODUCT} \
     python core/backend/manage.py collectstatic --no-input -v 0 \
  && rm -rf /tmp/build-data \
  && chown -R 1000:1000 /app/build/static \
@@ -122,7 +139,7 @@ ENV MODULSTACK_ROOT=/app \
     MODULSTACK_DATA_DIR=/data \
     MODULSTACK_STATIC_ROOT=/app/build/static \
     MODULSTACK_DOCS_DIR=/app/build/docs \
-    MODULSTACK_PRODUCT=websuite
+    MODULSTACK_PRODUCT=${PRODUCT}
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5m --retries=3 \
   CMD ["/app/products/websuite/docker/entrypoint.sh", "health"]

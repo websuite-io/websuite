@@ -33,6 +33,8 @@ const UMLAUT = /[äöüÄÖÜß]/;
 const HUMAN_ATTRS = /\b(title|placeholder|aria-label|alt|label)="([^"{}]*)"/g;
 
 function walk(dir, out = []) {
+  // `modules/` fehlt in der Kopie des Core.
+  if (!existsSync(dir)) return out;
   for (const name of readdirSync(dir)) {
     if (name === 'node_modules' || name.startsWith('.') || name === '__pycache__') continue;
     const path = join(dir, name);
@@ -43,7 +45,11 @@ function walk(dir, out = []) {
   return out;
 }
 
-const files = [...walk(join(ROOT, 'core')), ...walk(join(ROOT, 'modules'))].filter(
+// Mit den Designs der Produkte (`products/<p>/designs/`, Core 1.3.12) - auch dort jeder Text über `t()`.
+const productDesigns = readdirSync(join(ROOT, 'products'))
+  .map((p) => join(ROOT, 'products', p, 'designs'))
+  .filter((d) => existsSync(d));
+const files = [...walk(join(ROOT, 'core')), ...walk(join(ROOT, 'modules')), ...productDesigns.flatMap((d) => walk(d))].filter(
   (f) => !only.length || only.some((o) => relative(ROOT, f).startsWith(o))
 );
 const problems = [];

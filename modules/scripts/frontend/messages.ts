@@ -7,6 +7,10 @@
  * `npm run check` (`core/tools/check-i18n.mjs`), der auch feste Texte im Markup meldet.
  */
 export const de = {
+  'scripts.onboarding.script': 'Ein Skript anlegen',
+  'scripts.onboarding.script.hint': 'Ein Gesprächsleitfaden – „Neu“ oder aus einer Datei importieren',
+  'scripts.onboarding.settings': 'Die Einstellungen der Skripte ansehen',
+  'scripts.onboarding.settings.hint': 'Üben, Aufnahmen und Erweiterungen wie Word oder Whisper',
   'scripts.widget.due.today': 'Heute dran',
   'scripts.widget.due.done': 'Erledigt',
   'scripts.outcome.label': 'Bedeutung beim Anruf',
@@ -719,6 +723,10 @@ export const de = {
 };
 
 export const en: Record<keyof typeof de, string> = {
+  'scripts.onboarding.script': 'Create a script',
+  'scripts.onboarding.script.hint': 'A call guide – “New” or import from a file',
+  'scripts.onboarding.settings': 'Look at the script settings',
+  'scripts.onboarding.settings.hint': 'Practice, recordings and extensions such as Word or Whisper',
   'scripts.widget.due.today': 'Due today',
   'scripts.widget.due.done': 'Done',
   'scripts.outcome.label': 'Meaning on a call',

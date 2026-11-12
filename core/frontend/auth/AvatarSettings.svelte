@@ -1,6 +1,6 @@
 <script lang="ts">
   import { toast } from 'svelte-sonner';
-  import { Button } from '#core/design/ui/button/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
   import SettingsSection from '#core/platform/SettingsSection.svelte';
   import { removeAvatar, uploadAvatar } from '#core/api/avatar.ts';
   import { currentUser } from '#core/auth/auth.ts';

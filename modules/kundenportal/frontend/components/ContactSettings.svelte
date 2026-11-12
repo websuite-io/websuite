@@ -6,10 +6,10 @@
 -->
 <script lang="ts">
   import { toast } from 'svelte-sonner';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
-  import { Switch } from '#core/design/ui/switch/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
+  import { Switch } from '#design/ui/switch/index.ts';
   import SettingsSection from '#core/platform/SettingsSection.svelte';
   import CompanyField from '#core/shell/CompanyField.svelte';
   import { t } from '#core/i18n/i18n.svelte.ts';

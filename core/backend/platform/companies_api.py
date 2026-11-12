@@ -110,7 +110,7 @@ def clean_members(raw) -> list:
         if isinstance(item, bool) or not isinstance(item, (int, str)) or not str(item).isdigit():
             raise HttpError(400, tr("{key} ist eine Liste von Konten.", key="members"))
         ids.add(int(item))
-    found = set(get_user_model().objects.filter(pk__in=ids, portal_account__isnull=True)
+    found = set(get_user_model().objects.filter(pk__in=ids, portal_account__isnull=True, service_account__isnull=True)
                 .values_list("pk", flat=True))
     if found != ids:
         raise HttpError(400, tr("Diese Konten gibt es nicht."))
@@ -121,7 +121,9 @@ def admin_list() -> dict:
     """Alle Unternehmen - und zum Zuordnen die Konten des Teams (ohne Kunden) und die Gruppen."""
     from django.contrib.auth.models import Group
 
-    team = get_user_model().objects.filter(is_active=True, portal_account__isnull=True).order_by("username")
+    # Ohne Kunden und ohne Dienstkonten - die gehoeren allen Unternehmen (Core 1.3.8).
+    team = (get_user_model().objects.filter(is_active=True, portal_account__isnull=True, service_account__isnull=True)
+            .order_by("username"))
     return {
         "companies": [companies.describe(c, admin=True) for c in Company.objects.prefetch_related("members")],
         "accounts": [{"id": str(u.pk), "username": u.get_username(), "is_staff": bool(u.is_staff)} for u in team],

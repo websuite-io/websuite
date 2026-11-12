@@ -26,8 +26,19 @@ export interface EditionStatus {
   source: 'file' | 'env' | null;
   key_hint: string;
   /** Warum ein vorhandener Schlüssel nicht gilt: `invalid`, `expired`, `no_verifier`. */
-  reason: 'invalid' | 'expired' | 'no_verifier' | null;
+  /** Warum ein vorhandener Schlüssel nicht gilt - offline oder vom Lizenzserver (`grace_over`: zu lange nicht erreichbar). */
+  reason: 'invalid' | 'expired' | 'no_verifier' | 'unknown' | 'revoked' | 'servers_max' | 'grace_over' | null;
   server_id: string | null;
+  /** Die letzte Antwort des Lizenzservers - `null`, solange keiner eingerichtet ist. */
+  online: { state: 'ok' | 'unreachable' | 'unknown' | 'revoked' | 'expired' | 'servers_max'; checked_at: string | null } | null;
+  /** Nur Community: Business hat schon eine neuere Version - wann kommt sie hierher (14 Tage später)? */
+  business_ahead: {
+    version: string;
+    security: boolean;
+    business_since_days: number;
+    community_in_days: number;
+    community_at: string;
+  } | null;
 }
 
 async function parse(response: Response): Promise<EditionStatus> {
@@ -49,6 +60,16 @@ export async function saveEdition(body: { key?: string; role?: EditionRole }): P
       body: JSON.stringify(body)
     })
   );
+}
+
+/** Diesen Server beim Lizenzserver abmelden (Umzug) - danach Community. Verlangt eine frische Anmeldung. */
+export async function releaseServer(): Promise<EditionStatus> {
+  return parse(await apiFetch('/api/edition/release', { method: 'POST', headers: { 'X-CSRFToken': csrfToken() } }));
+}
+
+/** Den Lizenzserver jetzt fragen - ändert nichts am Schlüssel. */
+export async function checkEdition(): Promise<EditionStatus> {
+  return parse(await apiFetch('/api/edition/check', { method: 'POST', headers: { 'X-CSRFToken': csrfToken() } }));
 }
 
 export async function removeEditionKey(): Promise<EditionStatus> {

@@ -163,10 +163,13 @@ def serve(request, path: str):
     if row is None:
         row = take_or_404(request.user, path)
 
+    # Der Typ kommt vom Browser, der hochlud: nur Ton und Bild als solche, alles andere als Download.
+    kind = row.mime_type if (row.mime_type or "").split("/", 1)[0] in ("audio", "video", "image") \
+        and "svg" not in (row.mime_type or "") else "application/octet-stream"
     if getattr(settings, "USE_X_ACCEL_REDIRECT", False):
         response = HttpResponse(status=200)
         response["X-Accel-Redirect"] = INTERNAL_PREFIX + row.file.name
-        response["Content-Type"] = row.mime_type or "application/octet-stream"
+        response["Content-Type"] = kind
         response["X-Content-Type-Options"] = "nosniff"
         response["Content-Security-Policy"] = "sandbox"
         return response
@@ -174,10 +177,7 @@ def serve(request, path: str):
     full = Path(settings.MEDIA_ROOT) / row.file.name
     if not full.exists():
         raise HttpError(404, tr("Datei fehlt auf der Platte."))
-    response = FileResponse(
-        open(full, "rb"),
-        content_type=row.mime_type or "application/octet-stream",
-    )
+    response = FileResponse(open(full, "rb"), content_type=kind)
     # Der Typ kommt vom Browser, der hochlud - eine Datei fuehrt nie Skript aus.
     response["X-Content-Type-Options"] = "nosniff"
     response["Content-Security-Policy"] = "sandbox"

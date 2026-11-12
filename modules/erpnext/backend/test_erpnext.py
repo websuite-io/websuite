@@ -392,3 +392,32 @@ def test_fehler_aus_frappe_ohne_interna(admin, zwei, erp, monkeypatch):
     antwort = put(admin, f"/api/erpnext/companies/{drei.pk}", {"create": {}})
     assert antwort.status_code == 502
     assert "Kontenrahmen" in antwort.json()["detail"] and "/home" not in antwort.json()["detail"]
+
+
+def test_werkzeuge_fuer_ki_und_mcp_lesen_wie_die_app(admin, zwei):
+    """`erpnext_invoices`/`erpnext_open_items`: dieselben Grenzen wie die App - Recht, Unternehmen, Organisation."""
+    from core.backend.database.companies import selecting
+    from core.backend.platform import local_tools
+    from core.backend.registry import MCP_TOOLS
+
+    sync.run()
+    chefin = get_user_model().objects.get(username="chefin")
+    acme = zwei["acme"]
+    assert {"erpnext_invoices", "erpnext_open_items"} <= {t.name for t in local_tools.usable(chefin, writes=False)}
+
+    def lauf(name, arguments, user=chefin):
+        answer = local_tools.run(user, MCP_TOOLS[name], arguments, via="mcp")
+        return answer["isError"], answer.get("structuredContent") or answer["content"][0]["text"]
+
+    fehler, inhalt = lauf("erpnext_invoices", {"organization_id": str(acme.pk)})
+    assert not fehler and {i["name"] for i in inhalt["invoices"]} == {"ACC-SINV-2026-00001", "OM-SINV-1"}
+    with selecting(str(zwei["b"].pk)):
+        fehler, inhalt = lauf("erpnext_open_items", {})
+    assert not fehler and [i["name"] for i in inhalt["invoices"]] == ["OM-SINV-1"]
+    fehler, inhalt = lauf("erpnext_invoices", {"organization_id": "00000000-0000-0000-0000-000000000000"})
+    assert fehler and "gibt es nicht" in inhalt
+
+    # Ohne das Recht „Rechnungen sehen“ nichts.
+    ben = get_user_model().objects.create_user("ben")
+    fehler, inhalt = lauf("erpnext_open_items", {}, user=ben)
+    assert fehler and "Recht" in inhalt

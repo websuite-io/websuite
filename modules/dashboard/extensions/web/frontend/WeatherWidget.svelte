@@ -7,7 +7,7 @@
   import type { WidgetProps } from '#core/shell/widgets.ts';
   import { WidgetNotice } from '#modules/dashboard/public/index.ts';
   import { language, t } from '#core/i18n/i18n.svelte.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
   import { Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Moon, Sun } from '@lucide/svelte';
   import { barHeight, loadWeather, weatherKind, type Weather, type WeatherKind } from './web';
 

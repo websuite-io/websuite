@@ -2,7 +2,7 @@
 
 **Status:** ✅ fertig (Beta, 28.10.2026) — Rechte, Zugänge, Kundenansicht, Einladung (26.10.2026), Anmelden
 mit Code und je Unternehmen (27.10.2026); dazu aus [1.0](../v1-0/index.md) vorgezogen: zweiter Faktor,
-Dokumente, Suche in Anliegen, eigene Daten als ZIP. Gewünscht am 25.10.2026 von Dustin. Braucht Core
+Dokumente, Suche in Anliegen, eigene Daten als ZIP. Gewünscht am 25.10.2026. Braucht Core
 [1.3.8](../../../../roadmap/v1-3-8/index.md#zweiter-faktor-für-portal-konten) und
 [Kunden-Portal 0.4.1](../v0-4-1/index.md) (Seitenleiste).
 

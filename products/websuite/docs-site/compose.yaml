@@ -1,0 +1,19 @@
+# Die öffentliche Doku auf einem Server (README.md daneben). Neue Doku mit jeder Community-Version:
+#   docker compose pull && docker compose up -d
+# Ein Proxy davor (Caddy, Traefik, nginx) macht HTTPS für beide Namen und leitet auf DOCS_BIND:DOCS_PORT.
+services:
+  docs:
+    image: ${DOCS_IMAGE:-forgejo.bit-tag.com/websuite-io/docs:latest}
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      DOCS_WEBSUITE_HOST: ${DOCS_WEBSUITE_HOST:-docs.websuite.io}
+      DOCS_CORE_HOST: ${DOCS_CORE_HOST:-docs.modulstack.app}
+      XDG_DATA_HOME: /tmp
+      XDG_CONFIG_HOME: /tmp
+    tmpfs: [/tmp]
+    ports:
+      - "${DOCS_BIND:-127.0.0.1}:${DOCS_PORT:-8096}:8080"
+    mem_limit: 128m

@@ -60,6 +60,8 @@ export function findTests(root = ROOT) {
     }
   };
   walk(join(root, 'core/frontend'), 'core');
+  // Die Designs des Core (`core/designs/`, Core 1.3.12) - etwa der Kontrast der Knöpfe.
+  walk(join(root, 'core/designs'), 'core');
   const modules = join(root, 'modules');
   if (existsSync(modules)) for (const name of readdirSync(modules).sort()) walk(join(modules, name, 'frontend'), name);
   return found;

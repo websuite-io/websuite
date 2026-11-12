@@ -1,33 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
-  DEFAULT_SECTION, backPath, choicesFrom, cleanAnswers, missingRequired, moveQuestion, moveTo, parseInline, parseMarkdown, progress, stateOf,
+  DEFAULT_SECTION, backPath, choicesFrom, cleanAnswers, missingRequired, moveQuestion, moveTo, progress, stateOf,
   withSections, type Question
 } from './logic';
-
-describe('parseMarkdown - „So erstellst du das“ ohne HTML', () => {
-  it('Überschriften, Absätze, Listen', () => {
-    const blocks = parseMarkdown('## Schritte\n\n1. Interview\n2. Entwurf\n\nDanach:\n- prüfen\n- freigeben');
-    expect(blocks.map((b) => b.type)).toEqual(['heading', 'list', 'paragraph', 'list']);
-    expect(blocks[1]).toMatchObject({ type: 'list', ordered: true });
-    expect(blocks[3]).toMatchObject({ type: 'list', ordered: false });
-  });
-
-  it('rohes HTML bleibt Text', () => {
-    const [block] = parseMarkdown('<img src=x onerror=alert(1)> <b>fett</b>');
-    expect(block).toEqual({ type: 'paragraph', inline: [{ type: 'text', text: '<img src=x onerror=alert(1)> <b>fett</b>' }] });
-  });
-
-  it('Links nur über safeHref', () => {
-    const parts = parseInline('[gut](https://example.org) und [böse](javascript:alert(1))');
-    expect(parts[0]).toEqual({ type: 'link', text: 'gut', href: 'https://example.org/' });
-    const bad = parts.find((p) => p.type === 'link' && p.text === 'böse');
-    expect(bad && bad.type === 'link' ? bad.href : 'x').toBeUndefined();
-  });
-
-  it('fett, kursiv, Code', () => {
-    expect(parseInline('**a** *b* `c`').filter((p) => p.type !== 'text').map((p) => p.type)).toEqual(['strong', 'em', 'code']);
-  });
-});
 
 describe('Stand und Fragen', () => {
   it('stateOf wie am Server', () => {

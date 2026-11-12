@@ -2,10 +2,10 @@
   import { get } from 'svelte/store';
   import { toast } from 'svelte-sonner';
   import { Download, Eye, EyeOff, File as FileIcon, Paperclip, Trash2 } from '@lucide/svelte';
-  import * as Attachment from '#core/design/ui/attachment/index.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import Hint from '#core/design/Hint.svelte';
-  import InfoHint from '#core/design/InfoHint.svelte';
+  import * as Attachment from '#design/ui/attachment/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import Hint from '#design/Hint.svelte';
+  import InfoHint from '#design/InfoHint.svelte';
   import { safeHref } from '#core/design/safeHref.ts';
   import { formatBytes } from '#core/api/account.ts';
   import { currentUser } from '#core/auth/auth.ts';

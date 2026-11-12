@@ -4,12 +4,12 @@
   import { page } from '$app/state';
   import { goto } from '$app/navigation';
   import { requireUser } from '#core/auth/auth.ts';
-  import PageShell from '#core/shell/PageShell.svelte';
+  import PageShell from '#design/PageShell.svelte';
   import DataTable from '#core/design/data-table/DataTable.svelte';
   import type { TableConfig, TableState } from '#core/design/data-table/dataTable.ts';
-  import { Badge } from '#core/design/ui/badge/index.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import Hint from '#core/design/Hint.svelte';
+  import { Badge } from '#design/ui/badge/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import Hint from '#design/Hint.svelte';
   import { safeHref } from '#core/design/safeHref.ts';
   import { t, language } from '#core/i18n/i18n.svelte.ts';
   import CustomFieldCell from '#core/design/custom-fields/CustomFieldCell.svelte';
@@ -105,7 +105,7 @@
     onrowclick={(product: Product) => open(product)}
   >
     {#snippet actions()}
-      <Button onclick={() => open(null)}><Plus size={16} class="mr-1" />{t('leistungen.products.create')}</Button>
+      <Button data-onboarding="leistungen.produkt-neu" onclick={() => open(null)}><Plus size={16} class="mr-1" />{t('leistungen.products.create')}</Button>
     {/snippet}
     {#snippet cell(product: Product, column: string)}
       {#if column === 'name'}

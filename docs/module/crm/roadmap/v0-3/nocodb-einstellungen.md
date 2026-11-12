@@ -4,7 +4,7 @@
 [Core 1.3](../../../../roadmap/v1-3/index.md) die [Datentabelle](../../../../roadmap/v1-3/index.md#datentabelle)
 und die [Verbindungen](../../../../roadmap/v1-3/index.md#verbindungen).
 
-Der Import läuft (3414 Leads, alle weiteren Tabellen als Spiegel unter `/crm/nocodb/<tabelle>`),
+Der Import läuft (2583 Leads, alle weiteren Tabellen als Spiegel unter `/crm/nocodb/<tabelle>`),
 aber fest verdrahtet: Zugang in der `.env`, Zuordnung in `nocodb.parse()`. Und die drei Listen
 — Leads, Organisationen, NocoDB-Tabellen — sehen verschieden aus; nur die Leads haben Filter.
 
@@ -62,8 +62,7 @@ gewählt ist.
 
 ✅ **Erledigt** (18.10.2026): Art `nocodb` in `apps.py` (Prüfung liefert die Basen),
 `nocodb_config.py`, `/api/crm/nocodb` (`api.py`), Abschnitt „NocoDB“ unter Einstellungen im CRM
-(`NocoDBSettings.svelte`, nur Admins). Die NocoDB von BIT-TAG ist so eingerichtet; die `.env`
-braucht es dafür nicht mehr.
+(`NocoDBSettings.svelte`, nur Admins). So eingerichtet, braucht es die `.env` nicht mehr.
 
 ## Tabellen verwalten
 

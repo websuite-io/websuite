@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import PageShell from '#core/shell/PageShell.svelte';
+  import PageShell from '#design/PageShell.svelte';
   import Contributions from '#core/shell/Contributions.svelte';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import ServiceList from './ServiceList.svelte';
   import type { ServiceProject } from './groups';

@@ -4,11 +4,11 @@
   Foto ist das Profilbild eines Kontos des Teams.
 -->
 <script lang="ts">
-  import InfoHint from '#core/design/InfoHint.svelte';
-  import { Input } from '#core/design/ui/input/index.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
-  import * as Select from '#core/design/ui/select/index.ts';
-  import { Textarea } from '#core/design/ui/textarea/index.ts';
+  import InfoHint from '#design/InfoHint.svelte';
+  import { Input } from '#design/ui/input/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
+  import * as Select from '#design/ui/select/index.ts';
+  import { Textarea } from '#design/ui/textarea/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import type { ContactTeamChoice, ContactValues } from '../types';
 

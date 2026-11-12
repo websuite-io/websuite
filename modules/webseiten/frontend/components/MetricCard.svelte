@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { loadMetric } from '../lib/api';
   import type { MetricRow } from '../types';

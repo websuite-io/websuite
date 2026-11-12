@@ -1,7 +1,7 @@
 <script lang="ts" generics="T extends TimelineTask">
   import { toast } from 'svelte-sonner';
   import { db } from '#core/api/db.ts';
-  import Hint from '#core/design/Hint.svelte';
+  import Hint from '#design/Hint.svelte';
   import { language, t } from '#core/i18n/i18n.svelte.ts';
   import { buildTimeline, dragDays, shifted, type Bar, type TimelineMilestone, type TimelineTask } from './timeline';
 

@@ -55,7 +55,7 @@ sie aus einer Hand. Was eine Komponente schon kann, wird nicht nachgebaut.
 | Titel in einer Karte (`h3`) | `text-sm font-medium` |
 | Fließtext | `text-sm` |
 | Nebeninfo, Zähler | `text-xs text-muted-foreground` |
-| Kennzahl (Widget, Seite) | Baustein [`ui/stat`](../../core/frontend/design/ui/stat/stat.svelte): `text-3xl font-semibold tracking-tight tabular-nums`, Veränderung als Chip |
+| Kennzahl (Widget, Seite) | Baustein [`ui/stat`](../../core/designs/standard/ui/stat/stat.svelte): `text-3xl font-semibold tracking-tight tabular-nums`, Veränderung als Chip |
 
 Andere Größen gibt es nicht. Ausnahme: reine Handyansichten (etwa die Handy-Liste im CRM)
 dürfen den Titel `text-xl` setzen.
@@ -67,14 +67,14 @@ dürfen den Titel `text-xl` setzen.
 | Karte | `rounded-lg border bg-card p-4 sm:p-5`; in Einstellungen immer [`SettingsSection`](../../core/frontend/platform/SettingsSection.svelte) |
 | Kasten in einer Karte | `rounded-md border bg-muted/40 p-3` |
 | Liste mit Trennlinien | `divide-y rounded-lg border bg-card` |
-| Kachel einer App (Dashboard) | [`AppTile`](../../core/frontend/design/AppTile.svelte): wie eine Kurskarte - oben eine Bildfläche mit Rand in der Karte (Logo auf heller Fläche oder Symbol auf dunklem, leicht getöntem Titelbild), darunter zentriert und groß der Name |
+| Kachel einer App (Dashboard) | [`AppTile`](../../core/designs/standard/AppTile.svelte): wie eine Kurskarte - oben eine Bildfläche mit Rand in der Karte (Logo auf heller Fläche oder Symbol auf dunklem, leicht getöntem Titelbild), darunter zentriert und groß der Name |
 | Leerer Zustand | `rounded-lg border border-dashed bg-card p-8 text-center text-sm text-muted-foreground` |
 
 - **Kopfzeile:** Reiter und Fenster ohne Hinterlegung und ohne Rand — was vorn ist, steht hell (Schrift und Symbol), der Rest grau. Die eingeklappte Fensterliste erscheint am Rechner erst bei vielen Fenstern.
 - **Umschalter** (Seiten des Dashboards, `ToggleGroup`, Auswahl wie Helligkeit oder Sprache, die Reihe der Seiten am Handy): die gewählte Möglichkeit hell in einer **gleitenden Pille mit Rand** (`#core/design/SelectionPill.svelte`), die übrigen nur grauer Text ohne Rand - nicht in der Akzentfarbe, kein Strich darunter. Die senkrechte Seitenleiste (`AppSidebarLayout` ab `lg`) bleibt, wie sie ist.
 - **Menüs** (Popover, Dropdown, Kontextmenü, Auswahlliste) haben **Milchglas**: `bg-popover/75 backdrop-blur-xl` - das steckt in den Bausteinen unter `ui/`, nicht in jeder Verwendung. Dialoge bleiben deckend.
 - **Dateien, Uploads, Aufgaben** als Liste: [`ui/attachment`](https://www.shadcn-svelte.com/docs/components/attachment) mit `state` (`idle`, `processing`, `error`, `done`).
-- **Kennzahlen** mit [`ui/stat`](../../core/frontend/design/ui/stat/stat.svelte): Name klein, Zahl groß,
+- **Kennzahlen** mit [`ui/stat`](../../core/designs/standard/ui/stat/stat.svelte): Name klein, Zahl groß,
   Veränderung als Chip (grün heißt *besser*, auch wenn weniger besser ist: `better="down"`), Zeitraum
   darunter (`caption`), was verglichen wird im Tooltip (`deltaHint`). Gerechnet wird mit `change()`.
   Der Baustein ist keine Karte - er steht in einer Karte, einem Kasten oder einem Widget.
@@ -113,7 +113,7 @@ Eine Skala, keine Einzelwerte:
 - Eine Seite muss sich **ohne Lesen** bedienen lassen. Kein Absatz erklärt, was die
   Oberfläche schon zeigt.
 - Erklärungen, die helfen, stehen **im Tooltip**: an der Überschrift
-  (`SettingsSection description`) oder am Feld ([`InfoHint`](../../core/frontend/design/InfoHint.svelte)).
+  (`SettingsSection description`) oder am Feld ([`InfoHint`](../../core/designs/standard/InfoHint.svelte)).
 - Untertitel nur mit Inhalt (ein Zähler, ein Stand), nie als Satz über die Seite.
 - Sichtbar bleiben nur Pflichthinweise (Lizenz), Warnungen und Fehler.
 - Längere Nachschlagetexte (ein Dateiformat) eingeklappt (`<details>`).
@@ -123,7 +123,7 @@ Eine Skala, keine Einzelwerte:
 ## Bedienung
 
 - **Ein** primärer Knopf je Ansicht (`Button` ohne `variant`); weitere `outline`.
-- Knöpfe nur mit Symbol sind `ghost` und haben einen [`Hint`](../../core/frontend/design/Hint.svelte)
+- Knöpfe nur mit Symbol sind `ghost` und haben einen [`Hint`](../../core/designs/standard/Hint.svelte)
   (nicht `title=`).
 - Status als farbiger Punkt, der Text im Tooltip; der Punkt trägt `role="img"` und `aria-label` ([Barrierefreiheit](barrierefreiheit.md)).
 - Symbole aus `@lucide/svelte` (Typ `LucideIcon`), einfarbig, 14–16 px; in Seitenleisten über `SideList`.
@@ -133,9 +133,9 @@ Eine Skala, keine Einzelwerte:
 
 ## Nummern
 
-Nummern nach dem [ID-Schema](../module/crm/roadmap/v0-7/nummern.md) (`O13398P1002PR8T3`) stehen
+Nummern nach dem [ID-Schema](../module/crm/roadmap/v0-7/nummern.md) (`O20417P1202PR8T3`) stehen
 **nie im Titel** und nie als erste, fette Spalte. Angezeigt werden sie mit Strichen zwischen den Gliedern
-(`O13398-P1002-PR8-T3`), dezent, mit
+(`O20417-P1202-PR8-T3`), dezent, mit
 [`RecordNumber`](../../core/frontend/design/RecordNumber.svelte):
 
 - **Detailseite:** Titel nur der Name; die Nummer in der Zeile darunter, neben Stand und Organisation.
@@ -150,7 +150,7 @@ Nummern nach dem [ID-Schema](../module/crm/roadmap/v0-7/nummern.md) (`O13398P100
   beide Formen (`core/backend/database/numbers.py`).
 
 Die Regel kennt kein Modul, nur die Form: Glieder aus Buchstaben und Zahl, davor höchstens das
-Kurzzeichen des Unternehmens (`OM-O3305-PR1-T1`). Ein Glied allein (`O13418`, `P1001`, `FZ3`) und
+Kurzzeichen des Unternehmens (`OM-O2051-PR1-T1`). Ein Glied allein (`O20433`, `P1201`, `FZ3`) und
 fremde Formen (`ACC-SINV-2026-0001`) bleiben, wie sie sind.
 
 ## Meldungen

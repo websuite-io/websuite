@@ -6,12 +6,12 @@
   import { requireUser } from '#core/auth/auth.ts';
   import { safeHref } from '#core/design/safeHref.ts';
   import FileAttachments from '#core/design/FileAttachments.svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Progress } from '#core/design/ui/progress/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
-  import Hint from '#core/design/Hint.svelte';
-  import InfoHint from '#core/design/InfoHint.svelte';
-  import PageShell from '#core/shell/PageShell.svelte';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Progress } from '#design/ui/progress/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
+  import Hint from '#design/Hint.svelte';
+  import InfoHint from '#design/InfoHint.svelte';
+  import PageShell from '#design/PageShell.svelte';
   import { confirmAction } from '#core/shell/confirmDialog.svelte.ts';
   import { t, language } from '#core/i18n/i18n.svelte.ts';
   import { onMount } from 'svelte';

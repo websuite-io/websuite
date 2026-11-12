@@ -77,6 +77,15 @@ def test_eine_zu_grosse_json_sicherung_wird_nicht_in_den_speicher_gelesen(client
     assert "höchstens" in response.json()["detail"]
 
 
+def test_eine_zu_grosse_backup_json_im_zip_wird_nicht_in_den_speicher_gelesen(client, signed_in, monkeypatch):
+    """Im ZIP gilt fuer `backup.json` dieselbe Grenze wie fuer eine JSON-Sicherung - nie alles in den Speicher."""
+    monkeypatch.setattr(account, "MAX_JSON_BACKUP_BYTES", 100)
+    paket = _zip([("backup.json", json.dumps(KOPF).encode() + b" " * 200)])
+    response = _hochladen(client, paket)
+    assert response.status_code == 400
+    assert "höchstens" in response.json()["detail"]
+
+
 def test_ein_kaputtes_zip_ist_ein_satz_und_kein_absturz(client, signed_in):
     response = _hochladen(client, b"PK\x03\x04das ist kein zip")
     assert response.status_code == 400

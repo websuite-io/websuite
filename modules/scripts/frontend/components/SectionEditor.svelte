@@ -1,10 +1,10 @@
 <script lang="ts">
   import type { ScriptSection } from '#modules/scripts/frontend/types.ts';
-  import { Textarea } from '#core/design/ui/textarea/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
-  import InfoHint from '#core/design/InfoHint.svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
+  import { Textarea } from '#design/ui/textarea/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
+  import InfoHint from '#design/InfoHint.svelte';
+  import { Button } from '#design/ui/button/index.ts';
   import TagInput from '#modules/scripts/frontend/components/TagInput.svelte';
   import KeyPointsInput from '#modules/scripts/frontend/components/KeyPointsInput.svelte';
   import ScriptTextPreview from '#modules/scripts/frontend/components/ScriptTextPreview.svelte';

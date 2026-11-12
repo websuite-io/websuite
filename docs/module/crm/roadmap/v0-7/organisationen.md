@@ -10,9 +10,9 @@ oder mehrere **Leads** (Status in der Pipeline, Quelle, zuständig, zuletzt kont
 aus NocoDB, Merkmale anderer Module). Die Lead-Liste und die Organisationsliste sind zwei Seiten,
 die fast dasselbe zeigen.
 
-Stand der Entwicklungsdaten am 26.10.2026: 3307 Organisationen, 3421 Leads. 107 Organisationen
-haben mehr als einen Lead, fast immer einen je Person aus dem NocoDB-Import (77-mal „Lead“ +
-„Lead“, 17-mal „Lead“ + „Unqualifiziert“). Ein zweiter Lead ist dort also keine zweite
+Stand der Entwicklungsdaten am 26.10.2026: 2480 Organisationen, 2590 Leads. 84 Organisationen
+haben mehr als einen Lead, fast immer einen je Person aus dem NocoDB-Import (61-mal „Lead“ +
+„Lead“, 14-mal „Lead“ + „Unqualifiziert“). Ein zweiter Lead ist dort also keine zweite
 Verkaufschance, sondern ein zweiter Ansprechpartner.
 
 ## Ziel
@@ -83,7 +83,7 @@ Verweise anderer Module, Links und Webhook-Empfänger weiter aufgelöst werden.
 | Vor dem Entfernen: `Attribution.lead` und `LeadJourney.lead` auf die Organisation (über `LeadAlias`), NocoDB-Zuordnung und `external_data` an der Organisation, Frappe, `organization_*`-Gegenstücke zu `lead_from_form`/`lead_summary`/`set_lead_status`, abweichende Merkmale unter `merged`, Kampagnen-Seite „Leads“ umbenennen und je Organisation zählen | 1½ Tage |✅ |
 | Lead-Modell und Umleitungen entfernen (CRM 0.9): Spalten `lead` an Herkunft, Weg und NocoDB-Verknüpfung; NocoDB-Import und Zurückschreiben über die Zeilen in `external_data.rows`; Frappe mit einem Deal je Organisation; `Activity.lead`, `crm.lead.*`, Lead-Werkzeuge in MCP, `crm_leads`, `/api/crm/leads`; Aliase vorher auffüllen | 1½ Tage | ✅ |
 
-Erledigt: Stufe 1 und 2 und „Vor dem Entfernen“ am 26.10.2026 (Entwicklungsdaten: 2922 Lead, 361 Unqualifiziert, 13 Kunde,
+Erledigt: Stufe 1 und 2 und „Vor dem Entfernen“ am 26.10.2026 (Entwicklungsdaten: 2236 Lead, 245 Unqualifiziert, 11 Kunde,
 jede Organisation mit einem Lead hat genau dessen Status). Alte Lead-Kennungen führen über `LeadAlias` zur
 Organisation. Die NocoDB-Zeilen stehen an der Organisation als `{"rows": [...]}`, eine je Person
 (die des gewinnenden Leads zuerst), weil NocoDB eine Zeile je Person behält. Die Kampagnen-Seite

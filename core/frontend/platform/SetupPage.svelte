@@ -2,9 +2,9 @@
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
   import { toast } from 'svelte-sonner';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Checkbox } from '#core/design/ui/checkbox/index.ts';
-  import PageShell from '#core/shell/PageShell.svelte';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Checkbox } from '#design/ui/checkbox/index.ts';
+  import PageShell from '#design/PageShell.svelte';
   import { requireUser } from '#core/auth/auth.ts';
   import { acceptLicense } from '#core/api/license.ts';
   import { saveSettings } from '#core/api/account.ts';

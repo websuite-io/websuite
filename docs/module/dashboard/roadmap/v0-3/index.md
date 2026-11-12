@@ -14,7 +14,7 @@
 
 - **Neu:** **Prüfung am Server:** Jede gespeicherte Anordnung prüft der Server auf Form und Grenzen (20 Seiten, 60 Widgets, 256 KB, keine `javascript:`-Adressen) – auf jedem Weg.
 
-Gewünscht am 26.10.2026: Dustin nutzt heute [Glance](https://github.com/glanceapp/glance)
+Gewünscht am 26.10.2026: Viele nutzen heute [Glance](https://github.com/glanceapp/glance)
 (YAML-basiert) als Startseite. Das Dashboard der WebSuite soll sich ebenso als Text beschreiben
 lassen — vor allem, um es von einer Instanz in eine andere mitzunehmen —, und die nützlichen
 Widgets von Glance bekommen, besonders die Aufgaben aus Nextcloud Deck.
@@ -31,16 +31,16 @@ pages:
     widgets:
       - type: deck.tasks          # Modul.Widget, wie im Katalog
         size: wide                # small · wide · tall · large
-        title: Dustin (Deck)
-        board: Dustin
+        title: Meine Aufgaben (Deck)
+        board: Team
       - type: dashboard.bookmarks
         size: large
-        title: Business
+        title: Arbeit
         groups:
           - title: Buchhaltung
             links:
-              - { title: Qonto, url: "https://app.qonto.com" }
-              - { title: Lexware Office, url: "https://app.lexoffice.de" }
+              - { title: Buchhaltungsdienst, url: "https://buchhaltung.example.org" }
+              - { title: Bank, url: "https://bank.example.org" }
       - type: dashboard.monitor
         title: Dienste
         sites:

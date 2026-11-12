@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Switch } from '#core/design/ui/switch/index.ts';
+  import { Switch } from '#design/ui/switch/index.ts';
   import SettingsSection from '#core/platform/SettingsSection.svelte';
   import type { ModuleSettingsTabProps } from '#core/platform/moduleSettings.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';

@@ -4,7 +4,7 @@
   import PasswordSettings from '#core/auth/PasswordSettings.svelte';
   import AvatarSettings from '#core/auth/AvatarSettings.svelte';
   import TwoFactorSettings from '#core/auth/TwoFactorSettings.svelte';
-  import PageShell from '#core/shell/PageShell.svelte';
+  import PageShell from '#design/PageShell.svelte';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { isPreview } from '../lib/preview';
   import { loadProfile } from '../lib/api';

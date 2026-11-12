@@ -82,6 +82,10 @@ nur, wenn es eines ist (`%PDF-`), Fehler ohne Einzelheiten (`InvoiceNotFound`, `
 Genutzt von *Rechnungen im Portal* ([Kunden-Portal](../kunden-portal/index.md)). Demo-Rechnungen ohne
 ERPNext: `manage.py erpnext_demo --organization <id>`.
 
+**Für KI-Chat und MCP** (seit 8.11.2026, nur lesen): `erpnext_invoices` (Rechnungen einer Organisation, wahlweise
+nur offene) und `erpnext_open_items` (offene Posten über alle Kunden), je höchstens 50 – mit dem Recht
+„Rechnungen sehen“ (`erpnext.invoices`), nur Unternehmen und Organisationen, die das Konto sieht (`backend/mcp_tools.py`).
+
 ## Offen
 
 - Gibt es schon ein ERPNext (welche Version, wo, mit HRMS)? Sonst Installation per Docker.

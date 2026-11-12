@@ -6,8 +6,8 @@
   Für die Widgets des Dashboards und seiner Erweiterungen (`#modules/dashboard/public/index.ts`).
 -->
 <script lang="ts">
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
   import { CircleSlash, Inbox, Plug, TriangleAlert } from '@lucide/svelte';
 
   interface Props {

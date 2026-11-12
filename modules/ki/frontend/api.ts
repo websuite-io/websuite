@@ -42,7 +42,14 @@ export const loadConversation = async (id: string) =>
 export const changeConversation = async (id: string, change: { title?: string; model?: string }) =>
   json<Conversation>(await apiFetch(one(id), send('PATCH', change)));
 export const deleteConversation = async (id: string) => json<{ ok: boolean }>(await apiFetch(one(id), send('DELETE')));
-export const loadModels = async () => json<{ models: string[]; default: string }>(await apiFetch('/api/ki/models'));
+/** Ein Agent neben den Modellen (KI 1.1, etwa ein Workflow in n8n) - nie mit Adresse oder Schlüssel. */
+export interface Agent {
+  id: string;
+  label: string;
+  description: string;
+}
+export const loadModels = async () =>
+  json<{ models: string[]; default: string; agents?: Agent[] }>(await apiFetch('/api/ki/models'));
 /** Welcher Anbieter für das eigene Konto gilt - Name und Angabe dazu (Verbindung, Stufe), nie der Schlüssel. */
 export interface ActiveProvider {
   provider: string;

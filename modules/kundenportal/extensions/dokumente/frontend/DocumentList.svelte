@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
   import { Download, FileText, Image, Trash2 } from '@lucide/svelte';
-  import * as Attachment from '#core/design/ui/attachment/index.ts';
+  import * as Attachment from '#design/ui/attachment/index.ts';
   import { language, t } from '#core/i18n/i18n.svelte.ts';
   import { formatSize, type PortalDocument } from './documents';
 

@@ -16,8 +16,11 @@ Datenbank, nie im Protokoll, nie in einer Antwort oder Fehlermeldung. Die Oberfl
 letzten vier Zeichen. Eintragen und Entfernen ist heikel: Administrator, frische Anmeldung, nur mit
 Sitzung (`SESSION_ONLY`).
 
-Dieser Baustein kennt nur die Seite des Kunden-Servers; der Lizenzserver des Herstellers (Sperren,
-Update-Zugang, Support-Tickets) kommt spaeter dazu.
+**Der Lizenzserver** (`MODULSTACK_LICENSE_URL`, Vertrag in `docs/roadmap/v1-3/editionen.md`) wird beim
+Eintragen und jede Nacht gefragt (`check_online`): gesperrt, abgelaufen oder ein Server zu viel heisst sofort
+Community; ist er nicht erreichbar, gilt der letzte gute Stand 30 Tage lang (Kulanz), dann
+Community. Ohne Adresse prueft der Server nur offline (Signatur, Ablauf). Gesendet werden nur Schluessel,
+`server_id`, Rolle, Version und Kanal - keine Benutzer, Adressen oder Inhalte.
 """
 
 from __future__ import annotations
@@ -25,9 +28,10 @@ from __future__ import annotations
 import base64
 import binascii
 import json
+import math
 import os
 import uuid
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from cryptography.exceptions import InvalidSignature
@@ -39,6 +43,8 @@ from ninja.security import django_auth
 
 from core.backend.accounts.reauth import require_recent_login
 from core.backend.i18n import tr
+from core.backend.platform import channels
+from core.backend.platform.update_state import leave_test_channel, preferences, running_version
 
 EDITION_FILE = "edition.json"
 
@@ -53,6 +59,12 @@ ROLES = ("production", "test")
 
 #: Laenger ist kein Schluessel - schuetzt vor riesigen Eingaben.
 MAX_KEY_LENGTH = 4096
+#: So lange gilt der letzte gute Stand, wenn der Lizenzserver nicht erreichbar ist.
+GRACE_DAYS = 30
+#: So viel spaeter kommt jeder Stand zu Community (docs/roadmap/v1-3/kanaele.md).
+COMMUNITY_DELAY_DAYS = 14
+#: Was der Lizenzserver sagen kann, wenn ein Schluessel nicht (mehr) gilt - jedes heisst Community.
+ONLINE_REASONS = ("unknown", "revoked", "expired", "servers_max")
 
 #: Der oeffentliche Schluessel des Herstellers, base64url, 32 Byte (Ed25519). Leer, solange der
 #: Hersteller keinen eingetragen hat: dann ist jeder Schluessel ungueltig (`no_verifier`), und
@@ -149,6 +161,9 @@ def current_key(data_dir: Path) -> tuple[str, str | None]:
     if stored:
         return stored, "file"
     from_env = (getattr(settings, "LICENSE_KEY", "") or "").strip()
+    # Ein Schluessel aus der Installation, mit dem dieser Server abgemeldet wurde, gilt hier nicht mehr.
+    if from_env and read_record(data_dir).get("released_env") == hint(from_env):
+        return "", None
     return (from_env, "env") if from_env else ("", None)
 
 
@@ -157,12 +172,177 @@ def hint(token: str) -> str:
     return token[-4:] if token else ""
 
 
+def license_url() -> str:
+    """Die Adresse des Lizenzservers (`…/api/lizenzen`) - leer: nur offline pruefen."""
+    return (getattr(settings, "LICENSE_URL", "") or "").strip().rstrip("/")
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _iso(when: datetime) -> str:
+    return when.isoformat(timespec="seconds")
+
+
+def check_online(data_dir: Path, *, now: datetime | None = None) -> dict | None:
+    """
+    Den Lizenzserver fragen und die Antwort in `edition.json` merken (`online`). `None`, wenn es nichts zu
+    fragen gibt (keine Adresse, kein Schluessel, Schluessel schon offline ungueltig).
+
+    `state`: `ok`, `unknown` (401), `revoked`/`expired`/`servers_max` (403) oder `unreachable` (Netz, 429,
+    5xx - das ist kein Urteil ueber den Schluessel, darum Kulanz).
+    """
+    from core.backend.outbound import OutboundError, request
+    from core.backend.registry.activation import core_version
+
+    url, (token, _source) = license_url(), current_key(data_dir)
+    if not url or not token:
+        return None
+    try:
+        verify(token)
+    except EditionError:
+        return None
+    now = now or _now()
+    record = read_record(data_dir)
+    record.setdefault("server_id", str(uuid.uuid4()))
+    # Die laufende Version mit Stufe (`1.3.2-beta.3`) - daran erkennt der Produktivserver, was der Testserver hat.
+    running = (running_version() or "").removeprefix("v")
+    body = {"key": token, "server_id": record["server_id"],
+            "role": record.get("role") if record.get("role") in ROLES else "production",
+            "version": (running if channels.parse(f"v{running}") else core_version())[:50],
+            "channel": preferences()["channel"]}
+    state = "unreachable"
+    try:
+        response = request("POST", f"{url}/v1/check", purpose="edition", json=body, raise_for_status=False,
+                           timeout=15.0, retry=False)
+    except OutboundError:
+        response = None
+    if response is not None:
+        try:
+            answer = response.json()
+        except ValueError:
+            answer = {}
+        answer = answer if isinstance(answer, dict) else {}
+        if response.status_code == 200 and answer.get("valid") is True:
+            state = "ok"
+            record["test_server"] = _test_server(answer.get("test_server"))
+        elif response.status_code == 401:
+            state = "unknown"
+        elif response.status_code == 403:
+            state = answer.get("reason") if answer.get("reason") in ONLINE_REASONS else "revoked"
+    online = record.get("online") if isinstance(record.get("online"), dict) else {}
+    # Die Antwort gilt nur fuer diesen Schluessel - ein neuer faengt von vorn an.
+    if online.get("key_hint") != hint(token):
+        online = {"key_hint": hint(token), "first_at": _iso(now)}
+    online.update(state=state, checked_at=_iso(now))
+    if state == "ok":
+        online["ok_at"] = _iso(now)
+    record["online"] = online
+    write_record(data_dir, record)
+    return online
+
+
+def _test_server(value) -> dict | None:
+    """Was der Lizenzserver ueber den Testserver dieses Schluessels sagt - nur Version, Kanal, Zeitpunkt, geprueft."""
+    if not isinstance(value, dict):
+        return None
+    version, channel = str(value.get("version") or ""), channels.channel_name(value.get("channel"))
+    if len(version) > 40 or not channels.parse(f"v{version}"):
+        return None
+    return {"version": version, "channel": channel, "last_seen": str(value.get("last_seen") or "")[:40]}
+
+
+def fetch_business_latest(data_dir: Path, *, now: datetime | None = None) -> dict | None:
+    """
+    Welche Version Business hat - oeffentlich, ohne Schluessel (`/v1/channel/business/public`), fuer den
+    Hinweis bei Community (Einstellungen → Updates). Gemerkt in `edition.json` (`business_latest`). Ohne
+    Lizenzserver oder bei einem Fehler bleibt der letzte Stand.
+    """
+    from core.backend.outbound import OutboundError, request
+    from core.backend.platform.channels import parse
+
+    url = license_url()
+    if not url:
+        return None
+    try:
+        response = request("GET", f"{url}/v1/channel/business/public", purpose="edition", raise_for_status=False,
+                           timeout=15.0)
+        answer = response.json() if response.status_code == 200 else {}
+    except (OutboundError, ValueError):
+        return None
+    version = str(answer.get("version") or "") if isinstance(answer, dict) else ""
+    if parse(f"v{version}") is None:
+        return None
+    try:
+        released = datetime.fromisoformat(str(answer.get("released") or "").replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    latest = {"version": version, "released": _iso(released), "security": answer.get("security") is True,
+              "checked_at": _iso(now or _now())}
+    record = read_record(data_dir)
+    record["business_latest"] = latest
+    write_record(data_dir, record)
+    return latest
+
+
+def business_ahead(data_dir: Path, *, now: datetime | None = None) -> dict | None:
+    """
+    Fuer Community: hat Business eine neuere Version als diese Installation, und ab wann kommt sie hierher
+    (14 Tage nach Business)? `None`, wenn nicht.
+    """
+    from core.backend.platform.channels import newer
+    from core.backend.registry.activation import core_version
+
+    latest = read_record(data_dir).get("business_latest")
+    if not isinstance(latest, dict) or not newer(f"v{latest.get('version', '')}", f"v{core_version()}"):
+        return None
+    try:
+        released = datetime.fromisoformat(str(latest.get("released")))
+    except ValueError:
+        return None
+    community_at = released + timedelta(days=COMMUNITY_DELAY_DAYS)
+    now = now or _now()
+    return {"version": latest["version"], "security": bool(latest.get("security")),
+            "business_since_days": max(0, (now - released).days),
+            # Angefangene Tage zaehlen voll: „in 1 Tag“, solange es nicht heute ist.
+            "community_in_days": max(0, math.ceil((community_at - now).total_seconds() / 86400)),
+            "community_at": _iso(community_at)}
+
+
+def scheduled_check() -> str:
+    """Nachts: den Lizenzserver fragen (Zeitplan `core.edition.check`) - den Schluessel, und fuer den Hinweis bei
+    Community die neueste Business-Version."""
+    online = check_online(settings.DATA_DIR)
+    fetch_business_latest(settings.DATA_DIR)
+    return "" if online is None else online["state"]
+
+
+def _online_reason(online: dict, token: str, now: datetime) -> str | None:
+    """Warum der Lizenzserver den Schluessel nicht (mehr) gelten laesst - oder `None`."""
+    if not online or online.get("key_hint") != hint(token):
+        return None
+    state = online.get("state")
+    if state in ONLINE_REASONS:
+        return state
+    if state == "unreachable":
+        base = online.get("ok_at") or online.get("first_at")
+        try:
+            since = datetime.fromisoformat(str(base))
+        except ValueError:
+            return None
+        if now - since > timedelta(days=GRACE_DAYS):
+            return "grace_over"
+    return None
+
+
 def edition_status(data_dir: Path) -> dict:
     """
     Was die Oberflaeche ueber die Edition wissen darf - nie den Schluessel selbst.
 
     `edition` ist `community` oder `business`. Gibt es einen Schluessel, der nicht gilt, steht
-    `reason` dabei (`invalid`, `expired`, `no_verifier`), und die Edition ist Community.
+    `reason` dabei (`invalid`, `expired`, `no_verifier`; vom Lizenzserver `unknown`, `revoked`,
+    `servers_max`, nach der Kulanz `grace_over`), und die Edition ist Community.
     """
     record = read_record(data_dir)
     role = record.get("role") if record.get("role") in ROLES else "production"
@@ -178,13 +358,25 @@ def edition_status(data_dir: Path) -> dict:
         "key_hint": hint(token),
         "reason": None,
         "server_id": record.get("server_id"),
+        "online": None,
+        "business_ahead": None,
     }
     if not token:
+        status["business_ahead"] = business_ahead(data_dir)
         return status
     try:
         payload = verify(token)
     except EditionError as error:
         status["reason"] = error.reason
+        status["business_ahead"] = business_ahead(data_dir)
+        return status
+    online = record.get("online") if isinstance(record.get("online"), dict) else {}
+    if license_url() and online.get("key_hint") == hint(token):
+        status["online"] = {"state": online.get("state"), "checked_at": online.get("checked_at")}
+    reason = _online_reason(online, token, _now())
+    if reason:
+        status["reason"] = reason
+        status["business_ahead"] = business_ahead(data_dir)
         return status
     support = payload.get("support") if isinstance(payload.get("support"), dict) else None
     status.update(
@@ -255,6 +447,58 @@ def save(request, body: dict = Body(...)):
     record["saved_by"] = request.user.get_username()
     record["saved_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     write_record(settings.DATA_DIR, record)
+    # Gleich beim Lizenzserver nachfragen - ist er nicht erreichbar, gilt die Kulanz.
+    check_online(settings.DATA_DIR)
+    status = edition_status(settings.DATA_DIR)
+    if status["edition"] != "business":
+        leave_test_channel(status["edition"])
+    return status
+
+
+@router.post("/check")
+def check_now(request):
+    """„Jetzt pruefen“ - den Lizenzserver fragen, ohne etwas zu aendern."""
+    _require_admin(request)
+    check_online(settings.DATA_DIR)
+    fetch_business_latest(settings.DATA_DIR)
+    return edition_status(settings.DATA_DIR)
+
+
+@router.post("/release")
+def release(request):
+    """
+    Diesen Server beim Lizenzserver abmelden (Umzug) und den Schluessel hier entfernen - danach Community, und
+    die Rolle ist frei fuer den neuen Server. Ist der Lizenzserver nicht erreichbar, aendert sich nichts.
+    """
+    from core.backend.outbound import OutboundError, request as outbound
+
+    _require_admin(request)
+    require_recent_login(request)
+    url, (token, _source) = license_url(), current_key(settings.DATA_DIR)
+    if not url:
+        raise HttpError(400, tr("Es ist kein Lizenzserver eingerichtet."))
+    if not token:
+        raise HttpError(400, tr("Es ist kein Schlüssel eingetragen."))
+    record = read_record(settings.DATA_DIR)
+    server_id = str(record.get("server_id") or "")
+    if server_id:
+        try:
+            answer = outbound("POST", f"{url}/v1/release", purpose="edition", raise_for_status=False, timeout=15.0,
+                              retry=False, json={"key": token, "server_id": server_id})
+        except OutboundError:
+            raise HttpError(502, tr("Der Lizenzserver ist nicht erreichbar - nichts geändert.")) from None
+        # 401: der Lizenzserver kennt den Schluessel nicht - dann gibt es dort auch nichts abzumelden.
+        if answer.status_code not in (200, 401):
+            raise HttpError(502, tr("Der Lizenzserver hat nicht abgemeldet - nichts geändert."))
+    if _source == "env":
+        record["released_env"] = hint(token)
+    record.pop("key", None)
+    record.pop("online", None)
+    record["role"] = "production"
+    record["saved_by"] = request.user.get_username()
+    record["saved_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    write_record(settings.DATA_DIR, record)
+    leave_test_channel("community")
     return edition_status(settings.DATA_DIR)
 
 
@@ -265,8 +509,10 @@ def remove(request):
     require_recent_login(request)
     record = read_record(settings.DATA_DIR)
     record.pop("key", None)
+    record.pop("online", None)
     record["role"] = "production"
     record["saved_by"] = request.user.get_username()
     record["saved_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     write_record(settings.DATA_DIR, record)
+    leave_test_channel("community")
     return edition_status(settings.DATA_DIR)

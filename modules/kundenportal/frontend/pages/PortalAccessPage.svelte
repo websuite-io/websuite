@@ -1,15 +1,15 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { requireUser } from '#core/auth/auth.ts';
-  import PageShell from '#core/shell/PageShell.svelte';
-  import Hint from '#core/design/Hint.svelte';
-  import InfoHint from '#core/design/InfoHint.svelte';
-  import { Badge } from '#core/design/ui/badge/index.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
-  import * as Sheet from '#core/design/ui/sheet/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
+  import PageShell from '#design/PageShell.svelte';
+  import Hint from '#design/Hint.svelte';
+  import InfoHint from '#design/InfoHint.svelte';
+  import { Badge } from '#design/ui/badge/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
+  import * as Sheet from '#design/ui/sheet/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
   import { confirmAction } from '#core/shell/confirmDialog.svelte.ts';
   import { t, language } from '#core/i18n/i18n.svelte.ts';
   import { ChevronRight, Lock, LockOpen, Mail, Plus, Trash2 } from '@lucide/svelte';

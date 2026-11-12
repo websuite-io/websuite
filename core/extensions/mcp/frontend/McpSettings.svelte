@@ -2,10 +2,10 @@
   import { onMount } from 'svelte';
   import { toast } from 'svelte-sonner';
   import { Bot, Check, Copy, Plug, Terminal, TriangleAlert } from '@lucide/svelte';
-  import { Alert, AlertDescription, AlertTitle } from '#core/design/ui/alert/index.ts';
-  import { Badge } from '#core/design/ui/badge/index.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
+  import { Alert, AlertDescription, AlertTitle } from '#design/ui/alert/index.ts';
+  import { Badge } from '#design/ui/badge/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
   import SettingsSection from '#core/platform/SettingsSection.svelte';
   import { confirmAction } from '#core/shell/confirmDialog.svelte.ts';
   import { language, t } from '#core/i18n/i18n.svelte.ts';

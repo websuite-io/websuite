@@ -147,4 +147,7 @@ def image(request, app_id: str, v: str = ""):
         raise HttpError(404, tr("Kein eigenes Logo."))
     response = FileResponse(path.open("rb"), content_type=entry.get("mime") or "application/octet-stream")
     response["Cache-Control"] = "private, max-age=31536000, immutable"
+    # Wie `files.serve`: nie als Seite, auch wenn ein Browser den Typ anders deutete.
+    response["X-Content-Type-Options"] = "nosniff"
+    response["Content-Security-Policy"] = "sandbox"
     return response

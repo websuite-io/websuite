@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { currentUser, requireUser } from '#core/auth/auth.ts';
-  import PageShell from '#core/shell/PageShell.svelte';
+  import PageShell from '#design/PageShell.svelte';
   import Contributions from '#core/shell/Contributions.svelte';
   import ModuleExtensions from '#core/platform/ModuleExtensions.svelte';
   import { modules } from '#core/shell/registry.svelte.ts';

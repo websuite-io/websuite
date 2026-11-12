@@ -7,7 +7,7 @@
 | **Fristen (SLA):** erste Antwort und Lösung je Priorität, in den Einstellungen; Ampel in der Liste, Ereignis `tickets.ticket.sla_breached` (Automationen, KPI) | 2 Tage | ✅ |
 | **Formular auf der Webseite:** Anfrage wird Ticket an der Organisation (über die E-Mail), wie die Leads der [Kampagnen](../../../kampagnen/index.md) — OpnForm-Webhook oder eigenes Formular im Plugin „WebSuite für WordPress“ | 1½ Tage | ✅ OpnForm und eigene Formulare |
 | **Zähler in der Seitenleiste:** offene und mir zugeteilte Tickets als Zahl am Eintrag (`count` in `SideItem`, gibt es im Core) — wie im Dashboard von „Kaufsignale“ ([Core 1.3.2](../../../../roadmap/v1-3-2/index.md#kennzahlen-und-alle-anzeigen-in-widgets)); gezählt bei jedem Seitenwechsel (`countMineOpen`) | 2 Stunden | ✅ 25.10.2026 |
-| **Nummern nach dem ID-Schema:** vorn Organisation oder (im Portal gewählt) Projekt, dahinter `T{n}` je davon (`parent`, `display_id`); fest beim Anlegen, auch wenn das Ticket später an ein Projekt kommt (entschieden 25.10.2026); bestehende behalten ihre Zahl (`O3305T2`, Migration `0008`); der Teil für Produkte (`P{id}`) kommt mit [Leistungen](../../../leistungen/roadmap/v0-4/index.md) | ½ Tag | ✅ 25.10.2026 |
+| **Nummern nach dem ID-Schema:** vorn Organisation oder (im Portal gewählt) Projekt, dahinter `T{n}` je davon (`parent`, `display_id`); fest beim Anlegen, auch wenn das Ticket später an ein Projekt kommt (entschieden 25.10.2026); bestehende behalten ihre Zahl (`O2051T2`, Migration `0008`); der Teil für Produkte (`P{id}`) kommt mit [Leistungen](../../../leistungen/roadmap/v0-4/index.md) | ½ Tag | ✅ 25.10.2026 |
 | **Je Unternehmen** ([Core 1.3.5, Stufe 6](../../../../roadmap/v1-3-5/index.md#stufe-6-nummern-einstellungen-kennzahlen-je-unternehmen)): Fristen für alle oder je Unternehmen, Kurzzeichen vor neuen Nummern (`OM-O5T1`, `OM-T1`) mit eigenem Zähler | 1 Tag | ✅ 28.10.2026 |
 | **Live-Chat** als Erweiterung `tickets.chat`: Fenster auf der Webseite, das Gespräch wird Ticket; Anbieter Nextcloud Talk (Gastzugang) oder Chatwoot | 3 Tage | ○ |
 
@@ -40,4 +40,4 @@ Unternehmen, auch an einer Organisation der gemeinsamen Kartei. Tests: `test_stu
 ## Neu in dieser Version
 
 - **Neu:** **Fristen je Unternehmen:** Ab zwei Unternehmen stellen Sie die Fristen für alle oder für ein einzelnes Unternehmen ein; jedes Ticket rechnet mit den Fristen seines Unternehmens.
-- **Neu:** **Kurzzeichen vor der Nummer:** Hat ein Unternehmen „Kurzzeichen vor die Nummer“ eingeschaltet, heißen seine neuen Tickets etwa `OM-O13418T1` und zählen getrennt von denen anderer Unternehmen.
+- **Neu:** **Kurzzeichen vor der Nummer:** Hat ein Unternehmen „Kurzzeichen vor die Nummer“ eingeschaltet, heißen seine neuen Tickets etwa `OM-O20433T1` und zählen getrennt von denen anderer Unternehmen.

@@ -9,8 +9,10 @@ import uuid
 
 from django.conf import settings
 from django.db import models
+from django.utils import timezone
 
 from core.backend.database.models import CompanyOwned
+from core.backend.platform.sealed import SealedTextField
 
 
 class UserSettings(models.Model):
@@ -283,7 +285,8 @@ class Connection(models.Model):
     kind = models.CharField(max_length=40)
     label = models.CharField(max_length=100)
     url = models.CharField(max_length=300, blank=True, default="")
-    secret = models.TextField(blank=True, default="")
+    #: Verschluesselt in der Datenbank (Core 1.3.11, `sealed.py`), im Code Klartext.
+    secret = SealedTextField(blank=True, default="", purpose="core.connection.secret")
     #: Was eine Art sonst noch braucht - frei, weil der Core die Arten nicht kennt.
     options = models.JSONField(default=dict, blank=True)
     created_by = models.ForeignKey(
@@ -433,6 +436,48 @@ class PortalAccount(models.Model):
 
     def __str__(self):
         return f"{self.user_id} → {self.module}:{self.subject}"
+
+
+class ServiceAccount(models.Model):
+    """
+    Ein Dienstkonto (Core 1.3.8): ein Konto ohne Menschen, etwa fuer n8n oder Activepieces - nur mit
+    API-Schluessel, mit den Rechten, die ihm ein Administrator gibt (Gruppen, Rechte am Konto).
+
+    Es meldet sich nie im Browser an (`auth_api.finish_login`, OIDC), hat kein Passwort, ist nie Administrator
+    (`save()` nimmt es zurueck) und fehlt, wo einem Menschen etwas zugeteilt wird (`companies.team_members`).
+    Wie jeder Schluessel erreicht es keine heiklen Wege (`SESSION_ONLY`, `session_only`). Unternehmen: alle -
+    eingeschraenkt wird ueber Gruppen und Rechte.
+    """
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, primary_key=True, related_name="service_account"
+    )
+    #: Wofuer es da ist - „n8n“, „Buchhaltung“.
+    label = models.CharField(max_length=100)
+    created_at = models.DateTimeField(auto_now_add=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        user = type(self.user).objects.get(pk=self.user_id)
+        user.is_staff = user.is_superuser = False
+        user.set_unusable_password()
+        user.save(update_fields=["is_staff", "is_superuser", "password"])
+
+    def __str__(self):
+        return f"{self.user_id} → {self.label}"
+
+
+def is_service_account(user) -> bool:
+    """Ist das ein Dienstkonto? Ohne Abfrage, wenn Django die Beziehung schon kennt."""
+    if user is None or not getattr(user, "pk", None):
+        return False
+    try:
+        return user.service_account is not None
+    except ServiceAccount.DoesNotExist:
+        return False
 
 
 class DemoAccount(models.Model):
@@ -910,7 +955,10 @@ class CustomRecord(CompanyOwned):
 
     class Meta:
         ordering = ["table", "number"]
-        constraints = [models.UniqueConstraint(fields=["table", "number"], name="core_custom_record_number")]
+        # Eindeutig je Tabelle und Unternehmen: ein Unternehmen mit eigenem Kurzzeichen zaehlt in eigenem Kreis
+        # (`CustomTableCounter`, Core 1.3.8), die uebrigen gemeinsam (`CustomTable.counter`).
+        constraints = [models.UniqueConstraint(fields=["table", "company", "number"],
+                                               name="core_custom_record_company_number")]
         indexes = [models.Index(fields=["table", "created_at"], name="core_custom_record_created")]
 
     def __str__(self):
@@ -922,13 +970,34 @@ class CustomRecord(CompanyOwned):
 
             from core.backend.database.custom_tables import compose, reserve_number
 
+            from core.backend.database.companies import number_prefix
+
             # Die Nummer in derselben Transaktion wie die Zeile - scheitert das Speichern, ist sie
-            # nicht verbraucht, und ein zweites Anlegen wartet, bis das erste fertig ist.
+            # nicht verbraucht, und ein zweites Anlegen wartet, bis das erste fertig ist. Das Unternehmen
+            # steht vorher fest: mit eigenem Kurzzeichen zaehlt es in eigenem Kreis (`OM-FZ7`).
+            self.ensure_company()
             with transaction.atomic():
-                self.number = reserve_number(self.table_id)
-                self.display_id = compose(self.table.prefix, self.number)
+                own = self.table.per_company and bool(number_prefix(self.company_id))
+                self.number = reserve_number(self.table_id, self.company_id if own else None)
+                self.display_id = (number_prefix(self.company_id) if own else "") + compose(self.table.prefix,
+                                                                                            self.number)
                 return super().save(*args, **kwargs)
         return super().save(*args, **kwargs)
+
+
+class CustomTableCounter(models.Model):
+    """
+    Der Nummernkreis einer eigenen Tabelle je Unternehmen (Core 1.3.8) - nur fuer Tabellen „je Unternehmen“ und
+    Unternehmen mit „Kurzzeichen vor die Nummer“. So verraten die Nummern nicht, wie viele Zeilen ein anderes
+    Unternehmen anlegt.
+    """
+
+    table = models.ForeignKey(CustomTable, on_delete=models.CASCADE, related_name="counters")
+    company = models.ForeignKey("core.Company", on_delete=models.CASCADE, related_name="+")
+    counter = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["table", "company"], name="core_custom_counter_once")]
 
 
 class TermOverride(models.Model):
@@ -1079,3 +1148,44 @@ class RecordSettings(models.Model):
     @classmethod
     def load(cls) -> "RecordSettings":
         return cls.objects.get_or_create(pk=1)[0]
+
+
+def _media_path(instance, filename):
+    """Auf der Platte heisst eine Datei nach ihrer Kennung, nie nach dem Namen, den jemand hochlud."""
+    now = timezone.now()
+    return f"core/{now:%Y}/{now:%m}/{instance.id.hex}"
+
+
+class Media(models.Model):
+    """
+    Eine Datei in einem Inhalt (Bild, Video, Audio, Datei eines Blockdokuments) - Medien im Core (Core 1.3.11,
+    `platform/media.py`, `docs/roadmap/v1-3-11/medien.md`).
+
+    Sie gehoert einem **Ort** (`place`, etwa `learn.lesson:42`); wer sie lesen und schreiben darf, sagt das Modul des
+    Orts (`register_media_access`). `owner` ist nur, wer hochlud - keine Berechtigung. `used_at` ist gesetzt, sobald
+    ein gespeichertes Dokument sie nannte; `unused_since`, solange keines sie nennt (Aufraeumen nach 30 Tagen).
+    Nicht in `/api/db`: hinein kommt eine Datei nur ueber `media.store` und `media.sync`.
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    module = models.CharField(max_length=64)
+    place = models.CharField(max_length=128)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    name = models.CharField(max_length=255)
+    content_type = models.CharField(max_length=100)
+    size = models.BigIntegerField()
+    file = models.FileField(upload_to=_media_path, max_length=255)
+    created_at = models.DateTimeField(auto_now_add=True)
+    used_at = models.DateTimeField(null=True, blank=True)
+    unused_since = models.DateTimeField(null=True, blank=True, db_index=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["module", "place"], name="core_media_place")]
+
+    @property
+    def in_use(self) -> bool:
+        """Nennt ein gespeichertes Dokument sie gerade? (fuer die Sicherung)"""
+        return self.used_at is not None and self.unused_since is None
+
+    def __str__(self):
+        return f"{self.place} {self.name}"

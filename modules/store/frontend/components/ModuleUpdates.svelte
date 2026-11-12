@@ -1,9 +1,9 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
   import { toast } from 'svelte-sonner';
-  import { Badge } from '#core/design/ui/badge/index.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
+  import { Badge } from '#design/ui/badge/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
   import SettingsSection from '#core/platform/SettingsSection.svelte';
   import ChangeList from '#core/platform/ChangeList.svelte';
   import { t } from '#core/i18n/i18n.svelte.ts';

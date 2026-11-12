@@ -103,7 +103,8 @@ def fehler(response) -> str:
 
 
 def test_ohne_einrichtung_kein_knopf(client, db):
-    assert client.get("/api/auth/config").json() == {"local": True, "oidc": None, "password_reset": False, "channel": "", "portal": False}
+    assert client.get("/api/auth/config").json() == {"local": True, "oidc": None, "password_reset": False, "channel": "",
+                                                     "portal": False, "edition": "community"}
     assert client.get("/api/auth/oidc/login").status_code == 404
 
 
@@ -249,7 +250,10 @@ def test_anbieter_meldet_fehler(client, anbieter):
     assert "Abgebrochen" in fehler(antwort)
 
 
-@pytest.mark.parametrize("ziel", ["https://boese.example", "//boese.example", "/\\boese.example"])
+# Tab und Zeilenumbruch entfernt der Browser aus einer Adresse: aus `/\t/boese.example` wird `//boese.example`.
+@pytest.mark.parametrize("ziel", ["https://boese.example", "//boese.example", "/\\boese.example", "/\t/boese.example",
+                                  "/\n/boese.example", "/\r/boese.example", "/%09/boese.example", "/\x00/x",
+                                  "/ /boese.example"])
 def test_keine_offene_weiterleitung(client, anbieter, ziel):
     antwort, _ = anmelden(client, anbieter, next=ziel)
     assert antwort["Location"] == "/dashboard"

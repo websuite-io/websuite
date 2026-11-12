@@ -3,10 +3,10 @@
   import { onMount } from 'svelte';
   import { toast } from 'svelte-sonner';
   import { RefreshCw } from '@lucide/svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
-  import Hint from '#core/design/Hint.svelte';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
+  import Hint from '#design/Hint.svelte';
   import ConnectionPicker from '#core/platform/connections/ConnectionPicker.svelte';
   import SettingsSection from '#core/platform/SettingsSection.svelte';
   import { t, language } from '#core/i18n/i18n.svelte.ts';

@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import Hint from '#core/design/Hint.svelte';
-  import InfoHint from '#core/design/InfoHint.svelte';
-  import { Badge } from '#core/design/ui/badge/index.ts';
+  import Hint from '#design/Hint.svelte';
+  import InfoHint from '#design/InfoHint.svelte';
+  import { Badge } from '#design/ui/badge/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { ApiError, getAppDocker, type DockerService } from '#modules/libreworkspace/frontend/ws/api/client.ts';
 

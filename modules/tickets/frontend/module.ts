@@ -16,6 +16,12 @@ export function register(): void {
     icon: 'Ticket',
     href: '/tickets',
     settingsHref: '/tickets/einstellungen',
+    // Erste Schritte (Core 1.3.8, Onboarding): erledigt per Prüfung in apps.py; anlegen lässt sich üben.
+    onboarding: [
+      { id: 'tickets.ticket-anlegen', target: 'tickets.neu', title: 'tickets.onboarding.ticket', hint: 'tickets.onboarding.ticket.hint', href: '/tickets', practice: true, order: 10 },
+      { id: 'tickets.antworten', title: 'tickets.onboarding.reply', hint: 'tickets.onboarding.reply.hint', href: '/tickets', practice: true, order: 20 },
+      { id: 'tickets.einstellungen', title: 'tickets.onboarding.settings', hint: 'tickets.onboarding.settings.hint', href: '/tickets/einstellungen', admin: true, manual: true, order: 40 }
+    ],
     order: 25,
     builtin: true,
     // Nutzer-Hilfe (Ticket 0.6): „?“ in der Kopfzeile öffnet die passende Stelle.

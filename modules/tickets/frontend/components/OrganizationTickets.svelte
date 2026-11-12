@@ -2,9 +2,9 @@
   import { formatNumber } from '#core/design/numbers.ts';
   import RecordNumber from '#core/design/RecordNumber.svelte';
   import { goto } from '$app/navigation';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Card, CardContent, CardHeader, CardTitle } from '#core/design/ui/card/index.ts';
-  import Hint from '#core/design/Hint.svelte';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Card, CardContent, CardHeader, CardTitle } from '#design/ui/card/index.ts';
+  import Hint from '#design/Hint.svelte';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { Plus } from '@lucide/svelte';
   import { toast } from 'svelte-sonner';

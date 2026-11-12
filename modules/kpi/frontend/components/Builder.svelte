@@ -1,8 +1,8 @@
 <script lang="ts">
   import { Plus, X } from '@lucide/svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { ToggleGroup, type ToggleOption } from '#core/design/ui/toggle-group/index.ts';
-  import Hint from '#core/design/Hint.svelte';
+  import { Button } from '#design/ui/button/index.ts';
+  import { ToggleGroup, type ToggleOption } from '#design/ui/toggle-group/index.ts';
+  import Hint from '#design/Hint.svelte';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { companies } from '#core/shell/companies.svelte.ts';
   import { startSpec, type InsightType, type KindInfo, type Spec } from '../api';

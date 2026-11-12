@@ -1,6 +1,9 @@
 """Die Meldungen von Automationen auf Englisch - der deutsche Satz aus `tr("…")` ist der Schlüssel (`core/backend/i18n/`)."""
 
 en = {
+    "Diese Regel hat in der letzten Stunde schon {count} Mails verschickt – die nächsten warten.":
+        "This rule already sent {count} emails in the last hour – the next ones wait.",
+    "An {address} gingen heute schon {count} Mails dieser Regel.": "{address} already received {count} emails from this rule today.",
     "Automationen richtet nur ein Administrator ein.": "Only an administrator can set up automations.",
     "Das Programm {name} ist nicht eingeschaltet.": "The program {name} is not switched on.",
     "Diese Vorlage gibt es nicht.": "This template does not exist.",

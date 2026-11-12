@@ -1,6 +1,6 @@
 /** Status eines Tickets, wie ein Kunde ihn liest - die Werte aus `modules/tickets` (`Ticket.STATUSES`). */
 
-import type { BadgeVariant } from '#core/design/ui/badge/index.ts';
+import type { BadgeVariant } from '#design/ui/badge/index.ts';
 
 const STATUS: Record<string, { key: string; variant: BadgeVariant }> = {
   open: { key: 'kundenportal.status.open', variant: 'info' },

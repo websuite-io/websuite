@@ -1,6 +1,6 @@
 <script lang="ts">
   import { mergeProps } from 'bits-ui';
-  import * as Tooltip from '#core/design/ui/tooltip/index.ts';
+  import * as Tooltip from '#design/ui/tooltip/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { dropIndex, hasMenu, keyIndex, type SideItem } from './sideList';
   import { focusSideItem, moveSideItem, sideAnnouncement } from './sideActions.svelte.ts';

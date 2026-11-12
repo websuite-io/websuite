@@ -206,7 +206,7 @@ describe('die Helligkeit im Inline-Skript', () => {
  * Farbe auf, und niemand sucht den Fehler in einem Inline-Skript.
  */
 describe('die Hintergrundfarbe vor dem Stylesheet', () => {
-  const css = readFileSync('core/frontend/design/app.css', 'utf-8');
+  const css = readFileSync('core/designs/standard/app.css', 'utf-8');
 
   function tokenAus(block: string): string {
     const bereich = css.slice(css.indexOf(block));

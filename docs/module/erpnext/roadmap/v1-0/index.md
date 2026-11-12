@@ -26,6 +26,7 @@ Organisation lesen (Stand, PDF), offene Posten, Company je Unternehmen, Rechnung
 | **Zahlungen sehen:** Zahlungseingang an der Rechnung, „bezahlt am“, Mahnstufe | 1 Tag | ○ |
 | **Gutschrift und Storno** aus der Rechnung | 1 Tag | ○ |
 | **Suche und Filter** in offenen Posten (Kunde, fällig, überfällig, Betrag) | ½ Tag | ○ |
+| **Werkzeuge für KI und MCP:** Rechnungen einer Organisation und offene Posten lesen, mit dem Recht „Rechnungen sehen“ | Stunden | ✅ (8.11.2026) |
 
 ## Erweiterungen (optional je Kunde)
 

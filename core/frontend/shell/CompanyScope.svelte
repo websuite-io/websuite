@@ -1,7 +1,7 @@
 <script lang="ts">
-  import PillButton from '#core/design/PillButton.svelte';
-  import SelectionPill from '#core/design/SelectionPill.svelte';
-  import Hint from '#core/design/Hint.svelte';
+  import PillButton from '#design/PillButton.svelte';
+  import SelectionPill from '#design/SelectionPill.svelte';
+  import Hint from '#design/Hint.svelte';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { ALL, companyColor } from '#core/api/companies.ts';
   import { companies } from './companies.svelte.ts';

@@ -5,11 +5,11 @@
 <script lang="ts">
   import { formatNumber } from '#core/design/numbers.ts';
   import { goto } from '$app/navigation';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
-  import * as Sheet from '#core/design/ui/sheet/index.ts';
-  import { Textarea } from '#core/design/ui/textarea/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
+  import * as Sheet from '#design/ui/sheet/index.ts';
+  import { Textarea } from '#design/ui/textarea/index.ts';
   import FilePicker from '#core/design/FilePicker.svelte';
   import Contributions from '#core/shell/Contributions.svelte';
   import { t } from '#core/i18n/i18n.svelte.ts';

@@ -37,7 +37,7 @@ Plan: ERPNext rechnet, die WebSuite ist die Oberfläche ([Buchhaltung](../../ind
 
 | Punkt | Status |
 |---|---|
-| Image `modulstack-frappe`: ERPNext, HRMS, `erpnext_germany`, `erpnext_datev` in `apps.json`; installiert nur, was `INSTALL_APPS` nennt ([Frappe](../../../frappe/index.md)) | ○ |
+| Image `websuite-frappe`: ERPNext, HRMS, `erpnext_germany`, `erpnext_datev` in `apps.json`; installiert nur, was `INSTALL_APPS` nennt ([Frappe](../../../frappe/index.md)) | ○ |
 | Einrichtung in ERPNext: Firma, Kontenrahmen SKR03 oder SKR04, Steuervorlagen, Kleinunternehmer – als `setup.provision` der Grundausstattung ([Buchhaltung 0.2](../v0-2/index.md)) | ○ |
 | Unter Buchhaltung → Einstellungen ein Abschnitt **DATEV**: Berater- und Mandantennummer, Gegenkonto; geschrieben in die *DATEV Settings* von ERPNext | ○ |
 | Abschnitt **DATEV Unternehmen online**: an/aus, Zieladressen je Belegart (Ausgangs-, Eingangsrechnung, Spesen); E-Mail-Konto aus der Verbindung | ○ |

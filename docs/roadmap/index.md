@@ -1,6 +1,6 @@
 # Roadmap
 
-**Aktuelle Version:** v1.3.1 (Release) · letztes Release: v1.3.1 (7.11.2026, erstes öffentliches Release der Community-Edition) · 1.1 und 1.2 sind geplant, 1.3 kam vorher dran
+**Aktuelle Version:** v1.3.2.1 (Release) · letztes Release: v1.3.2.1 (12.11.2026, Sicherheitsupdate zu 1.3.2, erste Version mit vierter Stelle) · 1.1 und 1.2 sind geplant, 1.3 kam vorher dran
 
 Die Versionsnummer steht an einer Stelle, in `core/core.json`; `package.json` und die API
 tragen dieselbe. Sie wird beim Abschluss einer Version hier als „Aktuelle Version" eingetragen.
@@ -16,6 +16,9 @@ als Punkt, mit einem Verweis auf das Modul.
 
 | Version | Ziel | Status |
 |---|---|---|
+| [1.3.13](v1-3-13/index.md) | Wartungslinien: Sicherheitsupdates 12 Monate je Version mit vierter Stelle (1.3.2.1), Linie halten, Lizenzserver als erstes eigenes Projekt auf dem Core — [Plan](v1-3-13/wartung.md) | ○ geplant |
+| [1.3.12](v1-3-12/index.md) | Design-Pakete: das Design als Erweiterung des Core, vom Produkt gewählt, austauschbar ohne den Core zu ändern — [Plan](v1-3-12/design-pakete.md) | 🚧 in Arbeit |
+| [1.3.11](v1-3-11/index.md) | Blockeditor und Medien (für Learn), dazu die großen Vorhaben aus 1.3 – am 8.11.2026 aus 1.3.2 verschoben | ○ geplant |
 | [1.3.10](v1-3-10/index.md) | Rust im Core: sichere und schnelle Teile (Import, Paketprüfung, Update-Dienst), Rust für Module über WebAssembly — [Plan](v1-3-10/rust.md) | 🚧 Gerüst gebaut |
 | [1.3.9](v1-3-9/index.md) | Ein Repository: alle Module im Repository der WebSuite, Updates nur mit ihr; Community-Quellen im Store (Katalog, Git, ZIP) — [Store 0.2](../module/store/roadmap/v0-2/index.md) | ✅ fertig (30.10.2026) |
 | [1.3.8](v1-3-8/index.md) | Was die Module für 1.0 brauchen ([Weg zu 1.0](../module/weg-zu-1-0.md)): Reife-Prüfung, Sprachen und Barrierefreiheit prüfen, große Daten, Import aus CSV/Excel, Verlauf und Papierkorb, Suche über alle Module, Teilen mit Gruppen, zweiter Faktor im Portal, Dienstkonten, Fristen, Hilfe je Modul | ○ geplant |
@@ -24,7 +27,8 @@ als Punkt, mit einem Verweis auf das Modul.
 | [1.3.5](v1-3-5/index.md) | Mehrere Unternehmen: Umschalter in der Kopfzeile, alles je Unternehmen getrennt, Kundenkartei gemeinsam oder getrennt, Portal je Unternehmen, ERPNext je Company | ✅ fertig (28.10.2026) |
 | [1.3.4](v1-3-4/index.md) | Anpassen, ohne den Code zu ändern: ohne Code (Zusatzfelder, eigene Tabellen, Regeln), kleine Skripte im Sandkasten, eigene App — update-sicher, als YAML übertragbar | 🚧 Zusatzfelder ✅ |
 | [1.3.3](v1-3-3/index.md) | Backend und Frontend getrennt nutzbar: eine App nur mit SvelteKit, das Backend ohne unsere Oberfläche | ○ geplant |
-| [1.3.2](v1-3-2/index.md) | Was Learn braucht: Blockeditor im Core, Medien im Core; Einzel-Updates, Voll-Sicherung — [Plan](v1-3-2/blockeditor.md) | ○ geplant |
+| [1.3.2.1](v1-3-2-1/index.md) | Sicherheitsupdate zu 1.3.2: Sicherheitsupdates im Image, vierte Stelle für Sicherheitsupdates ([Wartungslinien](v1-3-13/wartung.md) Stufe 1) | ✅ Release (12.11.2026) |
+| [1.3.2](v1-3-2/index.md) | Editionen und vier Stränge, Testserver, Onboarding, signierte Releases, Core allein (modulstack) und Doku als Webseite | ✅ Release (11.11.2026) |
 | [1.3.1](v1-3-1/index.md) | Namen (modulstack.app und WebSuite), Einstellungen → Über in drei Blöcken, „Core“ statt „Kern“ | ✅ Release (7.11.2026) |
 | [1.3](v1-3/index.md) | WebSuite auf modulstack.app: OIDC, Fensterarten, Gruppen, Betrieb neben Libre Workspace — [Plan](v1-3/websuite.md) | ✅ fertig (22.10.2026) |
 | [1.2](v1-2/index.md) | Module ordnen, abschalten, trennen: App- und System-Module, Steckplätze, eigene Repositories | ○ geplant |

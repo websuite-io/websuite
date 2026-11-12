@@ -7,7 +7,7 @@ Danke, dass du hilfst, modulstack.app und WebSuite sicher zu halten. *English be
 Melde eine Lücke **nicht** als Issue, Pull Request, im Forum oder in einem Chat. Der Code ist
 öffentlich, und jede Installation wäre angreifbar, bis ein Update draußen ist.
 
-**Schreib stattdessen an [security@bit-tag.com](mailto:security@bit-tag.com)**, Betreff
+**Schreib stattdessen an [security@websuite.io](mailto:security@websuite.io)**, Betreff
 „Sicherheit: …“. Nur wir lesen diese Adresse.
 
 Hilfreich sind:
@@ -61,7 +61,7 @@ Wie wir Sicherheit im Entwurf angehen: [`docs/konzept/sicherheit.md`](docs/konze
 
 ## Reporting a vulnerability (English)
 
-Please **do not** open a public issue. Email **[security@bit-tag.com](mailto:security@bit-tag.com)**
+Please **do not** open a public issue. Email **[security@websuite.io](mailto:security@websuite.io)**
 with the affected version or commit, the module, what an attacker needs and gains, and steps to
 reproduce. We acknowledge within 3 business days, assess within 10 business days, and
 coordinate disclosure with you once a fix is released (at most 90 days unless agreed

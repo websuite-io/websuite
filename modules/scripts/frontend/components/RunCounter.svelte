@@ -1,6 +1,6 @@
 <script lang="ts">
   import { t } from '#core/i18n/i18n.svelte.ts';
-  import { Progress } from '#core/design/ui/progress/index.ts';
+  import { Progress } from '#design/ui/progress/index.ts';
   import { Repeat } from '@lucide/svelte';
   import { runProgress } from '#modules/scripts/frontend/lib/scriptRuns.ts';
 

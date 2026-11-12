@@ -47,6 +47,8 @@ SESSION_ONLY = ("/api/auth/", "/api/account/", "/api/settings", "/api/keys", "/a
                 "/api/custom-tables", "/api/views", "/api/shares", "/api/notifications", "/api/i18n", "/api/companies/active", "/api/companies/admin",
                 # Papierkorb (Core 1.3.8): wiederherstellen und endgueltig loeschen nur in der Oberflaeche.
                 "/api/trash",
+                # Aufbewahrungsfristen (Core 1.3.8): eine kuerzere Frist loescht Daten.
+                "/api/retention",
                 # Link-Pruefung (Core 1.3.8): ruft fremde Adressen ab - nur aus der Oberflaeche.
                 "/api/apps/links/check")
 

@@ -1,9 +1,9 @@
 <script lang="ts">
   import { LineChart } from 'layerchart';
-  import * as Chart from '#core/design/ui/chart/index.ts';
-  import InfoHint from '#core/design/InfoHint.svelte';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
-  import { ToggleGroup } from '#core/design/ui/toggle-group/index.ts';
+  import * as Chart from '#design/ui/chart/index.ts';
+  import InfoHint from '#design/InfoHint.svelte';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
+  import { ToggleGroup } from '#design/ui/toggle-group/index.ts';
   import Contributions from '#core/shell/Contributions.svelte';
   import { language, t } from '#core/i18n/i18n.svelte.ts';
   import { loadHistory, type History, type HistoryRange } from '../../lib/healthApi';

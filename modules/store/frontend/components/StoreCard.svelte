@@ -1,8 +1,8 @@
 <script lang="ts">
   import { t } from '#core/i18n/i18n.svelte.ts';
-  import { Badge } from '#core/design/ui/badge/index.ts';
-  import { Switch } from '#core/design/ui/switch/index.ts';
-  import Hint from '#core/design/Hint.svelte';
+  import { Badge } from '#design/ui/badge/index.ts';
+  import { Switch } from '#design/ui/switch/index.ts';
+  import Hint from '#design/Hint.svelte';
   import { STORE_KINDS, type SourcedItem, type StoreTaskState } from '#core/shell/store.ts';
   import ProgressBar from './ProgressBar.svelte';
   import { Check, Lock, LoaderCircle } from '@lucide/svelte';

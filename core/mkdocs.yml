@@ -28,6 +28,9 @@ hooks:
 theme:
   name: material
   language: de
+  # Schriften des Systems - keine von Google (nichts geht beim Lesen nach aussen, DSGVO; die CSP der Doku-Seite
+  # erlaubt ohnehin nur eigene Quellen).
+  font: false
   logo: assets/img/websuite-logo-weiss.png
   favicon: assets/img/websuite-favicon.png
   features:
@@ -122,6 +125,7 @@ nav:
           - Design und Einstellungen: frontend/design.md
           - Designrichtlinie: frontend/designrichtlinie.md
           - Datentabelle: frontend/datentabelle.md
+          - Blockeditor: frontend/blockeditor.md
           - Marke: frontend/marke.md
           - Sprachen: frontend/sprachen.md
           - Barrierefreiheit: frontend/barrierefreiheit.md
@@ -137,6 +141,7 @@ nav:
           - Portal-Konten: backend/portal-konten.md
           - Fehler melden: backend/fehler-melden.md
           - Datenmodell: backend/datenmodell.md
+          - Medien: backend/medien.md
           - Einstellungen und Sicherung: backend/einstellungen-und-sicherung.md
           - Verlauf und Papierkorb: backend/verlauf-und-papierkorb.md
           - Schnittstellen – API und MCP: backend/schnittstellen.md
@@ -148,16 +153,29 @@ nav:
       - Betrieb auf einem Server: backend/betrieb.md
   - Roadmap:
       - roadmap/index.md
+      - v1.3.13:
+          - roadmap/v1-3-13/index.md
+          - Wartungslinien: roadmap/v1-3-13/wartung.md
+      - v1.3.12:
+          - roadmap/v1-3-12/index.md
+          - Design-Pakete: roadmap/v1-3-12/design-pakete.md
+      - v1.3.11:
+          - roadmap/v1-3-11/index.md
+          - Volltext als Baustein: roadmap/v1-3-11/volltext.md
+          - Medien im Core: roadmap/v1-3-11/medien.md
       - v1.3.10:
           - roadmap/v1-3-10/index.md
           - Rust im Core: roadmap/v1-3-10/rust.md
       - v1.3.9: roadmap/v1-3-9/index.md
-      - v1.3.8: roadmap/v1-3-8/index.md
+      - v1.3.8:
+          - roadmap/v1-3-8/index.md
+          - Onboarding je Modul: roadmap/v1-3-8/onboarding.md
       - v1.3.7: roadmap/v1-3-7/index.md
       - v1.3.6: roadmap/v1-3-6/index.md
       - v1.3.5: roadmap/v1-3-5/index.md
       - v1.3.4: roadmap/v1-3-4/index.md
       - v1.3.3: roadmap/v1-3-3/index.md
+      - v1.3.2.1: roadmap/v1-3-2-1/index.md
       - v1.3.2:
           - roadmap/v1-3-2/index.md
           - Core und WebSuite trennen: roadmap/v1-3-2/core-und-websuite.md

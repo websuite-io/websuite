@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '#core/design/ui/dialog/index.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
-  import { Textarea } from '#core/design/ui/textarea/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '#design/ui/dialog/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
+  import { Textarea } from '#design/ui/textarea/index.ts';
   import { LOCALES, placeholders, t, type Locale } from '#core/i18n/i18n.svelte.ts';
   import { checkOwn, LOCALE_IDS, type TermEntry } from './terms';
 

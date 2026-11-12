@@ -1,7 +1,7 @@
 <script lang="ts">
   import { t } from '#core/i18n/i18n.svelte.ts';
-  import PillButton from '#core/design/PillButton.svelte';
-  import SelectionPill from '#core/design/SelectionPill.svelte';
+  import PillButton from '#design/PillButton.svelte';
+  import SelectionPill from '#design/SelectionPill.svelte';
 	import { ChevronRight, Download, Plus, RefreshCw } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 
@@ -9,9 +9,9 @@
 	import { appHealth } from '#modules/libreworkspace/frontend/ws/appHealth.svelte.ts';
 	import DataList from '#modules/libreworkspace/frontend/ws/components/admin/DataList.svelte';
 	import AppHealthBadge from '#modules/libreworkspace/frontend/ws/components/AppHealthBadge.svelte';
-	import { Alert, AlertDescription } from '#core/design/ui/alert/index.ts';
-	import { Badge } from '#core/design/ui/badge/index.ts';
-	import { Button } from '#core/design/ui/button/index.ts';
+	import { Alert, AlertDescription } from '#design/ui/alert/index.ts';
+	import { Badge } from '#design/ui/badge/index.ts';
+	import { Button } from '#design/ui/button/index.ts';
 	import { openApp as openAppWindow, openTaskCenter, taskStore } from '#modules/libreworkspace/frontend/ws/tasks.svelte.ts';
 
 	interface Props {

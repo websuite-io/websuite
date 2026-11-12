@@ -7,7 +7,7 @@
 <script lang="ts">
   import { page } from '$app/state';
   import { Box } from '@lucide/svelte';
-  import Hint from '#core/design/Hint.svelte';
+  import Hint from '#design/Hint.svelte';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { LinkSection } from '#modules/projekte/public/index.ts';
   import { ensureProject, projectAssets } from './api.svelte';

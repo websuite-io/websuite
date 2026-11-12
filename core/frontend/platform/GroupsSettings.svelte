@@ -1,18 +1,20 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { toast } from 'svelte-sonner';
-  import { KeyRound, Pencil, Plus, Trash2 } from '@lucide/svelte';
-  import Hint from '#core/design/Hint.svelte';
-  import { Alert, AlertDescription } from '#core/design/ui/alert/index.ts';
-  import { Badge } from '#core/design/ui/badge/index.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Checkbox } from '#core/design/ui/checkbox/index.ts';
-  import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '#core/design/ui/dialog/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
+  import { Bot, KeyRound, Pencil, Plus, Power, Trash2 } from '@lucide/svelte';
+  import Hint from '#design/Hint.svelte';
+  import { Alert, AlertDescription } from '#design/ui/alert/index.ts';
+  import { Badge } from '#design/ui/badge/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Checkbox } from '#design/ui/checkbox/index.ts';
+  import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '#design/ui/dialog/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
   import {
     createGroup,
+    createServiceAccount,
     deleteGroup,
+    removeServiceAccount,
     loadGroups,
     setAccountGroups,
     setAccountRights,
@@ -23,6 +25,7 @@
   import { confirmAction } from '#core/shell/confirmDialog.svelte.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import RightsDialog from './RightsDialog.svelte';
+  import ServiceKeysDialog from './ServiceKeysDialog.svelte';
   import SettingsSection from './SettingsSection.svelte';
 
   /**
@@ -50,6 +53,9 @@
   let chosen = $state<string[]>([]);
   /** Wessen Rechte gerade im Dialog stehen - eine Gruppe oder ein Konto. */
   let rightsFor = $state<{ kind: 'group' | 'account'; key: string; name: string; rights: string[] } | null>(null);
+  /** Dienstkonten (Core 1.3.8): Name für ein neues, und wessen Schlüssel gerade im Dialog stehen. */
+  let serviceLabel = $state('');
+  let keysFor = $state<AccountInfo | null>(null);
 
   onMount(async () => {
     try {
@@ -102,6 +108,24 @@
     if (await run(action, t('groups.rights.saved', { name: target.name }))) rightsFor = null;
   }
 
+  async function addService(event: SubmitEvent) {
+    event.preventDefault();
+    const label = serviceLabel.trim();
+    if (!label) return;
+    if (await run(() => createServiceAccount(label), t('groups.service.created', { name: label }))) serviceLabel = '';
+  }
+
+  async function removeService(account: AccountInfo) {
+    const name = account.service ?? account.username;
+    const ok = await confirmAction({
+      title: t('groups.service.remove.title', { name }),
+      description: t('groups.service.remove.text'),
+      confirmLabel: t('groups.service.remove'),
+      destructive: true
+    });
+    if (ok) await run(() => removeServiceAccount(account.id), t('groups.service.removed', { name }));
+  }
+
   async function saveAccount() {
     if (!editing) return;
     const account = editing;
@@ -152,6 +176,10 @@
       description={t('groups.accounts.description')}
       card={false}
     >
+      <form class="flex gap-2" onsubmit={addService}>
+        <Input bind:value={serviceLabel} placeholder={t('groups.service.placeholder')} aria-label={t('groups.service.label')} maxlength={60} />
+        <Button type="submit" variant="outline" disabled={busy || !serviceLabel.trim()}><Bot />{t('groups.service.create')}</Button>
+      </form>
       <ul class="divide-y rounded-lg border bg-card">
         {#each data.accounts as account (account.id)}
           <li class="flex flex-wrap items-center gap-3 px-4 py-3">
@@ -160,6 +188,11 @@
                 {account.username}
                 {#if account.is_staff}<Badge variant="secondary">{t('groups.admin')}</Badge>{/if}
                 {#if account.oidc}<Badge variant="outline">{t('auth.oidc.badge')}</Badge>{/if}
+                {#if account.service}
+                  <Hint text={t('groups.service.hint', { name: account.service })}>
+                    <Badge variant="outline">{t('groups.service.badge')}</Badge>
+                  </Hint>
+                {/if}
               </p>
               <p class="text-muted-foreground truncate text-xs">
                 {account.groups.length ? account.groups.join(', ') : t('groups.noGroup')}
@@ -176,12 +209,23 @@
             {#if !account.oidc}
               <Button variant="outline" size="sm" onclick={() => openAccount(account)}><Pencil />{t('groups.title')}</Button>
             {/if}
+            {#if account.service}
+              <Button variant="outline" size="sm" onclick={() => (keysFor = account)}><KeyRound />{t('groups.service.keys')}</Button>
+              <Hint text={t('groups.service.remove')}>
+                <Button variant="ghost" size="sm" class="text-destructive" aria-label={t('groups.service.remove.title', { name: account.service })}
+                        onclick={() => removeService(account)}><Power /></Button>
+              </Hint>
+            {/if}
           </li>
         {/each}
       </ul>
     </SettingsSection>
     {/if}
   </div>
+
+  {#if keysFor}
+    <ServiceKeysDialog account={keysFor} onClose={() => (keysFor = null)} />
+  {/if}
 
   {#if rightsFor}
     <RightsDialog name={rightsFor.name} catalog={data.rights} rights={rightsFor.rights} {busy}

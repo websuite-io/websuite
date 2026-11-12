@@ -4,6 +4,7 @@ Die Meldungen des Drahts zu Frappe (nicht erreichbar, Zugang abgelehnt …) komm
 """
 
 en = {
+    "Dafür fehlt dir das Recht „Rechnungen sehen“.": "You lack the right “See invoices”.",
     "Das richtet nur ein Administrator ein.": "Only an administrator can set this up.",
     "Diese Rechnung gibt es nicht.": "This invoice does not exist.",
     "Diese Verbindung gibt es nicht.": "This connection does not exist.",

@@ -29,7 +29,7 @@ aus der WebSuite heraus installiert und gewartet wird.
 
 | Punkt | Aufwand | Status |
 |---|---|---|
-| **Repository `modulstack-frappe`** auf Forgejo, Image mit fester Fassung, Bau in einer Action | 1 Tag | ○ |
+| **Repository `websuite-frappe`** auf Forgejo, Image mit fester Fassung, Bau in einer Action | 1 Tag | ○ |
 | **Tests gegen eine echte Instanz** (Docker) in der CI | 1 Tag | ○ |
 | **Sicherheit:** Schlüssel nur in den Verbindungen des Core, nie im Browser; Review | ½ Tag | ○ |
 | **Sprachen** de/en der Einstellungsseite | ¼ Tag | ○ |

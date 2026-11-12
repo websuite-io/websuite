@@ -3,6 +3,12 @@
  * `messages`. Schlüssel nur unter `tickets.`; Wörter des Core (`common.save` …) werden gelesen.
  */
 export const de = {
+  'tickets.onboarding.ticket': 'Ein Ticket anlegen',
+  'tickets.onboarding.ticket.hint': 'Ein Anliegen eines Kunden – „Neu“ oben in der Liste',
+  'tickets.onboarding.reply': 'Auf ein Ticket antworten',
+  'tickets.onboarding.reply.hint': 'Im Ticket unten schreiben – öffentlich an den Kunden oder als interne Notiz',
+  'tickets.onboarding.settings': 'Die Einstellungen der Tickets ansehen',
+  'tickets.onboarding.settings.hint': 'Fristen, Zuteilung, Vorlagen und Webformulare',
   'tickets.description': 'Anliegen von Kunden - an der Organisation im CRM, zugeteilt, kommentiert, mit Verlauf.',
   'tickets.title': 'Tickets',
   'tickets.nav.tickets': 'Tickets',
@@ -236,6 +242,12 @@ export const de = {
 };
 
 export const en: Record<keyof typeof de, string> = {
+  'tickets.onboarding.ticket': 'Create a ticket',
+  'tickets.onboarding.ticket.hint': 'A customer request – “New” at the top of the list',
+  'tickets.onboarding.reply': 'Reply to a ticket',
+  'tickets.onboarding.reply.hint': 'Write at the bottom of the ticket – public to the customer or as an internal note',
+  'tickets.onboarding.settings': 'Look at the ticket settings',
+  'tickets.onboarding.settings.hint': 'Deadlines, assignment, templates and web forms',
   'tickets.description': 'Customer requests - attached to the organization in the CRM, assigned, commented, with history.',
   'tickets.title': 'Tickets',
   'tickets.nav.tickets': 'Tickets',

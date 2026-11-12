@@ -33,7 +33,9 @@ def put(client, body):
 
 def test_uebersicht_aus_der_installation(admin):
     data = admin.get("/api/updates").json()
+    # Eine Installation im Kanal Beta (vor dem Lizenzserver) bleibt in Beta und darf dort bleiben.
     assert (data["channel"], data["auto"]) == ("beta", True)
+    assert data["channels"] == ["beta", "business", "community"]
     assert (data["running"], data["latest"], data["newer"], data["waiting"]) == (
         "v1.3.0-beta.17", "v1.3.0-beta.18", True, False)
     assert data["managed"] is False and data["status"] is None
@@ -42,7 +44,8 @@ def test_uebersicht_aus_der_installation(admin):
 def test_wechsel_nach_release_wartet(admin, settings):
     data = put(admin, {"channel": "release", "auto": False}).json()
     assert (data["latest"], data["newer"], data["waiting"]) == ("v1.2.0", False, True)
-    assert json.loads((settings.DATA_DIR / "update.json").read_text()) == {"channel": "release", "auto": False}
+    # Der alte Name `release` wird als Community gespeichert.
+    assert json.loads((settings.DATA_DIR / "update.json").read_text()) == {"channel": "community", "auto": False}
 
 
 def test_unbekannter_kanal(admin):
@@ -115,3 +118,26 @@ def test_aus_heisst_aus(admin, settings):
     assert SCHEDULES["core.updates.hold"].module == "core.updates" and not is_enabled("core.updates")
     set_module_channel("crm", "beta")
     assert module_channels() == {"crm": "beta"}
+
+
+def test_neue_kanalnamen_und_vorgabe_aus_dem_letzten_update(admin, settings):
+    settings.CHANNEL = ""
+    settings.UPDATE_CHANNEL = "business"
+    from core.backend.platform.update_state import preferences
+
+    assert preferences() == {"channel": "business", "auto": True,
+                             "policy": {"security": "direct", "features": "direct"}}
+    assert put(admin, {"channel": "community", "auto": False}).status_code == 200
+    assert preferences()["channel"] == "community" and preferences()["auto"] is False
+    assert put(admin, {"channel": "gold", "auto": False}).status_code == 400
+
+
+
+def test_ueber_den_testserver_nur_auf_dem_business_produktivserver(admin, settings):
+    """Community oder ohne Schluessel: die Einstellung gibt es nicht; kaputte Werte nie."""
+    assert admin.get("/api/updates").json()["policy_allowed"] is False
+    antwort = put(admin, {"channel": "community", "auto": True, "policy": {"features": "test"}})
+    assert antwort.status_code == 403
+    assert put(admin, {"channel": "community", "auto": True, "policy": {"features": "irgendwo"}}).status_code == 400
+    assert put(admin, {"channel": "community", "auto": True, "policy": {"x": "direct"}}).status_code == 400
+    assert put(admin, {"channel": "community", "auto": True, "policy": {"security": "direct"}}).status_code == 200

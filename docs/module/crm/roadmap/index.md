@@ -8,7 +8,7 @@ Alle Punkte stammen aus der [Funktionsliste](funktionsliste.md) — 27 Punkte na
 
 | Version | Ziel | Braucht Core | Status |
 |---|---|---|---|
-| [1.0](v1-0/index.md) | Saubere Daten, nichts vergessen: Dubletten, Import und Wiedervorlagen seit 0.8; es fehlen Mail-Verlauf, Sichtbarkeit je Gruppe, Verlauf und Papierkorb — [Weg zu 1.0](../../weg-zu-1-0.md) | 1.3.8 + Mail 0.1 | ○ geplant |
+| [1.0](v1-0/index.md) | Saubere Daten, nichts vergessen: Dubletten, Import und Wiedervorlagen seit 0.8; es fehlen Mail-Verlauf, Sichtbarkeit je Gruppe, Verlauf und Papierkorb, [Onboarding](../../../roadmap/v1-3-8/onboarding.md) (Organisation, Kontakt, Wiedervorlage ✅ 7.11.2026; Mail verknüpfen offen) — [Weg zu 1.0](../../weg-zu-1-0.md) | 1.3.8 + Mail 0.1 | ○ geplant |
 | [0.9](v0-9/index.md) | Lead-Modell entfernen: Kampagnen, Umami, NocoDB, Frappe, Kennzahlen zeigen nur noch auf die Organisation ([Eine Liste statt Leads](v0-7/organisationen.md)) | 1.3.8 | 🚧 Beta |
 | [0.8](v0-8/index.md) | Saubere Daten, aus 1.0 vorgezogen: Dubletten finden und zusammenführen, Import aus Excel/CSV/vCard und Export, Wiedervorlagen, breitere Massenänderung, Suche oben, ohne Skript-Modul | 1.3.8 | ✅ fertig |
 | [0.7](v0-7/index.md) | Terminbuchung (Cal.com oder Nextcloud-Termine) und Telefonie als Erweiterungen; [Gespräche](v0-7/gespraeche.md) mit Notizen, Vorlagen, Transkripten und Aufnahmen ✅ | 1.3 | ○ geplant |

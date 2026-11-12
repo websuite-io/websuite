@@ -22,6 +22,6 @@ Was er mitbringt, damit nicht jedes Modul es vergisst:
   behandelt, mit einer Meldung, die man einem Menschen zeigen kann.
 """
 
-from .client import DemoBlocked, OutboundError, PrivateTarget, check_public, request, stream
+from .client import DemoBlocked, OutboundError, PracticeBlocked, PrivateTarget, check_never, check_public, request, stream
 
-__all__ = ["DemoBlocked", "OutboundError", "PrivateTarget", "check_public", "request", "stream"]
+__all__ = ["DemoBlocked", "OutboundError", "PracticeBlocked", "PrivateTarget", "check_never", "check_public", "request", "stream"]

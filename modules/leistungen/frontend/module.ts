@@ -14,6 +14,11 @@ export function register(): void {
     description: 'leistungen.description',
     icon: 'Package',
     href: '/leistungen',
+    // Erste Schritte (Core 1.3.8, Onboarding): erledigt per Prüfung in apps.py; anlegen lässt sich üben.
+    onboarding: [
+      { id: 'leistungen.produkt-anlegen', target: 'leistungen.produkt-neu', title: 'leistungen.onboarding.product', hint: 'leistungen.onboarding.product.hint', href: '/leistungen/produkte', practice: true, order: 10 },
+      { id: 'leistungen.leistung-anlegen', target: 'leistungen.neu', title: 'leistungen.onboarding.service', hint: 'leistungen.onboarding.service.hint', href: '/leistungen', practice: true, order: 20 }
+    ],
     order: 26,
     builtin: true,
     help: {

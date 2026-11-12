@@ -322,8 +322,17 @@ def _read_upload(upload):
             archive.close()
             raise ValueError(str(error))
         try:
+            # `backup.json` wird ganz gelesen - dieselbe Grenze wie fuer eine JSON-Sicherung, nach der Angabe im ZIP
+            # und beim Lesen (die Angabe koennte luegen).
+            if archive.getinfo("backup.json").file_size > MAX_JSON_BACKUP_BYTES:
+                archive.close()
+                raise ValueError(tr("backup.json darf höchstens {mb} MB gross sein.", mb=MAX_JSON_BACKUP_BYTES // (1024 * 1024)))
             with archive.open("backup.json") as handle:
-                backup = json.load(handle)
+                raw = handle.read(MAX_JSON_BACKUP_BYTES + 1)
+            if len(raw) > MAX_JSON_BACKUP_BYTES:
+                archive.close()
+                raise ValueError(tr("backup.json darf höchstens {mb} MB gross sein.", mb=MAX_JSON_BACKUP_BYTES // (1024 * 1024)))
+            backup = json.loads(raw)
         except KeyError:
             archive.close()
             raise ValueError(tr("In dem ZIP fehlt backup.json."))

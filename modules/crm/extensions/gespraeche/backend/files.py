@@ -28,9 +28,10 @@ import zipfile
 from urllib.parse import quote
 
 from django.conf import settings
-from django.http import FileResponse, HttpResponse, StreamingHttpResponse
+from django.http import HttpResponse, StreamingHttpResponse
 
 from core.backend.i18n import tr
+from core.backend.platform import files as core_files
 from core.backend.outbound import webdav as webdav_names
 
 from .models import ConversationFile
@@ -87,18 +88,20 @@ def detect(name: str, head: bytes, uploaded=None) -> tuple[str, str]:
         raise FileError(tr("Dieser Dateityp geht nicht: {ext}. Erlaubt: {allowed}.", ext=ext or "–",
                            allowed=", ".join(sorted(ALLOWED))))
     wrong = FileError(tr("Der Inhalt passt nicht zur Endung {ext}.", ext=ext))
+    # Video und Audio erkennt der Core (`files.sniff_av`, auch fuer Medien) - hier muss es zur Endung passen.
+    av = core_files.sniff_av(head)
     if ext in (".mp4", ".m4a"):
-        if head[4:8] != b"ftyp":
+        if av not in ("video/mp4", "video/quicktime", "audio/mp4"):
             raise wrong
-        if ext == ".m4a" or head[8:12] in (b"M4A ", b"M4B "):
+        if ext == ".m4a" or av == "audio/mp4":
             return ConversationFile.AUDIO, "audio/mp4"
         return ConversationFile.VIDEO, "video/mp4"
     if ext == ".webm":
-        if not head.startswith(b"\x1a\x45\xdf\xa3"):
+        if av != "video/webm":
             raise wrong
         return ConversationFile.VIDEO, "video/webm"
     if ext == ".mp3":
-        if not (head.startswith(b"ID3") or (len(head) > 1 and head[0] == 0xFF and head[1] & 0xE0 == 0xE0)):
+        if av != "audio/mpeg":
             raise wrong
         return ConversationFile.AUDIO, "audio/mpeg"
     if ext == ".pdf":
@@ -191,7 +194,6 @@ def extract_text(name: str, content_type: str, uploaded) -> str:
 
 # --- Ausliefern ---------------------------------------------------------------------------------
 
-RANGE = re.compile(r"^bytes=(\d*)-(\d*)$")
 
 
 def _headers(response, record: ConversationFile, download: bool):
@@ -205,44 +207,14 @@ def _headers(response, record: ConversationFile, download: bool):
     return response
 
 
-def _chunks(handle, start: int, length: int, size: int = 1024 * 1024):
-    try:
-        handle.seek(start)
-        left = length
-        while left > 0:
-            block = handle.read(min(size, left))
-            if not block:
-                break
-            left -= len(block)
-            yield block
-    finally:
-        handle.close()
-
-
 def serve_local(record: ConversationFile, request, *, download: bool = False):
     if getattr(settings, "USE_X_ACCEL_REDIRECT", False):
         # Caddy liefert die Bytes - mit Byte-Ranges (Video spulen, iPhone).
         response = HttpResponse(status=200)
         response["X-Accel-Redirect"] = INTERNAL_PREFIX + record.file.name
         return _headers(response, record, download)
-    total = record.file.size
-    match = RANGE.match(request.headers.get("Range", "").strip())
-    if match and (match.group(1) or match.group(2)):
-        if match.group(1):
-            start = int(match.group(1))
-            end = min(int(match.group(2)), total - 1) if match.group(2) else total - 1
-        else:
-            start, end = max(0, total - int(match.group(2))), total - 1
-        if start > end or start >= total:
-            response = HttpResponse(status=416)
-            response["Content-Range"] = f"bytes */{total}"
-            return _headers(response, record, download)
-        response = StreamingHttpResponse(_chunks(record.file.open("rb"), start, end - start + 1), status=206)
-        response["Content-Range"] = f"bytes {start}-{end}/{total}"
-        response["Content-Length"] = str(end - start + 1)
-    else:
-        response = FileResponse(record.file.open("rb"))
-    response["Accept-Ranges"] = "bytes"
+    # Ohne Caddy (Entwicklung) Byte-Ranges aus dem Core (`files.range_response`).
+    response = core_files.range_response(record.file, request)
     return _headers(response, record, download)
 
 

@@ -6,10 +6,10 @@
 -->
 <script lang="ts">
   import { toast } from 'svelte-sonner';
-  import Hint from '#core/design/Hint.svelte';
-  import InfoHint from '#core/design/InfoHint.svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import * as Sheet from '#core/design/ui/sheet/index.ts';
+  import Hint from '#design/Hint.svelte';
+  import InfoHint from '#design/InfoHint.svelte';
+  import { Button } from '#design/ui/button/index.ts';
+  import * as Sheet from '#design/ui/sheet/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { Pencil } from '@lucide/svelte';
   import CompanyField from '#core/shell/CompanyField.svelte';

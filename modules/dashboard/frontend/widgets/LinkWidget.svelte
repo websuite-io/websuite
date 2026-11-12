@@ -9,7 +9,7 @@
   import { iconName } from '#core/shell/registry.ts';
   import { windowManager } from '#core/shell/windowManager.svelte.ts';
   import { Link } from '@lucide/svelte';
-  import AppTile from '#core/design/AppTile.svelte';
+  import AppTile from '#design/AppTile.svelte';
   import { appPath, safeWebUrl } from '#core/design/safeHref.ts';
   import { toneOf } from '../lib/tone';
 

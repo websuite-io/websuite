@@ -1,15 +1,15 @@
 <script lang="ts">
   import { t } from '#core/i18n/i18n.svelte.ts';
-  import PillButton from '#core/design/PillButton.svelte';
-  import SelectionPill from '#core/design/SelectionPill.svelte';
+  import PillButton from '#design/PillButton.svelte';
+  import SelectionPill from '#design/SelectionPill.svelte';
 	import { Check, CircleX, Clock } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 
 	import { getTask, type TaskDetail, type TaskSummary } from '#modules/libreworkspace/frontend/ws/api/client.ts';
 	import DataList from '#modules/libreworkspace/frontend/ws/components/admin/DataList.svelte';
-	import { Button } from '#core/design/ui/button/index.ts';
-	import { Collapsible, CollapsibleContent } from '#core/design/ui/collapsible/index.ts';
-	import * as Marker from '#core/design/ui/marker/index.ts';
+	import { Button } from '#design/ui/button/index.ts';
+	import { Collapsible, CollapsibleContent } from '#design/ui/collapsible/index.ts';
+	import * as Marker from '#design/ui/marker/index.ts';
 	import { Spinner } from '#modules/libreworkspace/frontend/ws/components/ui/spinner/index.ts';
 	import TaskCancelButton from '#modules/libreworkspace/frontend/ws/components/TaskCancelButton.svelte';
 	import { taskStore } from '#modules/libreworkspace/frontend/ws/tasks.svelte.ts';

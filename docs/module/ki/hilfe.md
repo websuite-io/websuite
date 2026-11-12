@@ -88,5 +88,7 @@ Unter **KI → Einstellungen** (Administratoren):
   Werkzeugen und jeder Vorschlag ist eine Anfrage. Token zählen nur, wenn der KI-Dienst sie meldet.
 - **Erweiterungen:** **KI von Libre Workspace** – wer sich über Libre Workspace anmeldet und dort eine
   KI-Stufe hat, chattet ohne eigene Verbindung. Eine hier gewählte Verbindung geht vor.
+  **Agenten über n8n** (ab 1.1) – Workflows in n8n stehen im Modell-Menü neben den Modellen;
+  angelegt als Verbindung „n8n-Agent (KI)“ ([Agenten über n8n](n8n.md)).
 
 Ohne Anbieter sagt der Chat **Der Chat ist noch nicht eingerichtet.**

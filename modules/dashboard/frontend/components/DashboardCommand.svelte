@@ -9,7 +9,7 @@
   sehen darf (`requires: 'staff'`), steht nicht darin.
 -->
 <script lang="ts">
-  import * as Command from '#core/design/ui/command/index.ts';
+  import * as Command from '#design/ui/command/index.ts';
   import { icon } from '#core/shell/icons.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { modules } from '#core/shell/registry.svelte.ts';

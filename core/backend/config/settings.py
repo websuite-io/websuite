@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 import os
+import sys
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
@@ -61,6 +62,9 @@ SECRET_KEY = os.environ.get('MODULSTACK_SECRET_KEY') or DEV_SECRET_KEY
 # Welche Fassung hier laeuft: leer in der Entwicklung, sonst der Kanal der installierten
 # Version (`modulstack-update`). Die Oberflaeche zeigt ihn als Abzeichen neben dem Logo.
 CHANNEL = os.environ.get('MODULSTACK_CHANNEL', '').strip()
+# Der Kanal fuer Updates (alpha, business, community), geschrieben vom Update-Dienst und von install.sh -
+# die Vorgabe, solange die App in `update.json` keinen gewaehlt hat.
+UPDATE_CHANNEL = os.environ.get('MODULSTACK_UPDATE_CHANNEL', '').strip()
 
 # Die Edition (Community oder Business, `platform/edition.py`): ein Business-Schluessel aus der
 # Installation (`install.sh --license-key`, bei Docker `WEBSUITE_LICENSE_KEY`) und der oeffentliche
@@ -68,6 +72,9 @@ CHANNEL = os.environ.get('MODULSTACK_CHANNEL', '').strip()
 # Schluessel (`DATA_DIR/edition.json`) geht vor.
 LICENSE_KEY = os.environ.get('MODULSTACK_LICENSE_KEY', '').strip()
 EDITION_PUBLIC_KEY = os.environ.get('MODULSTACK_EDITION_PUBLIC_KEY', '').strip()
+# Der Lizenzserver des Herstellers (`https://<lizenzserver>/api/lizenzen`): sperren, Server zaehlen.
+# Leer: nur offline pruefen (Signatur, Ablauf). Docker: `WEBSUITE_LICENSE_URL`.
+LICENSE_URL = os.environ.get('MODULSTACK_LICENSE_URL', '').strip() or PRODUCT.license_url
 
 # Laeuft die App in einem Container (Image eines Produkts)? Der Wert ist die Vorsilbe, unter der man
 # den Container einstellt (`WEBSUITE` setzt `products/websuite/docker/entrypoint.sh`) - Texte nennen
@@ -188,6 +195,8 @@ MIDDLEWARE = [
     'core.backend.database.history.RequestMiddleware',
     # Abgeschaltete Module erreicht keine Anfrage - siehe `module_gate.py`.
     'core.backend.platform.module_gate.ModuleGateMiddleware',
+    # Uebungsmodus (Core 1.3.8): mit `X-Modulstack-Practice: 1` laeuft die Anfrage und wird verworfen - `practice.py`.
+    'core.backend.platform.practice.PracticeMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -293,6 +302,21 @@ STATIC_URL = 'static/'
 STATIC_ROOT = Path(os.environ.get('MODULSTACK_STATIC_ROOT') or DATA_DIR / 'static')
 
 
+# Zwischenspeicher (Core 1.3.8): in der Datenbank, damit Bremsen und Zaehler (gleichzeitige Antworten der KI,
+# Pausen im Kunden-Portal, Zaehler der Module) fuer alle Arbeitsprozesse gelten - nicht je Prozess, wie der
+# Speicher-Cache von Django. Die Tabelle legt die Migration `0034_cache_table` an.
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.db.DatabaseCache',
+        'LOCATION': 'core_cache',
+        'OPTIONS': {'MAX_ENTRIES': 20000},
+    }
+}
+# In den Tests laeuft ein Prozess - der Speicher-Cache genuegt, und Tests ohne Datenbank bleiben ohne.
+if 'pytest' in sys.modules:
+    CACHES = {'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache'}}
+
+
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
@@ -319,6 +343,12 @@ if DEMO and not DEMO_MAIL:
     # Eine Demo schreibt keine Mails an echte Adressen - sie stehen im Protokoll des Servers.
     MAIL_CONFIGURED = False
     MAILERS = {'default': {'BACKEND': 'django.core.mail.backends.console.EmailBackend'}}
+# Im Uebungsmodus (Core 1.3.8) geht keine Mail hinaus: jeder Versand laeuft durch `PracticeMailBackend`.
+MAILERS = {
+    name: {'BACKEND': 'core.backend.platform.practice.PracticeMailBackend',
+           'OPTIONS': {**mailer.get('OPTIONS', {}), 'backend': mailer['BACKEND']}}
+    for name, mailer in MAILERS.items()
+}
 # Ohne Angabe nach dem Produkt benannt (`websuite@localhost`) - der Core nennt keines fest.
 DEFAULT_FROM_EMAIL = os.environ.get('MODULSTACK_SMTP_FROM', f'{PRODUCT.name}@localhost')
 

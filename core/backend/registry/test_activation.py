@@ -240,13 +240,29 @@ def test_versionen_mit_stufe():
     """`0.7.0-beta.2` ist fuer requires_core 0.7.0, sortiert aber vor 0.7.0 (Einzel-Updates)."""
     from core.backend.registry.activation import parse_version, satisfies, version_key
 
-    assert parse_version("0.7.0-beta.2") == (0, 7, 0)
+    assert parse_version("0.7.0-beta.2") == (0, 7, 0, 0)
     assert satisfies("1.5.0-beta.3", ">=1.5,<2.0")
     reihe = ["0.7.0", "0.6.9", "0.7.0-beta.2", "0.7.0-alpha.5", "0.7.0-beta.10", "0.7.1-alpha.1"]
     assert sorted(reihe, key=version_key) == ["0.6.9", "0.7.0-alpha.5", "0.7.0-beta.2", "0.7.0-beta.10", "0.7.0",
                                               "0.7.1-alpha.1"]
     with pytest.raises(ActivationError):
         parse_version("0.7.0-gamma.1")
+
+
+
+def test_core_mit_vierter_stelle():
+    """Ein Sicherheitsupdate des Core (`1.3.2.1`, Wartungslinien) erfuellt dieselben `requires_core` wie `1.3.2`."""
+    from core.backend.registry.activation import parse_version, satisfies, version_key
+
+    assert parse_version("1.3.2.1") == (1, 3, 2, 1)
+    assert parse_version("1.3.2") == parse_version("1.3.2.0")
+    assert satisfies("1.3.2.1", ">=1.3,<1.4")
+    assert satisfies("1.3.2.1", ">=1.3.2,<1.3.3")
+    assert not satisfies("1.3.2.1", ">=1.3.3")
+    assert sorted(["1.3.3", "1.3.2.1", "1.3.2", "1.3.2.1-beta.1"], key=version_key) == [
+        "1.3.2", "1.3.2.1-beta.1", "1.3.2.1", "1.3.3"]
+    with pytest.raises(ActivationError):
+        parse_version("1.3.2.1.1")
 
 
 # --- Erweiterungen des Produkts (products/<p>/extensions/, Stufe 1) ----------------------------
@@ -407,6 +423,7 @@ def test_demo_only_wird_gelesen_und_geprueft():
         parse_extension({**basis, "demo_only": "ja"}, "x", "crm")
 
 
+@pytest.mark.websuite
 def test_beispiel_widgets_nur_in_der_demo():
     """Die erfundenen Zahlen des Dashboards (`dashboard.beispiele`) gibt es nur auf einer Demo."""
     from core.backend.registry.activation import installed_extensions

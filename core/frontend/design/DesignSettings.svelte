@@ -1,13 +1,13 @@
 <script lang="ts">
   import { tick } from 'svelte';
-  import SelectionPill from '#core/design/SelectionPill.svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
+  import SelectionPill from '#design/SelectionPill.svelte';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
   import CssEditor from '#core/design/CssEditor.svelte';
-  import { Slider } from '#core/design/ui/slider/index.ts';
-  import { ColorField } from '#core/design/ui/color-field/index.ts';
-  import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '#core/design/ui/collapsible/index.ts';
-  import { Separator } from '#core/design/ui/separator/index.ts';
+  import { Slider } from '#design/ui/slider/index.ts';
+  import { ColorField } from '#design/ui/color-field/index.ts';
+  import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '#design/ui/collapsible/index.ts';
+  import { Separator } from '#design/ui/separator/index.ts';
   import SettingsSection from '#core/platform/SettingsSection.svelte';
   import { ChevronDown, Code2, Download, RotateCcw, Users } from '@lucide/svelte';
   import { toast } from 'svelte-sonner';

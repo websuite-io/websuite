@@ -33,6 +33,7 @@ from core.backend.registry.state import (
     ModuleState,
     StateError,
     disabled_modules,
+    effective_off,
     effective_modules,
     is_enabled,
     listed_extensions,
@@ -64,7 +65,7 @@ def current_state() -> ModuleState:
     state = read_state(settings.DATA_DIR)
     if state is None:
         return ModuleState(running, settings.PRODUCT.disabled)
-    return ModuleState(effective_modules(running, state), state.disabled, state.removed)
+    return ModuleState(effective_modules(running, state), state.disabled, state.removed, state.enabled)
 
 
 def dependencies() -> dict[str, tuple[str, ...]]:
@@ -90,7 +91,8 @@ def _extension(module: str, ext: dict, disabled) -> dict:
 
 
 def describe_all(user=None) -> list[dict]:
-    disabled = disabled_modules(settings.DATA_DIR)
+    # Aus ist auch eine Vorab-Funktion, die nicht eingeschaltet ist (`state.effective_off`).
+    disabled = effective_off(settings.DATA_DIR)
     access = read_access_safe()
     deps = dependencies()
     return [
@@ -122,7 +124,8 @@ def describe_all(user=None) -> list[dict]:
 
 def describe_core() -> dict:
     """Die Erweiterungen des Core (`core/extensions/`, `core.<name>`) - schaltbar wie die der Module."""
-    disabled = disabled_modules(settings.DATA_DIR)
+    # Aus ist auch eine Vorab-Funktion, die nicht eingeschaltet ist (`state.effective_off`).
+    disabled = effective_off(settings.DATA_DIR)
     return {"name": CORE, "extensions": [_extension(CORE, ext, disabled) for ext in listed_extensions(CORE)]}
 
 

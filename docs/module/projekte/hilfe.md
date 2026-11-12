@@ -11,7 +11,7 @@ jeder Seite der Projekte an die passende Stelle hier.
    **Beginn** des Projekts.
 3. **Verantwortlich** ist jemand aus Ihrem Team – nie ein Kunde.
 
-Die **Nummer** des Projekts (`O13398-P1002-PR8`: Organisation, Produkt, Projekt) steht klein unter dem
+Die **Nummer** des Projekts (`O20417-P1202-PR8`: Organisation, Produkt, Projekt) steht klein unter dem
 Namen, neben der Organisation; ein Klick kopiert sie, die Suche findet sie mit und ohne Striche.
 
 ## Die Projektseite
@@ -154,7 +154,7 @@ Unter **Import** in der Seitenleiste holen Sie Aufgaben aus einer CSV- oder Exce
 es schon gibt:
 
 1. Datei wählen. Die Spalten werden zugeordnet, so gut es geht – prüfen Sie die Zuordnung.
-2. Pflicht sind **Projekt** (Kennung wie `O10012PR4` oder der Name) und der **Titel** der Aufgabe. Dazu
+2. Pflicht sind **Projekt** (Kennung wie `O20005PR4` oder der Name) und der **Titel** der Aufgabe. Dazu
    gehen Beschreibung, Status (*Offen*, *In Arbeit*, *Wartet*, *Erledigt*), Zuständig (Benutzername
    oder E-Mail), Meilenstein, Beginn, Frist (`30.11.2026` oder `2026-11-30`) und Im Portal (ja/nein).
 3. Erst die **Probe**, dann **Importieren**. Der Bericht nennt jede Zeile, die nicht ging, mit Grund.

@@ -5,8 +5,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { db } from '#core/api/db.ts';
-  import { Badge } from '#core/design/ui/badge/index.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
+  import { Badge } from '#design/ui/badge/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import type { WidgetDetailProps } from '#core/shell/widgets.ts';
   import { LEAD_STATUSES } from '../lib/status';

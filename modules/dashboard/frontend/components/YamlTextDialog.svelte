@@ -4,9 +4,9 @@
   nicht zeigt (Geheimnisse, Widgets eines abgeschalteten Moduls), bleibt erhalten (`carryOver`).
 -->
 <script lang="ts">
-  import * as Dialog from '#core/design/ui/dialog/index.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Textarea } from '#core/design/ui/textarea/index.ts';
+  import * as Dialog from '#design/ui/dialog/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Textarea } from '#design/ui/textarea/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import type { RegisteredWidget } from '#core/shell/widgets.ts';
   import { Check } from '@lucide/svelte';

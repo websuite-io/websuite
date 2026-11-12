@@ -43,6 +43,8 @@ def zufalls_tag(zufall: random.Random) -> str:
         return zufall.choice(["0", "1", "3", "10", "007", "99999999999999999999999", "١", "²", ""])
 
     tag = f"v{zahl()}.{zahl()}.{zahl()}"
+    if zufall.random() < 0.3:
+        tag += f".{zahl()}"  # Sicherheitsupdate mit vierter Stelle (v1.3.2.1)
     if zufall.random() < 0.5:
         tag += f"-{zufall.choice(['alpha', 'beta', 'rc', 'Beta', ''])}.{zahl()}"
     if zufall.random() < 0.15:
@@ -115,7 +117,7 @@ def auftrag_python(data: bytes, locale: str = "en_US.UTF-8") -> bytes:
     """Was in update.sh ankommt: bricht das Stueck ab, bleiben die Felder leer - also die Vorgaben."""
     lauf = subprocess.run([sys.executable, "-I", "-c", AUFTRAG], input=data, capture_output=True,
                           env={"LC_ALL": locale})
-    return lauf.stdout if lauf.returncode == 0 else b"- - 0\n"
+    return lauf.stdout if lauf.returncode == 0 else b"- - 0 - - -\n"
 
 
 AUFTRAEGE = [
@@ -125,6 +127,10 @@ AUFTRAEGE = [
     b'{"channel":["beta"]}', b'{"channel":"beta","channel":"alpha"}', b'  {"hold": true}  ',
     b'{"channel": "BETA"}', b'{"auto": 2}', b'{"channel":"beta","auto":[1]}', b'{"channel":"beta","x":"\xff"}',
     b'{"hold": false, "auto": true, "x": {"y": [1, 2]}}',
+    b'{"target":"v1.3.2-beta.3"}', b'{"target":"v1.3.2-beta.3 "}', b'{"target":"v\xd9\xa1.3.2"}',
+    b'{"target":["v1.3.2"]}', b'{"target":"v1.3.2-rc.1"}', b'{"target":"v' + b"1" * 40 + b'.0.0"}',
+    b'{"policy":{"security":"test","features":"direct"}}', b'{"policy":{"security":"TEST"}}',
+    b'{"policy":{"security":["test"]}}', b'{"policy":"test"}', b'{"policy":null}', b'{"policy":{"features":{"a":1}}}',
 ]
 
 
@@ -143,9 +149,12 @@ def test_auftrag_der_app(data):
 
 def test_auftrag_zufaellig():
     zufall = random.Random(1312)
-    werte = ["alpha", "beta", "release", "gold", True, False, 1, 0, 1.0, 0.0, 2, None, "", [1], {"a": 1}]
-    for _ in range(120):
-        d = {k: zufall.choice(werte) for k in zufall.sample(["channel", "auto", "hold", "x"], zufall.randint(0, 4))}
+    werte = ["alpha", "beta", "release", "gold", True, False, 1, 0, 1.0, 0.0, 2, None, "", [1], {"a": 1},
+             "v1.3.2", "v1.3.2-beta.3", "direct", "test", {"security": "test", "features": "direct"},
+             {"security": [1], "features": "test"}]
+    for _ in range(200):
+        d = {k: zufall.choice(werte)
+             for k in zufall.sample(["channel", "auto", "hold", "x", "target", "policy"], zufall.randint(0, 6))}
         data = json.dumps(d).encode()
         if zufall.random() < 0.2:
             data = data[: zufall.randint(0, len(data))]
@@ -274,3 +283,16 @@ def test_install_sh_nimmt_das_programm_der_architektur(tmp_path, arch, erwartet)
 def test_install_sh_entfernt_ein_programm_das_nicht_laeuft(tmp_path):
     lauf, inhalt = _installieren(tmp_path, "x86_64", antwortet=False)
     assert lauf.returncode == 0 and inhalt is None and "Python" in lauf.stderr
+
+
+def test_vier_straenge_und_alter_name_gleich():
+    """Alpha, Beta, Business, Community (seit 7.11.2026) und der alte Name `release` - in Rust wie Python."""
+    text = "v1.2.0\nv1.3.0-beta.4\nv1.3.0-alpha.7\nv1.2.9\n"
+    erwartet = {"alpha": "v1.3.0-beta.4", "beta": "v1.3.0-beta.4", "business": "v1.2.9", "community": "v1.2.9",
+                "release": "v1.2.9"}
+    for kanal, version in erwartet.items():
+        assert channels.latest(text.splitlines(), kanal) == version
+        assert tool("channels", "latest", kanal, stdin=text.encode()).stdout == f"{version}\n".encode()
+    assert channels.stage_for("business") == "release" and channels.stage_for("beta") == "beta"
+    assert channels.channel_name("release") == "community" and channels.channel_name("beta") == "beta"
+    assert channels.channel_name("gold") is None and channels.stage_for("gold") is None

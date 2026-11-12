@@ -41,6 +41,14 @@ class ScriptsConfig(AppConfig):
 
         register_tables(TABLES, module="scripts")
 
+        # Onboarding (Core 1.3.8): erledigt, sobald das Konto selbst so etwas angelegt hat - auch vorher schon.
+        from core.backend.registry import register_onboarding_check
+
+        from .models import Script
+
+        register_onboarding_check("scripts.skript-anlegen", lambda user: Script.objects.filter(user=user).exists(), module="scripts",
+                                  who=lambda: Script.objects.values_list("user_id", flat=True).distinct())
+
         # Aufnahmen und Word-Vorlagen: Upload, Loeschen und besitzgepruefte
         # Auslieferung. Konto, Passwort und Sicherung lagen bis zum Umbau nach
         # dem White Paper ebenfalls hier und gehoeren jetzt dem Core.

@@ -199,6 +199,27 @@ def _render_argument(value, payload: dict):
     return render(value, payload)
 
 
+#: Wie viele Mails eine Regel verschickt - auch ein oeffentliches Formular loest Ereignisse aus, und der Empfaenger kann
+#: ein Platzhalter daraus sein. Ohne Grenze liesse sich der Mailserver des Kunden fuer Massenmails nutzen.
+MAILS_PER_RULE_HOUR = 60
+MAILS_PER_ADDRESS_DAY = 5
+
+
+def _mail_brake(rule: Rule, to: list[str]) -> None:
+    from datetime import timedelta
+
+    from core.backend.accounts import throttle
+
+    # Erst je Empfaenger, dann je Regel - eine abgewiesene Mail zaehlt so nicht gegen die anderen.
+    for address in to:
+        if throttle.too_often(f"automationen-mail:{rule.pk}:{address.lower()}", MAILS_PER_ADDRESS_DAY, timedelta(days=1)):
+            raise RuleError(tr("An {address} gingen heute schon {count} Mails dieser Regel.", address=address,
+                               count=MAILS_PER_ADDRESS_DAY))
+    if throttle.too_often(f"automationen-mail:{rule.pk}", MAILS_PER_RULE_HOUR, timedelta(hours=1)):
+        raise RuleError(tr("Diese Regel hat in der letzten Stunde schon {count} Mails verschickt – die nächsten warten.",
+                           count=MAILS_PER_RULE_HOUR))
+
+
 def execute(rule: Rule, payload: dict) -> str:
     """Die Aktion ausfuehren - gibt eine kurze Zeile zurueck oder wirft mit lesbarer Meldung."""
     config = rule.config or {}
@@ -216,6 +237,7 @@ def execute(rule: Rule, payload: dict) -> str:
               if ADDRESS.match(address := render(part, payload).strip())]
         if not to:
             raise RuleError(tr("Kein Empfänger mit Mailadresse."))
+        _mail_brake(rule, to)
         EmailMessage(render(config.get("subject"), payload)[:200], render(config.get("text"), payload), to=to).send()
         return f"Mail an {', '.join(to)}"
     if rule.action == Rule.WEBHOOK:

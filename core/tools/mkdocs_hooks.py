@@ -127,7 +127,7 @@ def on_post_build(config):
 # „(Beta)“ oder „(Release)“ zu `stage` in `module.json` (fehlt es, gilt Release) - der Store zeigt
 # daraus „Beta“. Sonst meldet der Bau eine Warnung, und `mkdocs build --strict` schlägt fehl.
 
-CURRENT = re.compile(r"\*\*Aktuelle Version:\*\* v(?P<version>\d+\.\d+\.\d+) \((?P<stage>Release|Beta|Alpha)\)")
+CURRENT = re.compile(r"\*\*Aktuelle Version:\*\* v(?P<version>\d+\.\d+\.\d+(?:\.\d+)?) \((?P<stage>Release|Beta|Alpha)\)")
 MODULE_PAGE = re.compile(r"^module/(?P<folder>[a-z0-9_-]+)/(?:roadmap/)?index\.md$")
 OVERVIEW_ROW = re.compile(r"^\| \[[^\]]+\]\((?P<folder>[a-z0-9_-]+)/index\.md\) \|[^|]*\| (?P<cell>[^|]*) \|", re.M)
 

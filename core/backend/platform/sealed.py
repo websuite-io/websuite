@@ -24,9 +24,13 @@ from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+import logging
+
 from django.conf import settings
+from django.db import models
 
 VERSION = "v1."
+log = logging.getLogger(__name__)
 
 
 class SealError(ValueError):
@@ -58,3 +62,40 @@ def unseal(value: str, purpose: str) -> str:
         except InvalidTag:
             continue
     raise SealError("Schlüssel passt nicht")
+
+
+
+class SealedTextField(models.TextField):
+    """
+    Ein Text, der verschluesselt in der Datenbank steht (`seal` mit `purpose`) und im Code als Klartext erscheint -
+    fuer Zugangsdaten der Verbindungen (Core 1.3.11). Leer bleibt leer. Ein alter Klartext (vor der Umstellung) wird
+    noch gelesen und beim naechsten Speichern verschluesselt. Passt der Schluessel nicht (`SECRET_KEY` gewechselt,
+    ohne `SECRET_KEY_FALLBACKS`), ist der Wert leer statt eines Absturzes - die Verbindung braucht dann ein neues
+    Geheimnis.
+    """
+
+    def __init__(self, *args, purpose: str = "", **kwargs):
+        self.purpose = purpose
+        super().__init__(*args, **kwargs)
+
+    def deconstruct(self):
+        name, path, args, kwargs = super().deconstruct()
+        kwargs["purpose"] = self.purpose
+        return name, path, args, kwargs
+
+    def from_db_value(self, value, expression, connection):
+        if not value:
+            return value or ""
+        if not value.startswith(VERSION):
+            return value  # alter Klartext
+        try:
+            return unseal(value, self.purpose)
+        except SealError:
+            log.warning("Ein verschluesselter Wert (%s) laesst sich mit diesem SECRET_KEY nicht oeffnen.", self.purpose)
+            return ""
+
+    def get_prep_value(self, value):
+        value = super().get_prep_value(value)
+        if not value:
+            return value
+        return seal(str(value), self.purpose)

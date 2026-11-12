@@ -1,7 +1,7 @@
 /** Projektstand im Portal - Endpunkte (`/api/portal/projects`), Typ und Status eines Projekts. */
 
 import { apiFetch, failureMessage, readJson } from '#core/api/http.ts';
-import type { BadgeVariant } from '#core/design/ui/badge/index.ts';
+import type { BadgeVariant } from '#design/ui/badge/index.ts';
 
 /**
  * Ein Projekt, wie ein Kunde es sieht (`modules/projekte/public/`) - ohne Personen; Meilensteine und

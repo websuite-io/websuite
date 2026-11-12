@@ -41,7 +41,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const TARGET_DIR = join('src', 'routes', '(module)');
 
 /** Adressen, die der Core selbst bedient - kein Modul darf so heissen. */
-export const CORE_ROUTES = new Set(['dashboard', 'settings', 'einrichtung', 'login', 'api', 'admin', 'mcp', 'oauth', 'm', 'daten']);
+export const CORE_ROUTES = new Set(['dashboard', 'settings', 'einrichtung', 'login', 'api', 'admin', 'mcp', 'oauth', 'm', 'daten', 'dev']);
 
 const RELATIVE_IMPORT = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(['"])\.\.?\//;
 

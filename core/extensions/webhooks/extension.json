@@ -2,7 +2,7 @@
   "name": "webhooks",
   "module": "core",
   "label": "Webhooks",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "requires_core": ">=1.3,<2.0",
   "summary": "Ereignisse der Module an andere Programme schicken, etwa an n8n",
   "summary_en": "Send module events to other programs, n8n for example",

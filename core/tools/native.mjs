@@ -29,7 +29,9 @@ export function rustPath(env = process.env) {
 }
 
 function run(cmd, args, cwd = NATIVE) {
-  const env = { ...process.env, PATH: rustPath(), VIRTUAL_ENV: VENV };
+  // Die venv zuerst: maturin sucht `zig` als `python3 -m ziglang` - nur die venv hat es
+  // (requirements-build.txt), ein python3 von Homebrew davor liesse den Bau scheitern.
+  const env = { ...process.env, PATH: `${join(VENV, 'bin')}:${rustPath()}`, VIRTUAL_ENV: VENV };
   const result = spawnSync(cmd, args, { cwd, env, stdio: 'inherit' });
   if (result.error) {
     console.error(`${cmd} fehlt: ${result.error.message}. Rust: brew install rustup && rustup default stable`);

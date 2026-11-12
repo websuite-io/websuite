@@ -2,10 +2,13 @@
 Die Zeitplaene der Module ausfuehren (`platform/schedules.py`).
 
     manage.py run_schedules              einmal: was faellig ist (systemd-Timer je Minute)
-    manage.py run_schedules --loop       als Dienst: jede Minute nachsehen (dev.sh, Container)
+    manage.py run_schedules --loop       als Dienst: jede Minute nachsehen (dev.sh, Container) - und die Dienste
+                                         der Module betreuen (`platform/services.py`)
     manage.py run_schedules --only NAME  diese eine Aufgabe, faellig oder nicht („Jetzt ausfuehren“)
 """
 
+import signal
+import sys
 import time
 
 from django.core.management.base import BaseCommand, CommandError
@@ -32,9 +35,21 @@ class Command(BaseCommand):
             if not schedules.run(schedule, by=options["by"]):
                 self.stdout.write(f"{schedule.name} läuft schon.")
             return
-        while True:
+        if not options["loop"]:
             for name in schedules.run_due():
                 self.stdout.write(f"{name}: {schedules.last_run(name).get('state')}")
-            if not options["loop"]:
-                return
-            time.sleep(60)
+            return
+        # Als Dienst betreut dieser Prozess auch die Dienste der Module (Core 1.3.8, `platform/services.py`).
+        from core.backend.platform.services import Supervisor
+
+        supervisor = Supervisor()
+        # systemd und Docker beenden mit SIGTERM - dann die Dienste anhalten lassen (`finally`), nicht abreissen.
+        signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+        try:
+            while True:
+                supervisor.sync()
+                for name in schedules.run_due():
+                    self.stdout.write(f"{name}: {schedules.last_run(name).get('state')}")
+                time.sleep(60)
+        finally:
+            supervisor.stop_all()

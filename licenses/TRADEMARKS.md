@@ -1,8 +1,6 @@
 # WebSuite – Markenrichtlinie (Trademark Policy)
 
-**Stand:** 18. Oktober 2026  
-**Status:** Entwurf – vor Veröffentlichung und verbindlicher Anwendung rechtlich prüfen lassen  
-**Markeninhaber / Ansprechpartner:** Dustin Ludwig (vorbehaltlich einer späteren dokumentierten Rechteübertragung)  
+Stand: 8.11.2026. Bei Fragen zur Marke: kontakt@websuite.io.
 
 ## 1. Zweck und Geltungsbereich
 
@@ -51,7 +49,7 @@ Eine veränderte Fassung darf nicht irreführend als offizielles, unverändertes
 
 Die Open-Source-Lizenzierung des Quellcodes bedeutet nicht automatisch, dass für separat gekennzeichnete WebSuite-Logos und Markenassets sämtliche Nutzungsrechte eingeräumt werden. Für entsprechende Dateien soll eine eigene, eindeutig dokumentierte Rechte- und Lizenzkennzeichnung gelten. Markenrechtliche Beschränkungen und urheberrechtliche Lizenzbedingungen sind voneinander zu unterscheiden.
 
-**Vor Veröffentlichung prüfen:** Logo-Dateien, die mit dem Quellcode ausgeliefert werden und für dessen Nutzung oder Weitergabe erforderlich sind, müssen mit der Lizenzstruktur und den tatsächlich eingeräumten Rechten konsistent behandelt werden. Drittanbieter-Lizenzen sind zu beachten.
+Logo-Dateien, die mit dem Quellcode ausgeliefert werden und für dessen Nutzung oder Weitergabe erforderlich sind, werden mit der Lizenzstruktur und den tatsächlich eingeräumten Rechten konsistent behandelt. Drittanbieter-Lizenzen sind zu beachten.
 
 ## 7. Domainnamen, Konten und Verwechslungsgefahr
 
@@ -65,8 +63,4 @@ Eine offizielle Markenpartnerschaft entsteht nur durch eine gesonderte schriftli
 
 Alle Rechte an den WebSuite-Kennzeichen verbleiben beim jeweils berechtigten Inhaber. Diese Richtlinie ersetzt keine individuelle rechtliche Prüfung und behauptet keine bestehende Markeneintragung. Der aktuelle Schutzumfang hängt unter anderem von tatsächlicher Benutzung, Priorität, Schutzgebiet und gegebenenfalls Registrierung ab.
 
-**Kontakt für Markenanfragen:** über die offiziell veröffentlichte WebSuite-Projekt- oder Unternehmenswebsite. Vor Veröffentlichung eine verbindliche Kontaktadresse ergänzen.
-
----
-
-*Hinweis: Dieser Entwurf sollte vor Veröffentlichung insbesondere mit Blick auf deutsches/EU-Markenrecht, AGPL-Kompatibilität, Markenregistrierung und Logo-Lizenzierung anwaltlich geprüft werden.*
+**Kontakt für Markenanfragen:** BIT-TAG e.K., kontakt@websuite.io.

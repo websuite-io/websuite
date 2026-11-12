@@ -1,6 +1,7 @@
 """Die Meldungen von Kampagnen auf Englisch - der deutsche Satz aus `tr("…")` ist der Schlüssel (`core/backend/i18n/`)."""
 
 en = {
+    "Zu viele Einsendungen - bitte später noch einmal.": "Too many submissions - please try again later.",
     "Formulare verwaltet nur ein Administrator.": "Only an administrator can manage forms.",
     "Dieses Formular gibt es nicht.": "This form does not exist.",
     "Unbekannte Adresse.": "Unknown address.",

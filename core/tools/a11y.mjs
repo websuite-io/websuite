@@ -147,7 +147,9 @@ export function collectPages(/** @type {string} */ portal = '') {
     return existsSync(file) ? normalizePages(portal, JSON.parse(readFileSync(file, 'utf8')).a11y_portal_pages) : [];
   }
   const pages = normalizePages('core', JSON.parse(readFileSync(join(ROOT, 'core/tools/a11y-pages.json'), 'utf8')).pages);
-  for (const name of readdirSync(join(ROOT, 'modules')).sort()) {
+  // Ohne `modules/` (die Kopie des Core) prüft es nur die Seiten des Core.
+  const modules = join(ROOT, 'modules');
+  for (const name of existsSync(modules) ? readdirSync(modules).sort() : []) {
     const file = join(ROOT, 'modules', name, 'module.json');
     if (!existsSync(file)) continue;
     const manifest = JSON.parse(readFileSync(file, 'utf8'));

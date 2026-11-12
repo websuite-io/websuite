@@ -3,13 +3,13 @@
   import { onMount } from 'svelte';
   import { page } from '$app/state';
   import { requireUser } from '#core/auth/auth.ts';
-  import PageShell from '#core/shell/PageShell.svelte';
-  import { Badge } from '#core/design/ui/badge/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
+  import PageShell from '#design/PageShell.svelte';
+  import { Badge } from '#design/ui/badge/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
   import { t, language } from '#core/i18n/i18n.svelte.ts';
   import { ArrowLeft, CircleCheck, Circle, Download, File as FileIcon } from '@lucide/svelte';
-  import * as Attachment from '#core/design/ui/attachment/index.ts';
-  import Hint from '#core/design/Hint.svelte';
+  import * as Attachment from '#design/ui/attachment/index.ts';
+  import Hint from '#design/Hint.svelte';
   import { safeHref } from '#core/design/safeHref.ts';
   import { formatBytes } from '#core/api/account.ts';
   import { loadProject, projectStatusKey, projectStatusVariant, type PortalProject } from './projects';

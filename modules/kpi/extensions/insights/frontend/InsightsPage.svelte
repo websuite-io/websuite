@@ -3,10 +3,10 @@
   import { page } from '$app/state';
   import { toast } from 'svelte-sonner';
   import { ChartColumn, Download, ExternalLink } from '@lucide/svelte';
-  import PageShell from '#core/shell/PageShell.svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
-  import Hint from '#core/design/Hint.svelte';
+  import PageShell from '#design/PageShell.svelte';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
+  import Hint from '#design/Hint.svelte';
   import { safeWebUrl } from '#core/design/safeHref.ts';
   import { requireUser } from '#core/auth/auth.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';

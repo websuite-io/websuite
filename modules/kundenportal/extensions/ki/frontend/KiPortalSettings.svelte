@@ -1,11 +1,11 @@
 <script lang="ts">
   import { toast } from 'svelte-sonner';
-  import InfoHint from '#core/design/InfoHint.svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
-  import { Switch } from '#core/design/ui/switch/index.ts';
-  import { Textarea } from '#core/design/ui/textarea/index.ts';
+  import InfoHint from '#design/InfoHint.svelte';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
+  import { Switch } from '#design/ui/switch/index.ts';
+  import { Textarea } from '#design/ui/textarea/index.ts';
   import SettingsSection from '#core/platform/SettingsSection.svelte';
   import CompanyField from '#core/shell/CompanyField.svelte';
   import { t } from '#core/i18n/i18n.svelte.ts';

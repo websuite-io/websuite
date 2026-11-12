@@ -3,7 +3,7 @@
 **Aktuelle Version:** v0.1.0 (Beta)
 
 **Status:** 🚧 erste Version am 26.10.2026 (gewünscht am 20.10.2026) · **Art:** System-Modul mit Einstellungsseite (Einstellungen → Module → Frappe) ·
-**Repository:** eigenes, sobald es Code gibt; die Frappe-Apps und das Image in `modulstack-frappe`
+**Repository:** eigenes, sobald es Code gibt; die Frappe-Apps und das Image in `websuite-frappe`
 
 Teil des Plans [Module für Aufgaben, Apps als Anbieter](../../roadmap/v1-3/anbieter.md); zuerst
 gebraucht von [ERPNext 0.2](../erpnext/roadmap/v0-2/index.md).
@@ -78,7 +78,7 @@ heute `tickets.helpdesk` und `crm.frappe_crm`. Die heutige Art `erpnext` zieht d
 
 ## Was es heute gibt (20.10.2026)
 
-- **Repository `modulstack-frappe`** (lokal neben `modulstack-dev`, auf Forgejo noch anzulegen):
+- **Repository `websuite-frappe`** (lokal neben `websuite-dev`, auf Forgejo noch anzulegen):
   `Containerfile` (nach `frappe_docker`, Frappe 16), `apps.json` (Helpdesk, Telephony, Frappe CRM,
   WhatsApp), `compose.yaml` (zehn Dienste), `resources/create-site.sh`.
 - **Installieren über Libre Workspace:** Server → Apps → „Eigene App“ → Quelle Git, Datei

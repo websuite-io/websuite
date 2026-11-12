@@ -153,7 +153,7 @@ nächste Frage beim Tippen findet.
 
 ## Offen
 
-- **Wo liegen die Artikel**, bevor Learn und der Blockeditor stehen? Zwischenlösung: nur Wissenseinträge
+- **Wo liegen die Artikel** – entschieden am 8.11.2026: in [Learn](../../../learn/wissen.md) (Artikel, Learn 0.2). Bevor Learn und der Blockeditor stehen? Zwischenlösung: nur Wissenseinträge
   (Frage und Antwort) ohne Artikel; Artikel und Lektion folgen mit Core 1.3.2 und Learn 0.1.
 - **Soll das Kunden-Portal** dieselben Antworten sehen (FAQ für Kunden)? Die ursprüngliche
   Zeile `tickets.wissen` meinte das. Vorschlag: ein Haken je Wissenseintrag „auch im Portal“, aus.

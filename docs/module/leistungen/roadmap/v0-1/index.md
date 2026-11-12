@@ -29,6 +29,6 @@ der Preis der Gesamtpreis, das Sheet zeigt die Rate.
 ## Offen
 
 - **Nummer einer Leistung:** das ID-Schema lässt „SalesID“ offen („Zusammensetzung?“). Vorschlag:
-  `O{id}L{n}` - erst mit Dustins Okay.
-- **Übernahme aus NocoDB** (76 Sales, 8 Abos, 4 Produkte): ein Befehl wie `crm_nocodb_import` -
+  `O{id}L{n}` - erst mit dem Okay des Betreibers.
+- **Übernahme aus NocoDB** (40 Sales, 6 Abos, 3 Produkte): ein Befehl wie `crm_nocodb_import` -
   eigener Punkt, wenn gewünscht.

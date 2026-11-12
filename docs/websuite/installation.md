@@ -8,39 +8,41 @@ tut.
 Entschieden am 19.10.2026: die WebSuite läuft auf dem Server von Libre Workspace, mit dessen Caddy
 (`/etc/caddy/Caddyfile`).
 
-**Mit einem Befehl aus Forgejo** (seit 20.10.2026), solange das Repository privat ist mit einem
-Token, der es lesen darf:
+**Mit einem Befehl aus Forgejo** (seit 20.10.2026):
 
 ```bash
-export WEBSUITE_TOKEN=<token>
-curl -fsSL -H "Authorization: token $WEBSUITE_TOKEN" \
-  https://forgejo.bit-tag.com/api/v1/repos/websuite-io/websuite/raw/get.sh | sudo -E bash
+curl -fsSL https://forgejo.bit-tag.com/api/v1/repos/websuite-io/websuite/raw/get.sh | sudo bash
 ```
 
-**Erst prüfen:** `… | sudo -E bash -s -- --check` zeigt, was passieren wird (Adresse, neu oder Update,
-Ports, Speicher, Platz, Caddy, Sicherung) und ändert nichts; dafür braucht es keinen Token. Dieselbe
-Prüfung läuft vor jeder Installation und bricht bei einem Problem ab, bevor etwas verändert wird.
+Nur für einen privaten Spiegel braucht es einen Token, der das Repository lesen darf:
+`export WEBSUITE_TOKEN=<token>` vor dem Aufruf und `sudo -E bash` statt `sudo bash`.
+
+**Erst prüfen:** `… | sudo bash -s -- --check` zeigt, was passieren wird (Adresse, neu oder Update,
+Ports, Speicher, Platz, Caddy, Sicherung) und ändert nichts. Dieselbe Prüfung läuft vor jeder
+Installation und bricht bei einem Problem ab, bevor etwas verändert wird.
 
 **Sprache im Terminal:** Deutsch oder Englisch, nach der Sprache der Shell (`LANG`), sonst Englisch;
-fest mit `… | sudo -E bash -s -- --lang de` (oder `en`). Die Sprache wird als `MODULSTACK_LANG` in
+fest mit `… | sudo bash -s -- --lang de` (oder `en`). Die Sprache wird als `MODULSTACK_LANG` in
 `/etc/modulstack/modulstack.env` gemerkt und gilt dann auch für `modulstack-update` (nachts) und
 `uninstall.sh`; `--lang` geht bei jedem Skript.
 
 `get.sh` nimmt das neueste Release (oder `--version v1.3.0-beta.1`), lädt dessen Paket
 `websuite-prebuilt.tar.gz` mit Oberfläche und Doku, holt den Code zum selben Tag und ruft
 `setup-modulstack --prebuilt` auf — auf dem Server wird nichts gebaut. Derselbe Befehl
-aktualisiert. Der Token steht danach in `/opt/modulstack/.git/config`, nur für den Benutzer
-`modulstack` lesbar.
+aktualisiert.
+
+**Signiert:** Jedes Paket ist vom Hersteller signiert. `get.sh` prüft vor dem Entpacken Prüfsumme
+und Signatur und danach, dass der geladene Code genau der ist, für den das Paket gebaut wurde;
+passt etwas nicht, installiert es nichts.
 
 **Vorabversionen:** Ein Tag mit `-beta.N` oder `-alpha.N` zeigt im Terminal eine Warnung (Fehler
 und Sicherheitslücken möglich, vorher sichern) und installiert erst nach „ja“; ohne Terminal mit
-`| sudo -E bash -s -- --yes`. Der Kanal landet als `MODULSTACK_CHANNEL` in den Einstellungen
-(`install.sh --channel beta|alpha|release`): die App zeigt dann neben dem Logo „Beta“ mit Hinweis
-im Tooltip, die Anmeldeseite eine Zeile mit der Warnung, und die Kurzfassung der Lizenz
-(Einrichtung, Einstellungen → Lizenzen) beginnt mit ihr.
-
-**Ein Release anlegen:** `npm run release -- beta --push` (siehe [Update-Kanäle](../backend/betrieb.md#update-kanäle)).
-Danach aktualisiert sich der Server im Kanal Beta nachts selbst oder per Knopf in der App.
+`| sudo bash -s -- --yes`. Der Kanal landet als `MODULSTACK_CHANNEL` in den Einstellungen
+(`install.sh --channel community|business|beta|alpha`, Vorgabe `community`): bei einer Vorabversion
+zeigt die App neben dem Logo „Beta“ mit Hinweis im Tooltip, die Anmeldeseite eine Zeile mit der
+Warnung, und die Kurzfassung der Lizenz (Einrichtung, Einstellungen → Lizenzen) beginnt mit ihr.
+Welche Edition welchen Kanal bekommt: [Editionen](editionen.md), Kanäle im Einzelnen:
+[Update-Kanäle](../backend/betrieb.md#update-kanäle).
 
 **Von Hand** aus einem ausgecheckten Stand:
 

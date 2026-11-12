@@ -22,7 +22,7 @@ Gewünscht am 18. Oktober 2026:
 **Was die Bestätigung rechtlich ist.** Die AGPL verbietet Gebühren auf den Code
 (Abschnitt 10). Nach Abschnitt 9 muss sie niemand annehmen, um die Software auszuführen. Die
 Zustimmung hält deshalb fest, dass die Bedingungen gelesen sind, vor allem die zur Marke.
-Kurzfassung und Satz zur Zustimmung prüft der Anwalt (Aufgaben).
+Die Kurzfassung ersetzt die Lizenz nicht; es gilt der volle Text.
 
 ## Lizenzen und Einrichtung
 

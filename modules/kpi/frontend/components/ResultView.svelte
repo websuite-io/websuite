@@ -1,5 +1,5 @@
 <script lang="ts">
-  import * as Table from '#core/design/ui/table/index.ts';
+  import * as Table from '#design/ui/table/index.ts';
   import { language, t } from '#core/i18n/i18n.svelte.ts';
   import { formatSeconds, type DurationResult, type FrequencyResult, type FunnelResult, type Result, type RowsResult, type SeriesResult, type Spec } from '../api';
   import Bars from './Bars.svelte';

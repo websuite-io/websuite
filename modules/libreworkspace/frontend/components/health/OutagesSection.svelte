@@ -1,10 +1,10 @@
 <script lang="ts">
   import { toast } from 'svelte-sonner';
   import { t } from '#core/i18n/i18n.svelte.ts';
-  import Hint from '#core/design/Hint.svelte';
-  import InfoHint from '#core/design/InfoHint.svelte';
-  import * as Select from '#core/design/ui/select/index.ts';
-  import * as Table from '#core/design/ui/table/index.ts';
+  import Hint from '#design/Hint.svelte';
+  import InfoHint from '#design/InfoHint.svelte';
+  import * as Select from '#design/ui/select/index.ts';
+  import * as Table from '#design/ui/table/index.ts';
   import { saveHealthSettings, type HealthSettings, type OutagesResponse } from '../../lib/healthApi';
   import { availabilityTone, formatAvailability, formatDuration, partDot, TONE_DOT } from '../../lib/serverHealth';
 

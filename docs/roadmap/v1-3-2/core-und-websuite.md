@@ -4,11 +4,15 @@
 [Module aus eigenen Repositories](../v1-3/repositories.md) und [Namen](../../namen.md) auf.
 
 !!! note "Zwei Repositories verworfen am 30.10.2026 – siehe [1.3.9 — Ein Repository](../v1-3-9/index.md)"
-    Dustin hat entschieden: **ein** Repository `websuite-io/websuite` mit Core, allen Modulen,
+    Entschieden: **ein** Repository `websuite-io/websuite` mit Core, allen Modulen,
     Produkt und Doku. Verworfen sind damit das eigene Repository für den Core (Stufe 8), `core.lock`,
     `core:check` und `core:update` (Stufe 7), der Umzug der Tags und der Updater nach der Version des
     Produkts (Stufe 6, [Der Server zieht um](#der-server-zieht-um)), die ersten getrennten Releases
     (Stufe 9) und die Doku je Repository. Die Abschnitte bleiben als Verlauf.
+
+    **Seit 8.11.2026** gibt es `websuite-io/modulstack` doch – als **veröffentlichte Kopie** des Core, nicht als
+    Ort der Entwicklung: mit jeder Community-Version kommt der Core ohne Module dorthin
+    ([Kanäle](../v1-3/kanaele.md#öffentlich-nur-community-entschieden-7112026)).
 
     **Weiter gilt**, weil es im Code trennt und kein zweites Repository braucht: der Core kennt kein
     Modul, Core-Erweiterungen und Erweiterungen des Produkts (Stufen 1–3), Produkt-Ordner
@@ -34,11 +38,11 @@
 **Wo wir stehen:** modulstack.app **1.3.1 (Beta)** auf `main`, WebSuite **0.8.1 (Beta)** in
 `products/websuite/product.json`; der eigene Server läuft auf `v1.3.0` (= `v1.3.0-beta.21`). Namen,
 „Core“ statt „Kern“, Seite „Über“ mit Links (websuite.io, modulstack.app) sind fertig. Das leere
-Repository `websuite-io/modulstack` ist angelegt; `modulstack-core` löscht Dustin.
+Repository `websuite-io/modulstack` ist angelegt; `modulstack-core` löscht der Betreiber.
 
 **Als Nächstes, in dieser Reihenfolge** (Stufen unten):
 
-1. ✅ **Bestätigt** (Dustin, 24.10.2026): der Schnitt Core / Core-Erweiterung / WebSuite-Erweiterung
+1. ✅ **Bestätigt** (24.10.2026): der Schnitt Core / Core-Erweiterung / WebSuite-Erweiterung
    in der Tabelle [Was wohin](#was-wohin).
 2. ✅ **Stufe 1:** Core-Erweiterungen laden — `core/extensions/<name>/` und
    `products/<produkt>/extensions/<name>/`, nach dem Muster der Erweiterungen von Modulen
@@ -53,7 +57,7 @@ Repository `websuite-io/modulstack` ist angelegt; `modulstack-core` löscht Dust
 
 **Entschieden (23.10.2026):** AGPL, Name modulstack.app, nicht kommerziell — [Veröffentlichen](#veröffentlichen).
 
-**Offen bei Dustin:** ~~Modul-Repositories in `websuite-<name>` umbenennen (dann stelle ich `module:release` um)~~ — entfällt, die Modul-Repositories werden mit [1.3.9](../v1-3-9/index.md) überflüssig; Satz
+**Offen beim Betreiber:** ~~Modul-Repositories in `websuite-<name>` umbenennen (dann stelle ich `module:release` um)~~ — entfällt, die Modul-Repositories werden mit [1.3.9](../v1-3-9/index.md) überflüssig; Satz
 „modulstack.app steht unter der AGPL“ in der Kurzfassung der Lizenz (→ „WebSuite (mit modulstack.app)“?).
 
 ### Stufe 1, erster Teil: Erweiterungen des Core (24.10.2026)
@@ -82,7 +86,7 @@ Stufe 4; eine Probe hat Django geladen (`websuite_probe`) und ist wieder entfern
 
 ## Core, Erweiterungen, Module
 
-**Entschieden am 23.10.2026** (Vorschlag von Dustin): Der Core wird gebaut **wie ein Modul** — ein
+**Entschieden am 23.10.2026** (Vorschlag des Betreibers): Der Core wird gebaut **wie ein Modul** — ein
 fester Teil, den alle brauchen, und **Erweiterungen**, die man einschaltet. Alles, was WebSuite
 ausmacht, sind ebenfalls Erweiterungen, aber im WebSuite-Repository. Überall gilt damit **ein**
 Muster: fester Teil plus wählbare Erweiterungen.
@@ -117,7 +121,7 @@ Aus der Prüfung des Core vom 23.10.2026: Heute liegt einiges im Core, das nur W
 |---|---|---|
 | Texte „Mit Libre Workspace anmelden“, „Gruppe aus Libre Workspace“ (`i18n/messages/auth.ts`, `groups.ts`, `modules.ts`, `GroupsSettings.svelte`, `mcp/oauth.py`, `groups_api.py`) | Produkt | ✅ (24.10.2026) `{oidc}` in den Texten, Name aus `product.json` (`oidc.name`); WebSuite setzt „Libre Workspace“ |
 | OIDC-Vorgaben (Scopes `groups admin`, Gruppe `admin`, `admin`-Claim) | Core, konfiguriert | ✅ (24.10.2026) aus `product.json` (`oidc.scopes`, `oidc.admin_group`), Umgebung geht vor; ohne Angabe `openid profile email` |
-| Lizenz- und Markentexte mit WebSuite (`licenses/TRADEMARKS.md`, `ADDITIONAL-TERMS.md`, `license.ts` „Die Marke WebSuite …“), Quellcode-Link `github.com/websuite-io` | Produkt | 🚧 Mechanik ✅ (24.10.2026): `legal` in `product.json` nennt Quellcode-Link und Dateien, der Core liefert nur diese und AGPL/`COPYRIGHT.md` aus. Offen (Stufe 4, mit Dustin): der Punkt „Die Marke WebSuite“ in `license.ts` und der Ort der Dateien in `licenses/` |
+| Lizenz- und Markentexte mit WebSuite (`licenses/TRADEMARKS.md`, `ADDITIONAL-TERMS.md`, `license.ts` „Die Marke WebSuite …“), Quellcode-Link `github.com/websuite-io` | Produkt | 🚧 Mechanik ✅ (24.10.2026): `legal` in `product.json` nennt Quellcode-Link und Dateien, der Core liefert nur diese und AGPL/`COPYRIGHT.md` aus. Offen (Stufe 4, mit dem Betreiber): der Punkt „Die Marke WebSuite“ in `license.ts` und der Ort der Dateien in `licenses/` |
 | `SESSION_ONLY` mit festem `/api/libreworkspace` (`platform/access.py`) | Core, als Platz | ✅ `register_router(…, session_only=True)` (24.10.2026) |
 | Paketname `websuite-prebuilt.tar.gz` (`release.mjs`, `update.sh`), Release-Version aus `core/core.json` | Produkt | Name und Version aus `product.json` |
 | `get.sh`, LW-Sonderfälle in `auto-updates.sh` | Produkt | `products/websuite/deploy/` |
@@ -146,7 +150,7 @@ Umami und Vaultwarden melden ihre Art selbst an (`register_connection_kind`; bra
 dieselbe Art, hängt es sich mit `also` an). Im Core steht nur die Mechanik — Geheimnisse,
 geprüfte Abrufe, Einstellungen → Verbindungen. Eigene Erweiterungen `core.n8n`, `core.nextcloud` …
 holten diese Arten erst in den Core und ließen ihn um WebSuite-Dinge wachsen; das widerspräche dem
-Ziel „der Core ändert sich selten“. **Abweichung von der Tabelle unten, bitte bestätigen (Dustin):**
+Ziel „der Core ändert sich selten“. **Abweichung von der Tabelle unten, bitte bestätigen (Betreiber):**
 Eine Art wird erst dann Core-Erweiterung, wenn eine zweite App außer WebSuite sie braucht.
 
 ### Core oder Core-Erweiterung (bestätigt am 24.10.2026)
@@ -320,13 +324,13 @@ Geprüft wird der Umstieg vorher im Container mit systemd, wie die Installation 
 | 2 | Plätze: Texte überschreiben, `oidc`, `legal`, `release` in `product.json`, `session_only` am Router, Steckplatz Doku | 1½ Tage | ✅ bis auf `release` — das kommt mit Stufe 6/7 (Updater, im Container geprüft) |
 | 3 | Core-Erweiterungen herauslösen (Tabelle „Core oder Core-Erweiterung“): OIDC, Webhooks, MCP, API-Schlüssel, Updates, Voll-Sicherung, Verbindungsarten | 2–3 Tage | 🚧 MCP ✅, OIDC ✅ (`core.oidc`, Platz `register_login_provider`), Updates ✅ (`core.updates`; Stand in `platform/update_state.py`), Webhooks ✅ (`core.webhooks`; Ereignisse und Abonnements im Core, `depends_on` darf `core.<name>` nennen), API-Schlüssel ✅ (`core.api_keys`; Platz `register_access_kind`, Liste und Widerrufen im Core), Verbindungsarten ✅ (nichts zu tun, siehe unten); offen: Voll-Sicherung, sobald mehr als das Format gebaut ist |
 | 3a | Doku teilen: Seiten von modulstack.app und von WebSuite nach den Tabellen oben, Frontend und Backend je mit Teil „modulstack.app“ und „WebSuite“, gemischte Seiten (`anmeldung`, `betrieb`, `marke`) aufteilen, `mkdocs.yml` für beide | 1 Tag | ✅ (25.10.2026) — Reiter „WebSuite“ (`docs/websuite/`), `mkdocs.core.yml`; siehe [Die Doku](#die-doku) |
-| 4 | WebSuite-Erweiterungen: Libre-Workspace-Anmeldung, Marke und Rechtliches, Installation (`get.sh`), Einrichtung — aus dem Core nach `products/websuite/extensions/` | 1½ Tage | ○ |
+| 4 | WebSuite-Erweiterungen: Libre-Workspace-Anmeldung, Marke und Rechtliches, Installation (`get.sh`), Einrichtung — aus dem Core nach `products/websuite/extensions/` | 1½ Tage | 🚧 Rechtliches ✅ (11.11.2026, siehe [Veröffentlichen](#veröffentlichen)); der Rest → [1.3.11](../v1-3-11/index.md) |
 | 5 | Core allein: `products/starter/`, Test-Module, Tests ohne echte Module | 1½ Tage | ✅ (25.10.2026) — Vorlage in `core/starter/`, 589 Tests des Core grün ohne `modules/`; siehe [Der Core allein](#der-core-allein) |
 | 6 | Updater: Version des Produkts statt Name des Tags, Umstieg von `v1.x`, im Container geprüft | 1 Tag | ✗ verworfen am 30.10.2026 – siehe [1.3.9](../v1-3-9/index.md) |
 | 7 | Werkzeug `core:check`, `core:update`, `core.lock`; Release von WebSuite aus `product.json` | 1 Tag | ✗ verworfen am 30.10.2026 – siehe [1.3.9](../v1-3-9/index.md) |
 | 8 | Repositories: Core mit Verlauf und Tags `v1.x` nach `websuite-io/modulstack`; im WebSuite-Repository Tags ab `v0.8.0` | ½ Tag | ✗ verworfen am 30.10.2026 – siehe [1.3.9](../v1-3-9/index.md) |
 | 9 | Erste Releases: modulstack.app 1.3.2, WebSuite 0.8.0-beta.1; der eigene Server steigt um | ½ Tag | ✗ verworfen am 30.10.2026 – siehe [1.3.9](../v1-3-9/index.md) |
-| 10 | [Veröffentlichen](#veröffentlichen): modulstack.app öffentlich, mit geprüftem Verlauf, README, Doku, Sicherheitsweg — seit 30.10.2026 das eine Repository `websuite` | 2–3 Tage | ○ |
+| 10 | [Veröffentlichen](#veröffentlichen): modulstack.app öffentlich, mit geprüftem Verlauf, README, Doku, Sicherheitsweg — seit 8.11.2026 als veröffentlichte Kopie des Core in `websuite-io/modulstack` | 2–3 Tage | ✅ (11.11.2026) — erscheint mit 1.3.2 |
 
 Zusammen etwa **3 Wochen**. Bis Stufe 5 bleibt alles in einem Repository und der Server
 merkt nichts; erst Stufen 6–9 ändern, woher er Updates holt.
@@ -357,14 +361,33 @@ App bauen kann, WebSuite mit eigener Version 0.8 auf einem festen Core-Stand lä
 4. **Doku auf modulstack.app** (eigene `mkdocs.yml`, Stufe 3a), Spiegel nach GitHub
    (schreibgeschützt, „Entwicklung auf Forgejo“).
 
-**Dustin:** Register prüfen, Domain modulstack.app auf die Doku zeigen lassen, Repository auf
+**Betreiber:** Register prüfen, Domain modulstack.app auf die Doku zeigen lassen, Repository auf
 öffentlich stellen.
+
+✅ **Erledigt** (11.11.2026), für die Kopie des Core in `websuite-io/modulstack` (`coreEntries` in
+`core/tools/release.mjs`):
+
+- **Verlauf:** jede Version ein Commit ohne den Verlauf der Entwicklung; die Freigabe prüft vorher
+  verbotene Dateien und private Vermerke (`publicationProblems`, `PRIVATE_MARKERS`).
+- **Rechtstexte ohne WebSuite:** `licenses/` und `COPYRIGHT.md` der WebSuite bleiben draußen; die Kopie
+  bekommt `core/legal/COPYRIGHT.md` und `core/legal/ADDITIONAL-TERMS.md` (nur 7(b) Vermerke und 7(c)
+  Kennzeichnung, ohne Marke). Der Starter nennt diese Zusätze unter `legal.terms`.
+- **Lizenzseite nach dem Produkt:** Einstellungen → Über → Rechtliches zeigt nur die Texte, die das Produkt
+  unter `legal` nennt, und den Punkt zur Marke nur mit Markenrichtlinie (`BRAND.legal`, `summary.ts`);
+  der Text des Punkts nennt `{brand}` statt „WebSuite“.
+- **Mitmachen:** `core/CONTRIBUTING.md` wird `CONTRIBUTING.md` – mit DCO (`git commit -s`), ohne CLA.
+- **Nur der Code:** keine Workflows (`.forgejo/` bleibt draußen), Actions im Repository aus – geprüft wird vor der Freigabe in `websuite-dev`.
+- **Geprüft wie veröffentlicht:** der Baum von `coreEntries` allein – `npm run check`, Vitest, pytest,
+  `npm run build` und `npm run docs:build` grün. Behoben dabei: `check-i18n.mjs`, `a11y.mjs`, `reife.mjs`
+  und `reife_daten` brachen ohne `modules/` ab.
+
+Offen beim Betreiber: Register (DPMA, EUIPO), Domain modulstack.app auf die Doku, Spiegel nach GitHub.
 
 ## Zu klären
 
 - **Schnitt Core / Core-Erweiterung** in der Tabelle oben bestätigen.
 - ✅ **Repository** (23.10.2026, verworfen am 30.10.2026 – siehe [1.3.9](../v1-3-9/index.md)): `websuite-io/modulstack` ist neu angelegt und heißt einfach
-  **modulstack.app** — nicht „modulstack.app Core“. `websuite-io/modulstack-core` entfällt (Dustin löscht es).
+  **modulstack.app** — nicht „modulstack.app Core“. `websuite-io/modulstack-core` entfällt (der Betreiber löscht es).
 - ✅ Lizenz, Name, nicht kommerziell — entschieden am 23.10.2026, siehe [Veröffentlichen](#veröffentlichen).
 - Heißt das Projekt überall „modulstack.app“ (auch unter Über: „Core: modulstack.app 1.3.2“ und
   in der Doku), oder ist modulstack.app der offizielle Name und im Fließtext darf „modulstack.app“

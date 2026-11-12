@@ -11,8 +11,9 @@ import brand from 'virtual:brand';
 /**
  * `oidc`: der Name des Anmeldedienstes aus `product.json` (`oidc.name`), leer ohne Angabe.
  * `source`: wo der Quellcode steht (`legal.source_url`, sonst die Webseite des Core).
+ * `legal`: welche Rechtstexte das Produkt nennt (`terms`, `trademarks`, `commercial`), leer ohne Angabe.
  */
-export const BRAND: { name: string; oidc: string; source: string; icon: string; iconDark: string; logoLight: string; logoDark: string } = brand;
+export const BRAND: { name: string; oidc: string; source: string; legal: string[]; icon: string; iconDark: string; logoLight: string; logoDark: string } = brand;
 
 /** Der Name des Core - bleibt, egal wie das Produkt heisst. */
 export const CORE_NAME = 'modulstack.app';

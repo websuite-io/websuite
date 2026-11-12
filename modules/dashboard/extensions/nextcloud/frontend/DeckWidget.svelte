@@ -9,7 +9,7 @@
   import { CONNECTIONS_HREF, WidgetNotice } from '#modules/dashboard/public/index.ts';
   import { language, t } from '#core/i18n/i18n.svelte.ts';
   import { safeWebUrl } from '#core/design/safeHref.ts';
-  import { ScrollArea } from '#core/design/ui/scroll-area/index.ts';
+  import { ScrollArea } from '#design/ui/scroll-area/index.ts';
   import { daysUntil, dueLabel, dueTone, loadCards, type DeckCards, type DeckConfig } from './deck';
 
   let { config, report, editing }: WidgetProps<Partial<DeckConfig>> = $props();

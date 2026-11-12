@@ -1,19 +1,19 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { toast } from 'svelte-sonner';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
-  import { Switch } from '#core/design/ui/switch/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
+  import { Switch } from '#design/ui/switch/index.ts';
   import SettingsSection from '#core/platform/SettingsSection.svelte';
   import CompanyScope from '#core/shell/CompanyScope.svelte';
   import { companies } from '#core/shell/companies.svelte.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { loadSlaSettings, saveSla, useSharedSla, type SlaScoped } from '../lib/api';
   import type { BusinessHours, SlaKind } from '../lib/sla';
-  import InfoHint from '#core/design/InfoHint.svelte';
-  import { Textarea } from '#core/design/ui/textarea/index.ts';
+  import InfoHint from '#design/InfoHint.svelte';
+  import { Textarea } from '#design/ui/textarea/index.ts';
   import { PRIORITIES } from '../lib/status';
 
   /**

@@ -1,9 +1,9 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { MessageSquarePlus, Sparkles, SquarePen } from '@lucide/svelte';
-  import * as Popover from '#core/design/ui/popover/index.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import Hint from '#core/design/Hint.svelte';
+  import * as Popover from '#design/ui/popover/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import Hint from '#design/Hint.svelte';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { ChatPanel } from '#modules/ki/public/index.ts';
   import { canWrite, openNewRequest } from '#modules/kundenportal/public/index.ts';

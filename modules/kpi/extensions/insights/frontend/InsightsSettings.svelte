@@ -2,12 +2,12 @@
   import { onMount } from 'svelte';
   import { toast } from 'svelte-sonner';
   import { Copy, ExternalLink, Eye, KeyRound } from '@lucide/svelte';
-  import Hint from '#core/design/Hint.svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
-  import { Switch } from '#core/design/ui/switch/index.ts';
+  import Hint from '#design/Hint.svelte';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
+  import { Switch } from '#design/ui/switch/index.ts';
   import { safeWebUrl } from '#core/design/safeHref.ts';
   import SettingsSection from '#core/platform/SettingsSection.svelte';
   import { confirmAction } from '#core/shell/confirmDialog.svelte.ts';

@@ -8,7 +8,7 @@
  * it is the one part of "unify the design" that can be measured rather than
  * felt.
  *
- * The design system itself is exempt - `core/frontend/design/ui/` is where the
+ * The design packages are exempt - `core/designs/` and `products/*/designs/` are where the
  * tokens are turned into classes, and a few literal values there are the
  * point, not the problem.
  *
@@ -20,7 +20,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const ROOTS = ['src/routes', 'core/frontend', 'modules'];
-const EXEMPT = ['core/frontend/design/ui/'];
+const EXEMPT = ['core/designs/'];
 
 /** Tailwind's built-in palettes. Anything else is ours. */
 const FAMILIES = [

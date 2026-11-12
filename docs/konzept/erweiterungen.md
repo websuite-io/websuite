@@ -95,6 +95,10 @@ und [Module im Frontend](../frontend/module.md). Beim Bauen gilt:
    `<ModuleExtensions>`, im Store und unter Über und lässt sich nicht einschalten — auch ein
    Eintrag in `modules.json` ändert daran nichts (`state.is_enabled`). Auf einer Demo ist sie
    wie jede andere von selbst an und schaltbar.
+10. **Vorab für Business** (`"preview": true` in `extension.json`): eine neue Funktion, die Business-Kunden schon
+    nutzen, bevor sie fertig ist. Ohne Business-Edition gibt es sie nicht; mit ist sie aus, bis ein Administrator
+    sie im Modul einschaltet (Abzeichen „Vorab“). Ist sie fertig, fällt die Markierung weg – dann bekommt sie
+    auch Community ([Editionen](../roadmap/v1-3/editionen.md#vorab-funktionen-entschieden-und-gebaut-7112026)).
 
 ## Ein Modul bauen
 

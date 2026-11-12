@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Checkbox } from '#core/design/ui/checkbox/index.ts';
-  import { Field, FieldDescription, FieldLabel } from '#core/design/ui/field/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Checkbox } from '#design/ui/checkbox/index.ts';
+  import { Field, FieldDescription, FieldLabel } from '#design/ui/field/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
   import { TriangleAlert } from '@lucide/svelte';
   import { t } from '#core/i18n/i18n.svelte.ts';
 

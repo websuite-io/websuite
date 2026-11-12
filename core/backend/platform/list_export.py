@@ -57,7 +57,7 @@ def export_list(request, table_name: str):
         params.pop(key, None)
     hidden = db_api.hidden_columns(table, request.user, params)
     queryset = db_api.apply_filters(db_api.base_queryset(table, request.user), table, params, table_name)
-    queryset = db_api.apply_search(queryset, table, params, table_name)
+    queryset = db_api.apply_search(queryset, table, params, table_name, hidden)
     queryset = db_api.apply_order(queryset, table, params, table_name)
     related = related_paths(table)
     if related:

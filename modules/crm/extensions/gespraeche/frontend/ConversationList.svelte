@@ -1,6 +1,6 @@
 <script lang="ts">
   import { FileText, Paperclip, Video } from '@lucide/svelte';
-  import Hint from '#core/design/Hint.svelte';
+  import Hint from '#design/Hint.svelte';
   import { t, language } from '#core/i18n/i18n.svelte.ts';
   import KindBadge from './KindBadge.svelte';
   import type { Conversation } from './api';

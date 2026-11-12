@@ -2,7 +2,7 @@
   Das Profilbild eines Kontos - oder seine Initialen. Im Menü oben rechts und unter Konto.
 -->
 <script lang="ts">
-  import * as Avatar from '#core/design/ui/avatar/index.ts';
+  import * as Avatar from '#design/ui/avatar/index.ts';
 
   interface Props {
     user: { avatar?: string | null; first_name?: string; last_name?: string; email?: string; username?: string } | null;

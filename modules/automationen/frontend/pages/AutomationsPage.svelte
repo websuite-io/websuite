@@ -3,15 +3,15 @@
   import { toast } from 'svelte-sonner';
   import { ArrowUpCircle, ExternalLink, History, Pencil, Play, Plus, Trash2 } from '@lucide/svelte';
   import { requireUser } from '#core/auth/auth.ts';
-  import PageShell from '#core/shell/PageShell.svelte';
+  import PageShell from '#design/PageShell.svelte';
   import { modules } from '#core/shell/registry.svelte.ts';
   import { confirmAction } from '#core/shell/confirmDialog.svelte.ts';
-  import Hint from '#core/design/Hint.svelte';
-  import InfoHint from '#core/design/InfoHint.svelte';
-  import { Badge } from '#core/design/ui/badge/index.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
-  import { Switch } from '#core/design/ui/switch/index.ts';
+  import Hint from '#design/Hint.svelte';
+  import InfoHint from '#design/InfoHint.svelte';
+  import { Badge } from '#design/ui/badge/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
+  import { Switch } from '#design/ui/switch/index.ts';
   import { t, language } from '#core/i18n/i18n.svelte.ts';
   import { loadEvents, type ModuleEvent } from '#core/api/events.ts';
   import {

@@ -1,6 +1,6 @@
 # Nummern nach dem ID-Schema
 
-**Status:** ○ geplant. Entschieden von Dustin am 25.10.2026, nach dem Abgleich mit den echten
+**Status:** ○ geplant. Entschieden am 25.10.2026, nach dem Abgleich mit den
 Nummern in NocoDB. Betrifft CRM, [Projekte](../../../projekte/index.md),
 [Tickets](../../../tickets/index.md) und [Leistungen](../../../leistungen/index.md).
 
@@ -8,15 +8,15 @@ Nummern in NocoDB. Betrifft CRM, [Projekte](../../../projekte/index.md),
 
 | Frage | Entscheidung |
 |---|---|
-| Form | mit Buchstaben wie die [Doku in NocoDB](../funktionsliste.md#allgemeine-verlinkungen-und-id-regeln), nicht die Zahlen mit Bindestrich aus NocoDB (`10012-1001-4-1`) |
-| Organisation | `O{KontaktID}` aus NocoDB (`O10012`), unverändert beim Abgleich; neue Organisationen zählen dahinter weiter |
-| Produkt | `P{id}` (`P1001`), aus NocoDB übernommen |
-| Projekt | `O{id}P{id}PR{id}` - `PR{id}` zählt **über alle** Projekte wie in NocoDB (`O10012P1001PR4`) |
-| Ticket | **Projekt ist Pflicht**: `{Projekt}T{n}`, `n` je Projekt (`O10012P1001PR4T1`); Formulare und Mails landen im Projekt „Support“ der Organisation |
+| Form | mit Buchstaben wie die [Doku in NocoDB](../funktionsliste.md#allgemeine-verlinkungen-und-id-regeln), nicht die Zahlen mit Bindestrich aus NocoDB (`20005-1201-4-1`) |
+| Organisation | `O{KontaktID}` aus NocoDB (`O20005`), unverändert beim Abgleich; neue Organisationen zählen dahinter weiter |
+| Produkt | `P{id}` (`P1201`), aus NocoDB übernommen |
+| Projekt | `O{id}P{id}PR{id}` - `PR{id}` zählt **über alle** Projekte wie in NocoDB (`O20005P1201PR4`) |
+| Ticket | **Projekt ist Pflicht**: `{Projekt}T{n}`, `n` je Projekt (`O20005P1201PR4T1`); Formulare und Mails landen im Projekt „Support“ der Organisation |
 | Stabil | jede Nummer wird beim Anlegen vergeben und nie geändert - außer einmal beim Umstellen |
 
-So sieht es heute in NocoDB aus (zum Vergleich): Projekt `10012-1001-4` = KontaktID – ProduktID –
-Projekt-Id; Ticket `13398-1002-2-1` = Projekt – Ticket je Projekt; Tickets ohne Projekt `-10`.
+So sieht es heute in NocoDB aus (zum Vergleich): Projekt `20005-1201-4` = KontaktID – ProduktID –
+Projekt-Id; Ticket `20417-1202-2-1` = Projekt – Ticket je Projekt; Tickets ohne Projekt `-10`.
 
 ## Stufen
 
@@ -33,7 +33,7 @@ stehen im CRM (`numbers.py`), die Erweiterung liefert nur die KontaktIDs. Kollis
 Organisation mit der kleineren alten Nummer bekommt sie, die andere kommt hinten an und steht im
 Bericht. Tickets und Projekte ziehen über `organization_renumbered` mit — nur, wenn sie beim
 Umstellen eingeschaltet sind. Nextcloud Deck und Helpdesk behalten alte Nummern in ihren
-Kartentexten. Entwicklungsdaten: 3307 Organisationen, O10001–O13409 aus NocoDB, 11 ohne
+Kartentexten. Entwicklungsdaten: 2480 Organisationen, O20001–O22469 aus NocoDB, 11 ohne
 KontaktID dahinter.
 
 Erledigt Stufen 2 und 3 (26.10.2026):
@@ -48,8 +48,8 @@ Erledigt Stufen 2 und 3 (26.10.2026):
   eines je Organisation). Die Regel steckt in `Ticket.save`, jeder Weg (API, MCP, Formulare, Portal,
   Deck, Helpdesk) läuft hindurch. Ohne Organisation bleibt es `T{n}`, ohne die Erweiterung
   `O{id}T{n}`.
-- Entwicklungsdaten: Bäckerei Sonnenschein O13418 hat PR1–PR3 und neu PR4 „Support“; ihre
-  Tickets heißen O13418PR4T1–T3.
+- Entwicklungsdaten: Bäckerei Sonnenschein O20433 hat PR1–PR3 und neu PR4 „Support“; ihre
+  Tickets heißen O20433PR4T1–T3.
 
 **Noch offen:** `ServiceProjectPicker` (Platz `leistungen.service.project`) in die Erweiterung
 `projekte.leistungen` umziehen; ein Ticket per API von seinem Projekt lösen wird nicht gesperrt;
@@ -60,19 +60,19 @@ Erledigt Stufe 4 (26.10.2026): je Ziel eine Erweiterung, die nur den lokalen Spi
 schreibt — `leistungen.nocodb`, `projekte.nocodb`, `tickets.nocodb`, je mit Befehl
 `<modul>_nocodb_import [--probe]`. Reihenfolge: `leistungen_nocodb_import --nur produkte`,
 `projekte_nocodb_import`, `leistungen_nocodb_import`, `tickets_nocodb_import`. Ein zweiter Lauf legt
-nichts doppelt an (`external_id`). Entwicklungsdaten: 4 Produkte, 6 Projekte, 45 Leistungen,
-25 Tickets übernommen; nicht übernommen 24 Angebote, 7 Verkäufe ohne Organisation, 58 Tickets
+nichts doppelt an (`external_id`). Entwicklungsdaten: 3 Produkte, 5 Projekte, 32 Leistungen,
+18 Tickets übernommen; nicht übernommen 15 Angebote, 4 Verkäufe ohne Organisation, 41 Tickets
 ohne Projekt und ohne Organisation.
 
 **Entschieden am 26.10.2026:** Das letzte Glied der TicketID ist in NocoDB die Id über alle
 Tickets statt einer Zählung je Projekt — ein Fehler in NocoDB. Übernommen wird je Projekt
 fortlaufend (T1, T2 …) in der Reihenfolge der Ids.
 
-**Offen zu den Daten** (Entscheidung von Dustin):
+**Offen zu den Daten** (Entscheidung des Betreibers):
 
-- 58 Tickets ohne Projekt und ohne Organisation: weglassen (heute) oder mit `--ohne-projekt` als `T{n}`.
+- 41 Tickets ohne Projekt und ohne Organisation: weglassen (heute) oder mit `--ohne-projekt` als `T{n}`.
 - Angebote (AG…) als Leistung „Geplant“ (`--mit-angeboten`)?
-- 36 Einmal-Verkäufe ohne Vertragsstatus stehen auf „Läuft“ — bezahlte besser „Beendet“?
+- 22 Einmal-Verkäufe ohne Vertragsstatus stehen auf „Läuft“ — bezahlte besser „Beendet“?
 - „Verkauft von“ und „Verantwortlich“ bleiben leer, solange die Konten keine Namen tragen; ein
   zweiter Lauf füllt sie nach.
 - Wird der Deck-Abgleich später eingeschaltet, können übernommene Tickets mit `DeckCardId` doppelt
@@ -80,10 +80,10 @@ fortlaufend (T1, T2 …) in der Reihenfolge der Ids.
 
 ## Anzeige
 
-Entschieden am 30.10.2026 (Wunsch von Dustin): Die Nummern bleiben intern, wie sie sind
-(`O13398P1002PR8T3`) - in der Datenbank, in Adressen, Exporten, Mails, PDFs und der API. **Angezeigt**
-werden sie mit Strichen zwischen den Gliedern: `O13398-P1002-PR8-T3`, `O3305-PR1-T1`. Ein Glied allein
-bleibt (`O13418`, `P1001`). Das Produkt (`P…`) zählt als Glied wie jedes andere. Die Nummer steht nie im
+Entschieden am 30.10.2026: Die Nummern bleiben intern, wie sie sind
+(`O20417P1202PR8T3`) - in der Datenbank, in Adressen, Exporten, Mails, PDFs und der API. **Angezeigt**
+werden sie mit Strichen zwischen den Gliedern: `O20417-P1202-PR8-T3`, `O2051-PR1-T1`. Ein Glied allein
+bleibt (`O20433`, `P1201`). Das Produkt (`P…`) zählt als Glied wie jedes andere. Die Nummer steht nie im
 Titel, sondern klein in der Zeile darunter neben der Organisation; in Listen als kleine Spalte. Ein Klick
 kopiert sie ohne Striche. Die Suche (Kopfzeile und Listen) findet sie mit und ohne Striche. Baustein und
 Regel: [Designrichtlinie, Nummern](../../../../frontend/designrichtlinie.md#nummern).

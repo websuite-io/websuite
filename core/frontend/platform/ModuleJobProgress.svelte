@@ -6,8 +6,8 @@
   zurückgerollt; das sagt die Meldung darunter ausdrücklich.
 -->
 <script lang="ts">
-  import { Alert, AlertDescription, AlertTitle } from '#core/design/ui/alert/index.ts';
-  import { Progress } from '#core/design/ui/progress/index.ts';
+  import { Alert, AlertDescription, AlertTitle } from '#design/ui/alert/index.ts';
+  import { Progress } from '#design/ui/progress/index.ts';
   import { Check, Circle, CircleX, LoaderCircle, MinusCircle } from '@lucide/svelte';
   import type { JobStep, ModuleJob } from '#core/api/modules.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';

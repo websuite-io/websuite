@@ -19,6 +19,8 @@ plus ein Monat), aufgeraeumt taeglich (`core.events.cleanup`).
 
 from __future__ import annotations
 
+import contextlib
+import contextvars
 import logging
 import os
 from datetime import datetime, timedelta
@@ -29,6 +31,21 @@ log = logging.getLogger(__name__)
 
 #: Was in `properties` hoechstens steht - ein Ereignis ist kein Speicher fuer Dateien.
 MAX_PROPERTIES_BYTES = 16_000
+
+_paused = contextvars.ContextVar("modulstack_event_log_paused", default=False)
+
+
+@contextlib.contextmanager
+def paused():
+    """
+    Fuer die Dauer des Blocks wird nichts gespeichert (`record`, `record_many`) - fuer Beispieldaten im Betrieb
+    (`platform/samples.py`): ihre zurueckdatierten Ereignisse wuerden sonst die echten Kennzahlen verfaelschen.
+    """
+    token = _paused.set(True)
+    try:
+        yield
+    finally:
+        _paused.reset(token)
 
 
 def keep_days() -> int:
@@ -62,6 +79,8 @@ def record(kind: str, *, source: str, subject_type: str = "", subject_id="", act
     Ein Ereignis speichern. Wirft nie - ein Ereignis darf nichts anderes aufhalten. `company`: das
     Unternehmen (Kennung) - ohne Angabe das aus `properties["company_id"]`.
     """
+    if _paused.get():
+        return
     try:
         if not kind.startswith(source.split(".")[0] + "."):
             raise ValueError(f"Die Art {kind!r} gehoert nicht zur Quelle {source!r}.")
@@ -94,7 +113,7 @@ def record_many(source: str, events, *, batch: int = 2000) -> int:
 
     from .models import EventRecord
 
-    if source != "core" and not is_enabled(source):
+    if _paused.get() or (source != "core" and not is_enabled(source)):
         return 0
     prefix = source.split(".")[0] + "."
     rows = []

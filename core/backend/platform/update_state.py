@@ -41,18 +41,21 @@ def module_channels() -> dict[str, str]:
     raw = read_update_json().get("modules")
     if not isinstance(raw, dict):
         return {}
-    return {str(k): v for k, v in raw.items() if v in channels.CHANNELS}
+    # Fuer Module ist der Kanal ihre Stufe (`beta`, `release`) - nicht die Edition.
+    return {str(k): channels.stage_for(v) for k, v in raw.items() if channels.stage_for(v)}
 
 
 def channel_for(module: str) -> str:
     """Der Kanal eines Moduls: seine Abweichung, sonst der des Servers."""
-    return module_channels().get(module) or preferences()["channel"]
+    return module_channels().get(module) or channels.stage_for(preferences()["channel"])
 
 
 def set_module_channel(module: str, channel: str | None) -> None:
     """Abweichung setzen - `None` heisst: wieder dem Server folgen."""
-    if channel is not None and channel not in channels.CHANNELS:
-        raise ValueError(tr("Unbekannter Kanal."))
+    if channel is not None:
+        channel = channels.stage_for(channel)
+        if channel is None:
+            raise ValueError(tr("Unbekannter Kanal."))
     data = read_update_json()
     found = module_channels()
     if channel is None:
@@ -66,13 +69,51 @@ def set_module_channel(module: str, channel: str | None) -> None:
 def preferences() -> dict:
     """Kanal und „automatisch“ - aus `update.json`, sonst aus der Installation."""
     data = read_update_json()
-    channel = data.get("channel")
-    if channel not in channels.CHANNELS:
-        channel = settings.CHANNEL if settings.CHANNEL in channels.CHANNELS else "release"
+    # Der Wunsch der App, sonst der Kanal des letzten Updates, sonst der alte Kanal der Installation.
+    channel = (channels.channel_name(data.get("channel"))
+               or channels.channel_name(getattr(settings, "UPDATE_CHANNEL", ""))
+               or channels.channel_name(settings.CHANNEL) or "community")
     auto = data.get("auto")
     if not isinstance(auto, bool):
-        auto = channel != "release"
-    return {"channel": channel, "auto": auto}
+        auto = channel != "community"
+    return {"channel": channel, "auto": auto, "policy": policy(data)}
+
+
+#: Woher nachts ein Update kommt: `direct` (gleich hier) oder `test` (erst, wenn der Testserver es hatte).
+WAYS = ("direct", "test")
+
+
+def policy(data: dict | None = None) -> dict[str, str]:
+    """Sicherheits- und Funktionsupdates je `direct` oder `test` (`update.json` → `policy`), Vorgabe direkt."""
+    raw = (read_update_json() if data is None else data).get("policy")
+    raw = raw if isinstance(raw, dict) else {}
+    return {kind: raw.get(kind) if raw.get(kind) in WAYS else "direct" for kind in ("security", "features")}
+
+
+def allowed_channels() -> list[str]:
+    """
+    Welche Kanaele die App anbietet (`docs/roadmap/v1-3/editionen.md`): Business und Community immer, **Beta**
+    nur mit Business-Schluessel (der Testserver, auf Wunsch auch der Produktivserver - die Oberflaeche fragt dort
+    nach), **Alpha** (rein intern) nur einem Server, der schon darin laeuft - bei der Installation gewaehlt
+    (`--channel alpha`). Der laufende Kanal bleibt immer waehlbar.
+    """
+    from core.backend.platform.edition import edition_status
+
+    current = preferences()["channel"]
+    status = edition_status(Path(settings.DATA_DIR))
+    business = status["edition"] == "business"
+    return [c for c in channels.CHANNELS
+            if c in ("business", "community") or c == current or (c == "beta" and business)]
+
+
+def leave_test_channel(edition: str) -> None:
+    """
+    Nach dem Entfernen des Schluessels: hatte die App Beta gewaehlt, gilt wieder Community (mit Schluessel
+    Business). Alpha (intern, nicht ueber den Schluessel) bleibt.
+    """
+    data = read_update_json()
+    if channels.channel_name(data.get("channel")) == "beta":
+        write_update_json({**data, "channel": "business" if edition == "business" else "community"})
 
 
 def _git(*args: str, timeout: int = 15) -> str:

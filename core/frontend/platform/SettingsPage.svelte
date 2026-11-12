@@ -1,6 +1,6 @@
 <script lang="ts">
   import { BRAND } from '#core/design/brand/brand.ts';
-  import SelectionPill from '#core/design/SelectionPill.svelte';
+  import SelectionPill from '#design/SelectionPill.svelte';
   import { toast } from 'svelte-sonner';
   import { onDestroy, onMount } from 'svelte';
   import { beforeNavigate, goto } from '$app/navigation';
@@ -9,11 +9,11 @@
   import { confirmAction } from '#core/shell/confirmDialog.svelte.ts';
   import { loadSettings, saveSettings } from '#core/api/account.ts';
 
-  import { Alert, AlertDescription } from '#core/design/ui/alert/index.ts';
-  import { Badge } from '#core/design/ui/badge/index.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
+  import { Alert, AlertDescription } from '#design/ui/alert/index.ts';
+  import { Badge } from '#design/ui/badge/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
   import SideList from '#core/shell/SideList.svelte';
   import SidebarToggle from '#core/shell/SidebarToggle.svelte';
   import { sidebar } from '#core/shell/sidebarState.svelte.ts';
@@ -25,6 +25,7 @@
   import Contributions from '#core/shell/Contributions.svelte';
   import BackupSettings from '#core/platform/BackupSettings.svelte';
   import TrashSettings from '#core/platform/TrashSettings.svelte';
+  import RetentionSettings from '#core/platform/RetentionSettings.svelte';
   import ApiSettings from '#core/platform/ApiSettings.svelte';
   import GroupsSettings from '#core/platform/GroupsSettings.svelte';
   import FieldsAndTablesSettings from '#core/platform/custom-tables/FieldsAndTablesSettings.svelte';
@@ -49,12 +50,12 @@
 
   import {
     Blocks, Bot, Building2, Cable, Check, ChevronLeft, ChevronRight, CircleUserRound, Code, Download, HardDrive, Image as ImageIcon, Info, KeyRound, Languages,
-    LoaderCircle, Monitor, Moon, Palette, Plug, RotateCcw, Search, SlidersHorizontal, Sun, TableProperties, Trash2, Type, Upload, UserCog,
+    Hourglass, ListChecks, LoaderCircle, Monitor, Moon, Palette, Plug, RotateCcw, Search, SlidersHorizontal, Sun, TableProperties, Trash2, Type, Upload, UserCog,
     UserRound, UsersRound, Webhook
   } from '@lucide/svelte';
   import type { Snippet } from 'svelte';
   import type { LucideIcon } from '@lucide/svelte';
-  import InfoHint from '#core/design/InfoHint.svelte';
+  import InfoHint from '#design/InfoHint.svelte';
 
   import { accent, ACCENTS, type Accent } from '#core/design/accent.ts';
   import { brightness, theme as viewMode } from '#core/design/theme.ts';
@@ -127,6 +128,7 @@
     'konto/passwort': KeyRound,
     'konto/sprache': Languages,
     'konto/darstellung': Palette,
+    'konto/onboarding': ListChecks,
     organisation: Building2,
     'organisation/unternehmen': Building2,
     'organisation/gruppen': UsersRound,
@@ -139,6 +141,7 @@
     'daten/sicherung': Download,
     'daten/import': Upload,
     'daten/papierkorb': Trash2,
+    'daten/aufbewahrung': Hourglass,
     verbindungen: Cable,
     'verbindungen/dienste': Plug,
     'verbindungen/mcp-server': Bot,
@@ -155,7 +158,8 @@
     hidden: [
       ...($currentUser?.reauth === 'oidc' ? ['konto/passwort'] : []),
       ...($canExport ? [] : ['daten/sicherung']),
-      ...(modules.contributions('core.settings.webhooks').length ? [] : ['verbindungen/webhooks'])
+      ...(modules.contributions('core.settings.webhooks').length ? [] : ['verbindungen/webhooks']),
+      ...(modules.contributions('core.settings.onboarding').length ? [] : ['konto/onboarding'])
     ]
   });
   let areas = $derived(visibleAreas(ctx));
@@ -822,12 +826,14 @@
       {#if at === 'daten/sicherung'}<BackupSettings part="export" />{/if}
       {#if at === 'daten/import'}<BackupSettings part="import" />{/if}
       {#if at === 'daten/papierkorb'}<TrashSettings />{/if}
+      {#if at === 'daten/aufbewahrung'}<RetentionSettings />{/if}
 
       <!-- ----------------------------------------------- Verbindungen --- -->
       <!-- Platz `core.settings.connections` - Freigaben der Module (Kalender, Deck); Webhooks haben ihren eigenen. -->
       {#if at === 'verbindungen/dienste'}<ConnectionsSettings /><Contributions name="core.settings.connections" />{/if}
       {#if at === 'verbindungen/mcp-server'}<McpConnectionsSettings />{/if}
       {#if at === 'verbindungen/webhooks'}<Contributions name="core.settings.webhooks" />{/if}
+      {#if at === 'konto/onboarding'}<Contributions name="core.settings.onboarding" />{/if}
       {#if at === 'verbindungen/api'}<ApiSettings />{/if}
 
       <!-- -------------------------------------------- Module und Apps --- -->

@@ -1,11 +1,11 @@
 <script lang="ts">
   import { ArrowDown, ArrowUp, Plus, Trash2 } from '@lucide/svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
-  import { Switch } from '#core/design/ui/switch/index.ts';
-  import Hint from '#core/design/Hint.svelte';
-  import InfoHint from '#core/design/InfoHint.svelte';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
+  import { Switch } from '#design/ui/switch/index.ts';
+  import Hint from '#design/Hint.svelte';
+  import InfoHint from '#design/InfoHint.svelte';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import Contributions from '#core/shell/Contributions.svelte';
   import { emptyMilestone, emptyTask, move, removeAt } from '../lib/forms';

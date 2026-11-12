@@ -8,13 +8,13 @@
   import { TriangleAlert } from '@lucide/svelte';
   import { apiFetch, readJson } from '#core/api/http.ts';
   import { signIn, currentUser, SECOND_FACTOR } from '#core/auth/auth.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
-  import { Card, CardContent, CardHeader, CardTitle } from '#core/design/ui/card/index.ts';
-  import { Alert, AlertDescription } from '#core/design/ui/alert/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
+  import { Card, CardContent, CardHeader, CardTitle } from '#design/ui/card/index.ts';
+  import { Alert, AlertDescription } from '#design/ui/alert/index.ts';
   import { CircleAlert } from '@lucide/svelte';
-  import PageShell from '#core/shell/PageShell.svelte';
+  import PageShell from '#design/PageShell.svelte';
   import SlotOutlet from '#core/shell/SlotOutlet.svelte';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { modules } from '#core/shell/registry.svelte.ts';
@@ -43,6 +43,8 @@
   let reset = $state(false);
   /** `beta`/`alpha` in einer Vorabversion (`channel` in `/api/auth/config`) - dann warnt die Seite. */
   let channel = $state('');
+  /** Community oder Business (`edition` in `/api/auth/config`) - unten in der Karte genannt. */
+  let edition = $state<'community' | 'business' | ''>('');
   /** Die Seite läuft unter der Portal-Adresse eines Unternehmens (`portal` in `/api/auth/config`). */
   let portalHost = $state(false);
   /**
@@ -57,12 +59,13 @@
   onMount(async () => {
     try {
       const response = await apiFetch('/api/auth/config');
-      const config = await readJson<{ oidc: { label: string } | null; password_reset?: boolean; channel?: string; portal?: boolean }>(
+      const config = await readJson<{ oidc: { label: string } | null; password_reset?: boolean; channel?: string; portal?: boolean; edition?: string }>(
         response
       );
       oidc = response.ok ? (config?.oidc ?? null) : null;
       reset = Boolean(response.ok && config?.password_reset);
       channel = response.ok ? (config?.channel ?? '') : '';
+      edition = response.ok && (config?.edition === 'business' || config?.edition === 'community') ? config.edition : '';
       portalHost = Boolean(response.ok && config?.portal);
     } catch {
       oidc = null;
@@ -198,6 +201,11 @@
           {@render lokal()}
         {/if}
         <!-- In der Karte, nicht darunter: auf dem Hintergrundbild wäre die Zeile kaum lesbar. -->
+        {#if edition && !channel}
+          <p class="mt-4 border-t pt-4 text-center text-xs text-muted-foreground">
+            {t(edition === 'community' ? 'edition.footer.community' : 'edition.footer.business')}
+          </p>
+        {/if}
         {#if channel}
           <p class="mt-4 flex items-start gap-2 border-t pt-4 text-xs text-muted-foreground">
             <TriangleAlert size={14} class="mt-px shrink-0 text-warning" />

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { SquareArrowOutUpRight } from '@lucide/svelte';
-  import Hint from '#core/design/Hint.svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
+  import Hint from '#design/Hint.svelte';
+  import { Button } from '#design/ui/button/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { areaUrl, cockpit, type CockpitArea } from './cockpit.svelte';
 

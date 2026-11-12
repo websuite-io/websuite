@@ -35,7 +35,7 @@ mehr. Nur etwas, das bestehende Module bricht, zählt vorn (`2.0.0`). Die frühe
 - **Neu:** **Rust im Core:** CSV, Excel, vCard und Word liest der Core in Rust (xlsx rund 7-mal schneller), Signaturen ohne `ssh-keygen`, der Update-Dienst liest Auftrag und Kanal mit einem Rust-Programm – jeweils mit Rückfall auf Python (`MODULSTACK_NATIVE=0`).
 - **Neu:** **Sicherheit beim Veröffentlichen:** Haken vor dem Commit, gitleaks über die ganze Historie und Trivy in `npm run security` und auf Forgejo; Images werden vor dem Hochladen geprüft.
 - **Neu:** **Libre Workspace:** WebSuite als Add-on (ZIP) für das Add-on-Center von Libre Workspace.
-- **Geändert:** **Repositories:** Entwicklung in `websuite-dev` (privat), öffentlich nur Community in `websuite` – ein Commit je Release.
+- **Geändert:** **Repositories:** Entwicklung in einem privaten Repository, öffentlich nur Community in `websuite` – ein Commit je Release.
 
 | Punkt | Status |
 |---|---|

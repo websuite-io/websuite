@@ -3,7 +3,7 @@
   "module": "core",
   "label": "Anmeldung über OIDC",
   "label_en": "Sign-in via OIDC",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "requires_core": ">=1.3,<2.0",
   "summary": "Anmelden über einen fremden Anmeldedienst (OIDC), etwa Libre Workspace",
   "summary_en": "Sign in via an external sign-in service (OIDC), such as Libre Workspace",

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { Maximize, Minimize } from '@lucide/svelte';
-  import * as DropdownMenu from '#core/design/ui/dropdown-menu/index.ts';
+  import * as DropdownMenu from '#design/ui/dropdown-menu/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { fullscreen } from '#core/shell/fullscreen.svelte.ts';
 

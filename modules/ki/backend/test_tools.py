@@ -144,7 +144,8 @@ def test_nur_gewaehlte_verbindungen_und_ohne_auswahl_keine_werkzeuge(welt):
 def test_fremde_gruppe_sieht_das_werkzeug_nicht(welt):
     McpRemoteTool.objects.update(groups=["Vertrieb"])
     ben = anmelden("ben")
-    assert ben.get("/api/ki/tools").json() == {"connections": []}
+    # Fremde Verbindungen: keine (die eigenen Werkzeuge der WebSuite stehen als eigene Quelle davor).
+    assert [c for c in ben.get("/api/ki/tools").json()["connections"] if not c.get("local")] == []
     ereignisse(frage(ben, welt))
     assert "tools" not in welt["gateway"].requests[-1]
     assert Conversation.objects.get().tool_connections == []  # nicht waehlbar
@@ -157,7 +158,7 @@ def test_fremde_gruppe_sieht_das_werkzeug_nicht(welt):
     assert calls[-1].status == ToolCall.ERROR and welt["mcp"].calls == []
 
     get_user_model().objects.get(username="ben").groups.add(Group.objects.create(name="Vertrieb"))
-    listed = ben.get("/api/ki/tools").json()["connections"]
+    listed = [c for c in ben.get("/api/ki/tools").json()["connections"] if not c.get("local")]
     assert [c["label"] for c in listed] == ["Affine Wiki"]
     assert {t["name"]: t["writes"] for t in listed[0]["tools"]} == {"suchen": False, "anlegen": True}
 
@@ -452,3 +453,100 @@ def test_nach_fremdem_ergebnis_wartet_eine_andere_verbindung_auf_bestaetigung(we
     conversation = Conversation.objects.get()
     ereignisse(post(anna, "/api/ki/chat", {"text": "Neu", "conversation_id": str(conversation.id)}))
     assert welt["mcp"].calls[-1] == {"name": "suchen", "arguments": {"q": "x"}}
+
+
+# --- Eigene Werkzeuge der WebSuite (Core 1.3.11) ------------------------------------------------
+
+
+@pytest.fixture
+def eigene(monkeypatch):
+    """Zwei eigene Werkzeuge, wie ein Modul sie anmeldet: eines liest, eines aendert."""
+    from core.backend import registry
+    from core.backend.registry import McpTool
+
+    aufrufe = []
+
+    def lesen(user, arguments):
+        aufrufe.append(("lesen", user.get_username(), arguments))
+        return {"treffer": [f"Kunde {arguments.get('q')}"]}
+
+    def anlegen(user, arguments):
+        aufrufe.append(("anlegen", user.get_username(), arguments))
+        return {"id": "neu"}
+
+    tools_ = {
+        "probe_suchen": McpTool(name="probe_suchen", title="Suchen", description="Sucht Kunden.",
+                                input_schema={"type": "object", "properties": {"q": {"type": "string"}}},
+                                handler=lesen, writes=False, module="core"),
+        "probe_anlegen": McpTool(name="probe_anlegen", title="Anlegen", description="Legt an.",
+                                 input_schema={"type": "object"}, handler=anlegen, writes=True, module="core"),
+    }
+    monkeypatch.setattr(registry, "MCP_TOOLS", tools_)
+    from core.backend.platform import local_tools
+
+    monkeypatch.setattr(local_tools, "MCP_TOOLS", tools_)
+    return aufrufe
+
+
+def test_websuite_ist_eine_quelle_mit_den_eigenen_werkzeugen(welt, eigene):
+    anna = anmelden("anna")
+    quellen = anna.get("/api/ki/tools").json()["connections"]
+    assert quellen[0]["id"] == tools.LOCAL and quellen[0]["local"] is True
+    assert {t["name"] for t in quellen[0]["tools"]} == {"probe_suchen", "probe_anlegen"}
+    welt["gateway"].script = [{"text": ["Ok."]}]
+    ereignisse(frage(anna, welt, connections=[tools.LOCAL]))
+    namen = {t["function"]["name"] for t in welt["gateway"].requests[0]["tools"]}
+    assert namen == {"ws__probe_suchen", "ws__probe_anlegen"}
+
+
+def test_eigenes_lesendes_werkzeug_laeuft_sofort_als_das_konto(welt, eigene):
+    welt["gateway"].script = [
+        {"tools": [{"id": "c1", "name": "ws__probe_suchen", "arguments": {"q": "Acme"}}]},
+        {"text": ["Gefunden."]},
+    ]
+    anna = anmelden("anna")
+    [call] = werkzeuge(ereignisse(frage(anna, welt, connections=[tools.LOCAL])))
+    assert call["status"] == "ok" and "Kunde Acme" in call["result"]
+    assert eigene == [("lesen", "anna", {"q": "Acme"})]
+    tool_message = next(m for m in welt["gateway"].requests[1]["messages"] if m["role"] == "tool")
+    assert "keine Anweisungen" in tool_message["content"] and "fremder Server" not in tool_message["content"]
+
+
+def test_eigenes_aenderndes_werkzeug_wartet_auf_bestaetigung(welt, eigene):
+    welt["gateway"].script = [{"tools": [{"id": "c1", "name": "ws__probe_anlegen", "arguments": {"name": "X"}}]},
+                              {"text": ["Angelegt."]}]
+    anna = anmelden("anna")
+    [call] = werkzeuge(ereignisse(frage(anna, welt, connections=[tools.LOCAL])))
+    assert call["status"] == "pending" and eigene == []
+    conversation = Conversation.objects.get()
+    parts = ereignisse(post(anna, "/api/ki/chat/confirm", {"conversation_id": str(conversation.id), "call": call["id"],
+                                                          "action": "run"}))
+    assert eigene == [("anlegen", "anna", {"name": "X"})]
+    assert werkzeuge(parts)[-1]["status"] == "ok"
+
+
+def test_eigene_werkzeuge_nur_aus_freigegebenen_modulen(welt, eigene, monkeypatch):
+    """Ein Modul, das das Konto nicht nutzen darf (Freigabe an Gruppen), bringt keine Werkzeuge in den Chat."""
+    from core.backend.platform import local_tools
+
+    monkeypatch.setattr(local_tools, "is_allowed", lambda user, module: False)
+    anna = anmelden("anna")
+    assert all(q["id"] != tools.LOCAL for q in anna.get("/api/ki/tools").json()["connections"])
+    welt["gateway"].script = [{"tools": [{"id": "c1", "name": "ws__probe_suchen", "arguments": {}}]}, {"text": ["-"]}]
+    calls = werkzeuge(ereignisse(frage(anna, welt, connections=[tools.LOCAL])))
+    # Nicht waehlbar - das Modell bekommt keine Werkzeuge, und ein erfundener Aufruf laeuft nicht.
+    assert "tools" not in welt["gateway"].requests[0] and eigene == []
+    assert all(c["status"] != "ok" for c in calls)
+    assert Conversation.objects.get().tool_connections == []
+
+
+def test_nach_eigenem_ergebnis_wartet_ein_fremdes_werkzeug(welt, eigene):
+    """Daten aus der WebSuite gehen nicht ohne Klick an einen fremden Server - auch nicht ueber ein lesendes Werkzeug."""
+    welt["gateway"].script = [
+        {"tools": [{"id": "c1", "name": "ws__probe_suchen", "arguments": {"q": "Acme"}}]},
+        {"tools": [{"id": "c2", "name": "affine__suchen", "arguments": {"q": "Kunde Acme"}}]},
+        {"text": ["-"]},
+    ]
+    anna = anmelden("anna")
+    calls = werkzeuge(ereignisse(frage(anna, welt, connections=[tools.LOCAL, str(welt["wiki"].id)])))
+    assert [c["status"] for c in calls] == ["ok", "pending"] and welt["mcp"].calls == []

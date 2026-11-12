@@ -6,7 +6,7 @@
 - `PUT /settings`: die Verbindung waehlen (`connection_id`, leer: keine).
 
 Nachinstallieren geht hier nicht - die WebSuite fuehrt auf dem Server keine Befehle aus. Die Seite
-sagt nur, wie es geht (`bench install-app`, bei `modulstack-frappe` `INSTALL_APPS`).
+sagt nur, wie es geht (`bench install-app`, bei `websuite-frappe` `INSTALL_APPS`).
 """
 
 from ninja import Body, Router

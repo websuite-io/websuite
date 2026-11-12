@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Alert, AlertDescription } from '#core/design/ui/alert/index.ts';
+  import { Alert, AlertDescription } from '#design/ui/alert/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import Contributions from '#core/shell/Contributions.svelte';
   import { modules } from '#core/shell/registry.svelte.ts';

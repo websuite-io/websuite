@@ -1,8 +1,8 @@
 <script lang="ts">
   import { ChevronRight, Box, Cog } from '@lucide/svelte';
   import { t } from '#core/i18n/i18n.svelte.ts';
-  import Hint from '#core/design/Hint.svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
+  import Hint from '#design/Hint.svelte';
+  import { Button } from '#design/ui/button/index.ts';
   import HealthDot from '../HealthDot.svelte';
   import type { HealthApp, HealthPart } from '../../lib/healthApi';
   import { badParts, formatDuration, partDot, partLabel, secondsSince, sortApps } from '../../lib/serverHealth';

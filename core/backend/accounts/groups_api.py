@@ -18,7 +18,8 @@ from ninja import Body, Router
 from ninja.errors import HttpError
 from ninja.security import django_auth
 
-from core.backend.platform.models import OidcIdentity
+from core.backend.accounts.reauth import require_recent_login
+from core.backend.platform.models import ApiKey, OidcIdentity, ServiceAccount
 from core.backend.registry import RIGHTS
 from core.backend.registry.access import AccessError, read_access, write_access
 from core.backend.registry.rights import read_rights, with_entry, without_group, write_rights
@@ -36,6 +37,7 @@ def _require_admin(request) -> None:
 
 def _overview() -> dict:
     oidc_ids = set(OidcIdentity.objects.values_list("user_id", flat=True))
+    services = dict(ServiceAccount.objects.values_list("user_id", "label"))
     stored = read_rights(settings.DATA_DIR)
     users = get_user_model().objects.order_by("username").prefetch_related("groups")
     groups = Group.objects.order_by("name").prefetch_related("user_set")
@@ -55,6 +57,8 @@ def _overview() -> dict:
                 "oidc": u.pk in oidc_ids,
                 # Rechte direkt am Konto - auch bei Konten aus Libre Workspace.
                 "rights": list(stored["users"].get(u.get_username(), ())),
+                # Ein Dienstkonto (Core 1.3.8): ohne Menschen, nur mit API-Schluessel - `label` sagt, wofuer.
+                "service": services.get(u.pk),
             }
             for u in users
             if u.is_active
@@ -66,6 +70,103 @@ def _overview() -> dict:
 def overview(request):
     _require_admin(request)
     return _overview()
+
+
+# --- Dienstkonten (Core 1.3.8) -------------------------------------------------------------------
+#
+# Konten ohne Menschen, nur mit API-Schluessel (`ServiceAccount`). Anlegen, Schluessel ausstellen und
+# abschalten nur ein Administrator, frisch angemeldet und nur in der Sitzung (`/api/groups` steht in
+# `SESSION_ONLY`) - ein Schluessel stellt nie einen Schluessel aus. Rechte bekommen sie wie jedes Konto
+# (`/accounts/{id}/rights`, Gruppen).
+
+SERVICE_LABEL = re.compile(r"^[\w.\- ]{1,60}$")
+
+
+def _service(user_id: str) -> ServiceAccount:
+    account = ServiceAccount.objects.select_related("user").filter(user_id=user_id if str(user_id).isdigit() else -1,
+                                                                    user__is_active=True).first()
+    if account is None:
+        raise HttpError(404, tr("Dieses Dienstkonto gibt es nicht."))
+    return account
+
+
+@groups_router.post("/service-accounts")
+def create_service_account(request, body: dict = Body(...)):
+    _require_admin(request)
+    require_recent_login(request)
+    label = str(body.get("label") or "").strip()
+    if not SERVICE_LABEL.match(label):
+        raise HttpError(400, tr("Bitte einen Namen angeben, z. B. „n8n“."))
+    from core.backend.accounts import service_accounts
+
+    service_accounts.create(label, created_by=request.user)
+    return _overview()
+
+
+@groups_router.delete("/service-accounts/{user_id}")
+def remove_service_account(request, user_id: str):
+    """Abschalten: das Konto ist aus, alle seine Schluessel sind widerrufen. Was es angelegt hat, bleibt."""
+    from django.utils import timezone
+
+    _require_admin(request)
+    require_recent_login(request)
+    account = _service(user_id)
+    with transaction.atomic():
+        ApiKey.objects.filter(user=account.user, revoked_at__isnull=True).update(revoked_at=timezone.now())
+        type(account.user).objects.filter(pk=account.user_id).update(is_active=False)
+    return _overview()
+
+
+@groups_router.get("/service-accounts/{user_id}/keys")
+def service_keys(request, user_id: str):
+    from core.backend.platform.access import describe
+
+    _require_admin(request)
+    account = _service(user_id)
+    keys = ApiKey.objects.filter(user=account.user, kind=ApiKey.KEY, revoked_at__isnull=True).order_by("-created_at")
+    return [describe(k) for k in keys]
+
+
+@groups_router.post("/service-accounts/{user_id}/keys")
+def create_service_key(request, user_id: str, body: dict = Body(...)):
+    """Einen Schluessel fuer das Dienstkonto - das Geheimnis steht nur in dieser Antwort."""
+    from core.backend.platform.access import describe, digest, new_secret
+    from core.backend.platform.exports import log_export
+
+    _require_admin(request)
+    require_recent_login(request)
+    account = _service(user_id)
+    name = str(body.get("name") or "").strip()[:100]
+    scope = body.get("scope") or ApiKey.WRITE
+    if not name:
+        raise HttpError(400, tr("Bitte einen Namen angeben, z. B. „Claude Code“."))
+    if scope not in dict(ApiKey.SCOPES):
+        raise HttpError(400, tr("Unbekannte Berechtigung."))
+    secret = new_secret()
+    key = ApiKey.objects.create(user=account.user, name=name, scope=scope, kind=ApiKey.KEY,
+                                prefix=secret[:10], key_hash=digest(secret))
+    log_export(request.user, "api_key", scope=scope)
+    return {**describe(key), "secret": secret}
+
+
+@groups_router.delete("/service-accounts/{user_id}/keys/{key_id}")
+def revoke_service_key(request, user_id: str, key_id: str):
+    from django.core.exceptions import ValidationError
+    from django.utils import timezone
+
+    _require_admin(request)
+    require_recent_login(request)
+    account = _service(user_id)
+    try:
+        updated = ApiKey.objects.filter(pk=key_id, user=account.user, revoked_at__isnull=True).update(
+            revoked_at=timezone.now())
+    except (ValueError, ValidationError):
+        updated = 0
+    if not updated:
+        raise HttpError(404, tr("Diesen Schlüssel gibt es nicht."))
+    return {"revoked": True}
+#
+# Die Wege der Dienstkonten stehen vor `/{name}` der Gruppen - sonst faenge der sie ab.
 
 
 @groups_router.post("")
@@ -150,3 +251,5 @@ def set_account_groups(request, user_id: str, body: dict = Body(...)):
         raise HttpError(400, tr("Diese Gruppen gibt es nicht: {missing}", missing=', '.join(missing)))
     user.groups.set(groups)
     return _overview()
+
+

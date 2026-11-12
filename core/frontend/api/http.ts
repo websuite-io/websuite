@@ -18,10 +18,12 @@
  * Datei kennt die Shell nicht.
  */
 
+import { PRACTICE_HEADER, practice } from './practice.svelte.ts';
 import { DEFAULT_LOCALE } from '#core/i18n/translate.ts';
 import * as ui from '#core/i18n/messages/ui.ts';
 
 export type ServerSignal =
+  | { kind: 'practiced'; step: string | null }
   | { kind: 'up' }
   | { kind: 'down'; reason: 'network' | 'unavailable' }
   | { kind: 'module_disabled'; module: string };
@@ -84,6 +86,8 @@ function shownLanguage(): string {
 export function withLanguage(init: RequestInit): RequestInit {
   const headers = new Headers(init.headers);
   if (!headers.has('Accept-Language')) headers.set('Accept-Language', shownLanguage());
+  // Im Übungsmodus (Core 1.3.8) führt der Server alles aus und verwirft es.
+  if (practice.active && !headers.has(PRACTICE_HEADER)) headers.set(PRACTICE_HEADER, '1');
   return { ...init, headers };
 }
 
@@ -106,6 +110,10 @@ export async function apiFetch(input: string, init: RequestInit = {}, retried = 
     emit({ kind: 'down', reason: 'unavailable' });
   } else {
     emit({ kind: 'up' });
+  }
+  // Geübt, nicht gespeichert - das Onboarding hakt den Schritt als geübt ab und sagt es.
+  if (response.headers?.get?.(PRACTICE_HEADER) === '1' && !['GET', 'HEAD'].includes((init.method ?? 'GET').toUpperCase())) {
+    emit({ kind: 'practiced', step: practice.step });
   }
   const disabled = response.headers?.get?.(MODULE_DISABLED_HEADER);
   if (disabled) emit({ kind: 'module_disabled', module: disabled });

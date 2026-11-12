@@ -2,8 +2,8 @@
   import { onDestroy, onMount } from 'svelte';
   import { toast } from 'svelte-sonner';
   import { Download, LoaderCircle } from '@lucide/svelte';
-  import InfoHint from '#core/design/InfoHint.svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
+  import InfoHint from '#design/InfoHint.svelte';
+  import { Button } from '#design/ui/button/index.ts';
   import { AppInstallFailed, installAppTemplate, loadAppTemplate, type AppTemplateState } from '#core/api/apps.ts';
   import { confirmAction } from '#core/shell/confirmDialog.svelte.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';

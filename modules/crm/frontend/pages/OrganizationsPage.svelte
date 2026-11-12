@@ -5,12 +5,12 @@
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
   import { requireUser } from '#core/auth/auth.ts';
-  import PageShell from '#core/shell/PageShell.svelte';
+  import PageShell from '#design/PageShell.svelte';
   import Contributions from '#core/shell/Contributions.svelte';
   import DataTable from '#core/design/data-table/DataTable.svelte';
   import type { TableState } from '#core/design/data-table/dataTable.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import * as DropdownMenu from '#core/design/ui/dropdown-menu/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import * as DropdownMenu from '#design/ui/dropdown-menu/index.ts';
   import { listFieldValue } from '#core/shell/registry.ts';
   import CustomFieldCell from '#core/design/custom-fields/CustomFieldCell.svelte';
   import {
@@ -22,7 +22,7 @@
   import { toast } from 'svelte-sonner';
   import { t, language } from '#core/i18n/i18n.svelte.ts';
   import { Building2, ChevronDown, FileUp, PencilLine, Plus, Trash2, UserPlus } from '@lucide/svelte';
-  import Hint from '#core/design/Hint.svelte';
+  import Hint from '#design/Hint.svelte';
   import { confirmAction } from '#core/shell/confirmDialog.svelte.ts';
   import BulkEditSheet from '../components/BulkEditSheet.svelte';
   import { checkDuplicates } from '../lib/cleanData';
@@ -224,7 +224,7 @@
         <DropdownMenu.Root>
           <DropdownMenu.Trigger>
             {#snippet child({ props })}
-              <Button variant="outline" {...props}><Plus size={16} class="mr-1" />{t('crm.organizations.new')}<ChevronDown size={14} class="ml-1" /></Button>
+              <Button variant="outline" data-onboarding="crm.neu" {...props}><Plus size={16} class="mr-1" />{t('crm.organizations.new')}<ChevronDown size={14} class="ml-1" /></Button>
             {/snippet}
           </DropdownMenu.Trigger>
           <DropdownMenu.Content align="end" class="w-56">

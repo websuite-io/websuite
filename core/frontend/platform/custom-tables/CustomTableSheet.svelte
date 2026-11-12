@@ -1,12 +1,12 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { toast } from 'svelte-sonner';
-  import * as Sheet from '#core/design/ui/sheet/index.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
-  import { Switch } from '#core/design/ui/switch/index.ts';
-  import InfoHint from '#core/design/InfoHint.svelte';
+  import * as Sheet from '#design/ui/sheet/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
+  import { Switch } from '#design/ui/switch/index.ts';
+  import InfoHint from '#design/InfoHint.svelte';
   import { t, language } from '#core/i18n/i18n.svelte.ts';
   import { icon } from '#core/shell/icons.ts';
   import { ICON_NAMES } from '#core/shell/registry.ts';

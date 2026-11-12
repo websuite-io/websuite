@@ -143,7 +143,7 @@ nachts spielt er nur aus einem gültig signierten Katalog ein, von Hand mit Hinw
 [Katalog signieren](../../backend/module-verwalten.md#katalog-signieren). Tests: Store
 (gültig, verändert, falscher Zweck, verlangt), `signCatalog.test.ts`.
 
-**Noch zu tun (Dustin):** Schlüssel anlegen und in `core/keys/allowed_signers` eintragen — bis dahin
+**Noch zu tun (Betreiber):** Schlüssel anlegen und in `core/keys/allowed_signers` eintragen — bis dahin
 ist kein Katalog signiert, und nachts spielt kein Server Module von selbst ein.
 
 **Offen:** auch das Core-Paket (`websuite-prebuilt.tar.gz`) signieren und im root-Updater prüfen.

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { FileText } from '@lucide/svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
 
   /**

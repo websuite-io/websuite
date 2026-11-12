@@ -23,6 +23,12 @@ export function register(): void {
     href: '/projekte',
     // Einstellungen → Module führt hierher: die Erweiterungen schalten sich im Modul (Projekt 1.0).
     settingsHref: '/projekte/einstellungen',
+    // Erste Schritte (Core 1.3.8, Onboarding): erledigt per Prüfung in apps.py; anlegen lässt sich üben.
+    onboarding: [
+      { id: 'projekte.projekt-anlegen', target: 'projekte.neu', title: 'projekte.onboarding.project', hint: 'projekte.onboarding.project.hint', href: '/projekte', practice: true, order: 10 },
+      { id: 'projekte.aufgabe-anlegen', title: 'projekte.onboarding.task', hint: 'projekte.onboarding.task.hint', href: '/projekte', practice: true, order: 20 },
+      { id: 'projekte.einstellungen', title: 'projekte.onboarding.settings', hint: 'projekte.onboarding.settings.hint', href: '/projekte/einstellungen', admin: true, manual: true, order: 40 }
+    ],
     order: 26,
     builtin: true,
     // Nutzer-Hilfe (Projekt 0.8): „?“ in der Kopfzeile öffnet die passende Stelle.

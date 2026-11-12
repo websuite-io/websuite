@@ -19,7 +19,7 @@ Rechnungen (keine, ihrer Projekte, alle), nur lesen, Zugänge verwalten. Was ein
 darf, gibt es für ihn nicht. **Kundenansicht** (Knopf an der Organisation) zeigt das Portal so, wie der
 Kunde es sieht – nur lesen.
 
-Nummern von Anliegen und Projekten sieht der Kunde klein mit Strichen (`O13398-PR8-T3`); in seinen Mails
+Nummern von Anliegen und Projekten sieht der Kunde klein mit Strichen (`O20417-PR8-T3`); in seinen Mails
 stehen sie ohne Striche.
 
 Administratoren finden einen Zugang auch über die **Suche oben in der Kopfzeile** (Name, E-Mail oder

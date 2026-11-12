@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { requireUser } from '#core/auth/auth.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
   import { toast } from 'svelte-sonner';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { Search } from '@lucide/svelte';

@@ -3,7 +3,7 @@
   "module": "core",
   "label": "Updates aus der App",
   "label_en": "Updates from the app",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "requires_core": ">=1.3,<2.0",
   "summary": "Kanal wählen und den Server aus Einstellungen → Über aktualisieren",
   "summary_en": "Choose the channel and update the server from Settings → About",

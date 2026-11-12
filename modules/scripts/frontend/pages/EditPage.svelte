@@ -1,17 +1,17 @@
 <script lang="ts">
-  import { ToggleGroup, type ToggleOption } from '#core/design/ui/toggle-group/index.ts';
+  import { ToggleGroup, type ToggleOption } from '#design/ui/toggle-group/index.ts';
   import { onMount } from 'svelte';
-  import InfoHint from '#core/design/InfoHint.svelte';
+  import InfoHint from '#design/InfoHint.svelte';
   import { page } from '$app/state';
   import { goto } from '$app/navigation';
   import { db } from '#core/api/db.ts';
   import { currentUser, requireUser } from '#core/auth/auth.ts';
   import { sectionName, type Script, type ScriptKind, type ScriptSection, type ScriptBranch, type ScriptOpenAnswer } from '#modules/scripts/frontend/types.ts';
   import { sanitizeText } from '#modules/scripts/frontend/lib/errorDetection.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Card, CardContent, CardHeader, CardTitle } from '#core/design/ui/card/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
-  import { Textarea } from '#core/design/ui/textarea/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Card, CardContent, CardHeader, CardTitle } from '#design/ui/card/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
+  import { Textarea } from '#design/ui/textarea/index.ts';
   import { suggestKeyWords } from '#modules/scripts/frontend/lib/gist.ts';
   import SectionList from '#modules/scripts/frontend/components/SectionList.svelte';
   import SectionEditor from '#modules/scripts/frontend/components/SectionEditor.svelte';
@@ -22,7 +22,7 @@
   import { parseImport } from '#modules/scripts/frontend/lib/scriptImport.ts';
   import { ClipboardPaste } from '@lucide/svelte';
   import { formatSeconds, sizeHint, spokenSeconds, SIZE_HINT_TEXT } from '#modules/scripts/frontend/lib/chunkSize.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
   import TagInput from '#modules/scripts/frontend/components/TagInput.svelte';
   import { Save, X, Plus, Trash2, List, Workflow, Flag, Pencil, Check } from '@lucide/svelte';
   import ScriptTreeEditor from '#modules/scripts/frontend/components/ScriptTreeEditor.svelte';

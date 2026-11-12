@@ -1,9 +1,9 @@
 <script lang="ts">
   import { FileText, UserRound } from '@lucide/svelte';
   import { toast } from 'svelte-sonner';
-  import * as Popover from '#core/design/ui/popover/index.ts';
-  import { buttonVariants } from '#core/design/ui/button/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
+  import * as Popover from '#design/ui/popover/index.ts';
+  import { buttonVariants } from '#design/ui/button/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { loadTicketTemplates, renderTemplate, type TicketTemplate } from '../lib/api';
   import { matchTemplates, shortcutQuery } from '../lib/templates';

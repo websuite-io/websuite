@@ -3,9 +3,9 @@
 	import { Search, X } from '@lucide/svelte';
 	import type { Snippet } from 'svelte';
 
-	import { Alert, AlertDescription } from '#core/design/ui/alert/index.ts';
-	import { Button } from '#core/design/ui/button/index.ts';
-	import { Input } from '#core/design/ui/input/index.ts';
+	import { Alert, AlertDescription } from '#design/ui/alert/index.ts';
+	import { Button } from '#design/ui/button/index.ts';
+	import { Input } from '#design/ui/input/index.ts';
 	import { filterItems } from '#modules/libreworkspace/frontend/ws/filter.ts';
 
 	interface Props {

@@ -44,7 +44,7 @@ Alles Einstellbare steht in `compose.yaml` und `.env` – das Image muss dafür 
 ## Mit ERPNext
 
 `compose.frappe.yaml` legt eine Frappe-Instanz mit **ERPNext, HRMS, Helpdesk, Frappe CRM und
-Insights** (Frappe 16, Image aus `modulstack-frappe`) ins selbe Compose-Projekt. WebSuite verbindet
+Insights** (Frappe 16, Image aus `websuite-frappe`) ins selbe Compose-Projekt. WebSuite verbindet
 sich von selbst – kein API-Schlüssel zum Abtippen.
 
 ```

@@ -3,6 +3,10 @@
  * Schlüssel nur unter `leistungen.`; Wörter des Core (`common.save` …) werden gelesen.
  */
 export const de = {
+  'leistungen.onboarding.product': 'Ein Produkt anlegen',
+  'leistungen.onboarding.product.hint': 'Was Sie anbieten, mit Preis – die Leistungen bauen darauf auf',
+  'leistungen.onboarding.service': 'Eine Leistung erfassen',
+  'leistungen.onboarding.service.hint': 'Was für einen Kunden erbracht wurde',
   'leistungen.module.label': 'Leistungen',
   'leistungen.description': 'Was ein Kunde gekauft hat – Server, Webseite, Wartung, Rack –, mit Produktkatalog.',
   'leistungen.title': 'Leistungen',
@@ -103,6 +107,10 @@ export const de = {
 };
 
 export const en: Record<keyof typeof de, string> = {
+  'leistungen.onboarding.product': 'Create a product',
+  'leistungen.onboarding.product.hint': 'What you offer, with a price – services build on it',
+  'leistungen.onboarding.service': 'Record a service',
+  'leistungen.onboarding.service.hint': 'What was delivered for a customer',
   'leistungen.module.label': 'Services',
   'leistungen.description': 'What a customer has bought – server, website, maintenance, rack – with a product catalog.',
   'leistungen.title': 'Services',

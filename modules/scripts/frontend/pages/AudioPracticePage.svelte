@@ -10,8 +10,8 @@
   import { currentUser, requireUser } from '#core/auth/auth.ts';
   import { confirmAction } from '#core/shell/confirmDialog.svelte.ts';
   import type { Script, ScriptSection } from '#modules/scripts/frontend/types.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Card, CardContent } from '#core/design/ui/card/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Card, CardContent } from '#design/ui/card/index.ts';
   import {
     ArrowLeft, Mic, Square, RotateCcw, CircleAlert, CircleCheck, Cpu, Cloud,
     Video, MicOff, Trash2, ArrowRightLeft
@@ -34,7 +34,7 @@
   import { analyzeRecording } from '#modules/scripts/frontend/lib/speechAnalysis.ts';
   import { evaluateDelivery, type RuleResult } from '#modules/scripts/frontend/lib/deliveryRules.ts';
   import { clampCueLevel, maskWord } from '#modules/scripts/frontend/lib/cueLevels.ts';
-  import { ToggleGroup, type ToggleOption } from '#core/design/ui/toggle-group/index.ts';
+  import { ToggleGroup, type ToggleOption } from '#design/ui/toggle-group/index.ts';
   import { BookOpen, ClipboardCheck, Wand2 } from '@lucide/svelte';
   import { loadProgressMap, recordHit, recordMiss, scoreOf } from '#modules/scripts/frontend/lib/progressStore.ts';
   import { withoutFillers } from '#modules/scripts/frontend/lib/fillers.ts';

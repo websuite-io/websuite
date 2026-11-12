@@ -2,7 +2,7 @@
 <script lang="ts">
   import { t } from '#core/i18n/i18n.svelte.ts';
   import type { WidgetProps } from '#core/shell/widgets.ts';
-  import * as Chart from '#core/design/ui/chart/index.ts';
+  import * as Chart from '#design/ui/chart/index.ts';
   import { AreaChart, BarChart, LineChart, PieChart } from 'layerchart';
   import { CATEGORIES, series } from './sample';
 

@@ -11,9 +11,11 @@ cd "$(dirname "$0")/../.."
 command -v docker >/dev/null || { echo "docker fehlt" >&2; exit 1; }
 command -v trivy >/dev/null || { echo "trivy fehlt (brew install trivy)" >&2; exit 1; }
 TAG="${WEBSUITE_SCAN_IMAGE:-websuite-security-scan:local}"
+# Welches Image: Vorgabe die App; die Doku-Seite (products/websuite/docs-site/Containerfile) geht genauso durch.
+CONTAINERFILE="${WEBSUITE_SCAN_CONTAINERFILE:-products/websuite/docker/Containerfile}"
 
 echo "→ Image bauen ($TAG)"
 # --pull: die Basis-Images frisch - sonst prueft man einen alten Stand aus dem Zwischenspeicher.
-docker build -q --pull -f products/websuite/docker/Containerfile -t "$TAG" . >/dev/null || exit 1
+docker build -q --pull -f "$CONTAINERFILE" -t "$TAG" . >/dev/null || exit 1
 echo "→ Trivy (Luecken und Geheimnisse, ab HIGH)"
 trivy image --quiet --ignorefile .trivyignore.yaml --exit-code 1 --scanners vuln,secret --severity HIGH,CRITICAL --ignore-unfixed "$TAG"

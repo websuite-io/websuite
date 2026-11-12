@@ -69,13 +69,21 @@ def compose(prefix: str, number: int) -> str:
     return f"{prefix or ''}{number}"
 
 
-def reserve_number(table_id) -> int:
+def reserve_number(table_id, company_id=None) -> int:
     """
     Die naechste Nummer einer Tabelle - in der Transaktion des Aufrufers. Die Erhoehung ist eine
     Anweisung: zwei gleichzeitige Aufrufe bekommen zwei Nummern, der zweite wartet auf den ersten.
+    Mit `company_id`: der eigene Kreis dieses Unternehmens (Core 1.3.8, `CustomTableCounter`).
     """
-    from core.backend.platform.models import CustomTable
+    from core.backend.platform.models import CustomTable, CustomTableCounter
 
+    if company_id is not None:
+        if not CustomTable.objects.filter(pk=table_id).exists():
+            raise DataRuleError(tr("Diese Tabelle gibt es nicht."))
+        CustomTableCounter.objects.get_or_create(table_id=table_id, company_id=company_id)
+        CustomTableCounter.objects.filter(table_id=table_id, company_id=company_id).update(counter=F("counter") + 1)
+        return CustomTableCounter.objects.filter(table_id=table_id, company_id=company_id).values_list(
+            "counter", flat=True).get()
     if not CustomTable.objects.filter(pk=table_id).update(counter=F("counter") + 1):
         raise DataRuleError(tr("Diese Tabelle gibt es nicht."))
     return CustomTable.objects.filter(pk=table_id).values_list("counter", flat=True).get()
@@ -298,14 +306,22 @@ def update_titles(definition) -> None:
 
 
 def update_display_ids(definition) -> None:
-    """Nach einer anderen Vorsilbe: jede Kennung neu (`FZ7` -> `KFZ7`)."""
-    from django.db.models import CharField, Value
+    """
+    Nach einer anderen Vorsilbe: jede Kennung neu (`FZ7` -> `KFZ7`). Ein Kurzzeichen des Unternehmens davor
+    (`OM-FZ7`, Core 1.3.8) bleibt stehen - es gehoert zur Nummer, nicht zur Tabelle.
+    """
+    from django.db.models import CharField, Q, Value
     from django.db.models.functions import Cast, Concat
 
-    from core.backend.platform.models import CustomRecord
+    from core.backend.platform.models import Company, CustomRecord
 
-    CustomRecord.objects.filter(table=definition).update(
-        display_id=Concat(Value(definition.prefix or ""), Cast("number", CharField())))
+    rows = CustomRecord.objects.filter(table=definition)
+    marked = Q()
+    for company_id, short in Company.objects.exclude(short="").values_list("pk", "short"):
+        own = Q(company_id=company_id, display_id__startswith=f"{short}-")
+        rows.filter(own).update(display_id=Concat(Value(f"{short}-{definition.prefix or ''}"), Cast("number", CharField())))
+        marked |= own
+    rows.exclude(marked).update(display_id=Concat(Value(definition.prefix or ""), Cast("number", CharField())))
 
 
 # --- Definitionen ------------------------------------------------------------------------------
@@ -681,7 +697,10 @@ def mcp_delete(user, arguments):
         pk = uuid.UUID(str(arguments.get("id")))
     except (ValueError, TypeError):
         pk = None
-    row = base_queryset(table, user).filter(pk=pk).first() if pk else None
+    # Wie `/api/db` DELETE: nur Zeilen, die das Konto aendern darf - eine Freigabe zum Lesen reicht nicht.
+    row = base_queryset(table, user, write=True).filter(pk=pk).first() if pk else None
+    if row is not None and table.sharable and row.user_id != user.pk:
+        row = None  # eine geteilte Zeile loescht nur ihr Besitzer
     if row is None:
         raise McpToolError(tr("In {table} gibt es keine Zeile mit der id {id}.", table=name, id=repr(arguments.get("id"))))
     with acting_as(user):

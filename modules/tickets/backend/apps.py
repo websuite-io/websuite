@@ -26,6 +26,21 @@ class TicketsConfig(AppConfig):
         from .tables import TABLES
 
         register_tables(TABLES, module="tickets")
+
+        # Onboarding (Core 1.3.8): erledigt, sobald das Konto selbst so etwas angelegt hat - auch vorher schon.
+        from core.backend.registry import register_onboarding_check, register_practice
+
+        # Antworten schreibt nur in die Datenbank; Mail und Abgleiche gehen erst nach `on_commit` - im
+        # Uebungsmodus also nie. Anhaenge nicht (Dateien).
+        register_practice("/api/tickets/{ticket_id}/comments", module="tickets")
+
+        from .models import Ticket, TicketEvent
+
+        register_onboarding_check("tickets.ticket-anlegen", lambda user: Ticket.objects.filter(user=user).exists(), module="tickets",
+                                  who=lambda: Ticket.objects.values_list("user_id", flat=True).distinct())
+        register_onboarding_check("tickets.antworten", lambda user: TicketEvent.objects.filter(user=user, kind=TicketEvent.COMMENT).exists(), module="tickets",
+                                  who=lambda: TicketEvent.objects.filter(kind=TicketEvent.COMMENT)
+                                  .values_list("user_id", flat=True).distinct())
         # Formulare der Webseite (Ticket 0.5): Verwaltung, und die oeffentliche Adresse der Einsendungen.
         from .webforms import hook_router, router as forms_router
 

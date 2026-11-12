@@ -1,8 +1,8 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Checkbox } from '#core/design/ui/checkbox/index.ts';
-  import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '#core/design/ui/dialog/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Checkbox } from '#design/ui/checkbox/index.ts';
+  import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '#design/ui/dialog/index.ts';
   import { rightLabel, type RightInfo } from '#core/api/groups.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
 

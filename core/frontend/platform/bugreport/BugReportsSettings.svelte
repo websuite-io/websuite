@@ -2,11 +2,11 @@
   import { onMount } from 'svelte';
   import { toast } from 'svelte-sonner';
   import { ChevronDown } from '@lucide/svelte';
-  import { Badge } from '#core/design/ui/badge/index.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
-  import * as Collapsible from '#core/design/ui/collapsible/index.ts';
+  import { Badge } from '#design/ui/badge/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
+  import * as Collapsible from '#design/ui/collapsible/index.ts';
   import { t, language } from '#core/i18n/i18n.svelte.ts';
   import SettingsSection from '../SettingsSection.svelte';
   import { loadBugReports, saveBugReportSettings, setBugReportState, type BugReportInfo } from './bugReport.svelte';

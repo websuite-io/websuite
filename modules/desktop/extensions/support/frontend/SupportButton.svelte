@@ -2,8 +2,11 @@
   import { onMount } from 'svelte';
   import { Bug, ExternalLink, LifeBuoy, Pencil } from '@lucide/svelte';
   import { openBugReport } from '#core/platform/bugreport/bugReport.svelte.ts';
+  import { loadEdition, type EditionStatus } from '#core/api/edition.ts';
+  import { currentUser } from '#core/auth/auth.ts';
+  import InfoHint from '#design/InfoHint.svelte';
   import { t } from '#core/i18n/i18n.svelte.ts';
-  import * as Popover from '#core/design/ui/popover/index.ts';
+  import * as Popover from '#design/ui/popover/index.ts';
   import { hasContent, isExternal, loadFooter, type Footer } from './footer';
   import FooterDialog from './FooterDialog.svelte';
 
@@ -21,7 +24,13 @@
   let open = $state(false);
   let editing = $state(false);
 
+  // Business: der Support des Herstellers aus der Lizenz - nur fuer Administratoren, sie sprechen mit ihm.
+  let edition = $state<EditionStatus | null>(null);
+  const staff = $derived(Boolean($currentUser?.is_staff));
+  const vendor = $derived(edition?.edition === 'business' && edition.plan === 'support' ? edition.support : null);
+
   onMount(async () => {
+    if ($currentUser?.is_staff) loadEdition().then((e) => (edition = e)).catch(() => {});
     try {
       footer = await loadFooter();
     } catch (error) {
@@ -117,8 +126,34 @@
         </div>
       {/if}
 
+      {#if staff && vendor && (vendor.email || vendor.phone || vendor.reply)}
+        <div class="mt-2 border-t pt-2">
+          <p class="px-1 font-medium">{t('desktop.support.vendor')}</p>
+          <dl class="mt-1 space-y-1 px-1 text-xs">
+            {#if vendor.email}
+              <div class="flex gap-2">
+                <dt class="text-muted-foreground w-28 shrink-0">{t('desktop.support.field.email')}</dt>
+                <dd class="min-w-0 break-words"><a href="mailto:{vendor.email}" class="hover:underline">{vendor.email}</a></dd>
+              </div>
+            {/if}
+            {#if vendor.phone}
+              <div class="flex gap-2">
+                <dt class="text-muted-foreground w-28 shrink-0">{t('desktop.support.field.phone')}</dt>
+                <dd class="min-w-0 break-words">{vendor.phone}</dd>
+              </div>
+            {/if}
+            {#if vendor.reply}
+              <div class="flex gap-2">
+                <dt class="text-muted-foreground w-28 shrink-0">{t('desktop.support.vendor.reply')}</dt>
+                <dd class="min-w-0 break-words">{vendor.reply}</dd>
+              </div>
+            {/if}
+          </dl>
+        </div>
+      {/if}
+
       <!-- Fehler melden - der Dialog gehört dem Core (`platform/bugreport/`). -->
-      <div class="{hasContent(footer) ? 'mt-2 border-t pt-2' : ''}">
+      <div class="flex items-center gap-1 {hasContent(footer) || (staff && vendor) ? 'mt-2 border-t pt-2' : ''}">
         <button
           type="button"
           onclick={() => {
@@ -130,6 +165,10 @@
           <Bug class="size-4" />
           {t('bugreport.menu')}
         </button>
+        <!-- Neben dem Knopf, nicht darin - ein Tooltip-Knopf im Knopf waere ungueltig. -->
+        {#if staff && edition?.edition === 'business' && edition.plan === 'updates'}
+          <InfoHint text={t('desktop.support.vendor.onlySupport')} />
+        {/if}
       </div>
 
       {#if footer.can_edit}

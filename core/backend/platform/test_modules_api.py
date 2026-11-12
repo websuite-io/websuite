@@ -314,3 +314,55 @@ def test_nur_fuer_die_demo_aus_heisst_aus(user, mit_demo_erweiterung, settings, 
     settings.DEMO = True
     assert user.get("/api/db/user_settings").status_code == 200
     assert schedules.due(plan)
+
+
+@pytest.fixture
+def mit_vorab(settings, monkeypatch):
+    """`crm.neu` ist eine Vorab-Funktion (`"preview": true`), `crm.echt` nicht."""
+    from core.backend.registry import activation, state
+    from core.backend.registry.activation import ExtensionSpec
+
+    settings.PRODUCT = Product(
+        name="test",
+        modules=(ModuleSpec(name="crm", version="0.1.0", requires_core=">=0.1"),),
+        extensions=(
+            ExtensionSpec(module="crm", name="echt", version="0.1.0", requires_core=">=0.1"),
+            ExtensionSpec(module="crm", name="neu", version="0.1.0", requires_core=">=0.1", preview=True),
+        ),
+    )
+    monkeypatch.setattr(activation, "installed_extensions", lambda name: [
+        {"name": "echt", "id": "crm.echt", "version": "0.1.0", "label": "Echt", "preview": False},
+        {"name": "neu", "id": "crm.neu", "version": "0.1.0", "label": "Neu", "preview": True},
+    ] if name == "crm" else [])
+    business = {"an": False}
+    monkeypatch.setattr(state, "business_edition", lambda data_dir: business["an"])
+    return business
+
+
+def test_vorab_ohne_business_aus_und_unsichtbar(admin, mit_vorab, settings):
+    """Community: nicht in der Liste, nicht zu schalten - auch nicht über modules.json."""
+    from core.backend.registry.state import is_enabled
+
+    assert _erweiterungen(admin) == {"crm.echt": True}
+    assert not is_enabled("crm.neu") and is_enabled("crm.echt")
+    assert post(admin, "/api/modules/crm/extensions/neu/enable").status_code == 404
+    write_state(settings.DATA_DIR, ModuleState(("crm",), frozenset(), frozenset(), frozenset({"crm.neu"})))
+    assert not is_enabled("crm.neu")
+
+
+def test_vorab_mit_business_aus_bis_ein_administrator_sie_einschaltet(admin, mit_vorab, settings):
+    from core.backend.registry.state import is_enabled, read_state
+
+    mit_vorab["an"] = True
+    assert _erweiterungen(admin) == {"crm.echt": True, "crm.neu": False}
+    assert not is_enabled("crm.neu")
+    assert post(admin, "/api/modules/crm/extensions/neu/enable").status_code == 200
+    assert _erweiterungen(admin)["crm.neu"] is True and is_enabled("crm.neu")
+    assert read_state(settings.DATA_DIR).enabled == frozenset({"crm.neu"})
+    # Schluessel weg: wieder aus, die Wahl bleibt gemerkt.
+    mit_vorab["an"] = False
+    assert not is_enabled("crm.neu")
+    mit_vorab["an"] = True
+    assert is_enabled("crm.neu")
+    assert post(admin, "/api/modules/crm/extensions/neu/disable").status_code == 200
+    assert not is_enabled("crm.neu") and read_state(settings.DATA_DIR).enabled == frozenset()

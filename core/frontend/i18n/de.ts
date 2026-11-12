@@ -35,6 +35,7 @@ import * as customFields from './messages/customFields';
 import * as customTables from './messages/customTables';
 import * as terms from './messages/terms';
 import * as companies from './messages/companies';
+import * as editor from './messages/editor';
 
 export const de = {
   ...common.de,
@@ -66,7 +67,8 @@ export const de = {
   ...customFields.de,
   ...customTables.de,
   ...terms.de,
-  ...companies.de
+  ...companies.de,
+  ...editor.de
 };
 
 export type MessageKey = keyof typeof de;

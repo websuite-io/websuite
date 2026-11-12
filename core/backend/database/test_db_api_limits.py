@@ -39,6 +39,16 @@ def test_aendern_ohne_filter_wird_abgelehnt(client, signed_in):
     assert not ModuleSettings.objects.filter(values={"x": 1}).exists()
 
 
+@pytest.mark.parametrize("formen", ["q=x", "order=module.asc&limit=1&q=a"])
+def test_suche_und_form_sind_kein_filter(client, signed_in, formen):
+    """`q` sucht nur beim Lesen - Aendern und Loeschen wenden es nicht an und traefen sonst alle Zeilen."""
+    assert client.delete(f"/api/db/module_settings?{formen}").status_code == 400
+    antwort = client.patch(f"/api/db/module_settings?{formen}", data=json.dumps({"values": {"x": 1}}),
+                           content_type="application/json")
+    assert antwort.status_code == 400
+    assert ModuleSettings.objects.count() == 3 and not ModuleSettings.objects.filter(values={"x": 1}).exists()
+
+
 def test_mit_filter_geht_es_wie_bisher(client, signed_in):
     assert client.delete("/api/db/module_settings?module=eq.a").status_code == 200
     assert ModuleSettings.objects.count() == 2
@@ -71,3 +81,27 @@ def test_die_eine_zeile_je_konto_darf_ohne_filter_geaendert_werden(client, signe
     assert response.status_code == 200, response.content
     assert UserSettings.objects.get(user=signed_in).brightness == "dark"
 
+
+
+def test_aendern_und_loeschen_hoechstens_so_viele_zeilen(client, signed_in, monkeypatch):
+    """Auch mit Filter nicht beliebig viele auf einmal - ein falscher Filter (`id=neq.x`) traefe sonst alles."""
+    monkeypatch.setattr(db_api, "MAX_WRITE_ROWS", 2)
+    antwort = client.patch("/api/db/module_settings?module=neq.x", data=json.dumps({"values": {"x": 1}}),
+                           content_type="application/json")
+    assert antwort.status_code == 400 and "2" in antwort.json()["detail"]
+    assert client.delete("/api/db/module_settings?module=neq.x").status_code == 400
+    assert ModuleSettings.objects.count() == 3 and not ModuleSettings.objects.filter(values={"x": 1}).exists()
+    assert client.delete("/api/db/module_settings?module=in.(a,b)").status_code == 200
+
+
+def test_suche_nicht_in_versteckten_spalten(client, signed_in, monkeypatch):
+    """`q` sucht nur in Spalten, die das Konto sieht - sonst verriete die Trefferliste den versteckten Wert."""
+    from core.backend import registry
+    from core.backend.database.tables import Table
+
+    tables = dict(registry.TABLES)
+    tables["probe_geheim"] = Table(ModuleSettings, ("id", "user_id", "module", "values"), search=("module",),
+                                   read_rights={"module": "probe.geheim"})
+    monkeypatch.setattr(db_api, "TABLES", tables)
+    # Ohne das Recht: die Suche nach dem versteckten Wert trifft nichts.
+    assert client.get("/api/db/probe_geheim?q=a").json() == []

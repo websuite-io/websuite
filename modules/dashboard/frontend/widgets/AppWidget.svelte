@@ -8,7 +8,7 @@
   import { windowManager } from '#core/shell/windowManager.svelte.ts';
   import { systemApps, windowable } from '#core/shell/systemApps.svelte.ts';
   import { PackageX } from '@lucide/svelte';
-  import AppTile from '#core/design/AppTile.svelte';
+  import AppTile from '#design/AppTile.svelte';
   import { toneOfIndex } from '../lib/tone';
 
   let { config, size, editing }: WidgetProps<{ app?: string }> = $props();

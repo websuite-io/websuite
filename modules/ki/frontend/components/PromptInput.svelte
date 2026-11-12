@@ -1,8 +1,8 @@
 <script lang="ts">
   import { ArrowUp, Square } from '@lucide/svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Textarea } from '#core/design/ui/textarea/index.ts';
-  import Hint from '#core/design/Hint.svelte';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Textarea } from '#design/ui/textarea/index.ts';
+  import Hint from '#design/Hint.svelte';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { keyAction } from '../chatText';
 

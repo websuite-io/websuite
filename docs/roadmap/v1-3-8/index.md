@@ -13,7 +13,7 @@ Der Core kennt dabei kein Modul: Jeder Baustein ist eine Stelle, an der sich ein
 | Punkt | Für | Aufwand | Status |
 |---|---|---|---|
 | [Reife-Prüfung je Modul](#reife-prüfung-je-modul) | alle | ½ Tag | ✅ |
-| [Reife-Prüfung: Platzhalter mit Anführungszeichen](#reife-prüfung-platzhalter-mit-anführungszeichen) | alle | Stunden | ○ |
+| [Reife-Prüfung: Platzhalter mit Anführungszeichen](#reife-prüfung-platzhalter-mit-anführungszeichen) | alle | Stunden | ✅ |
 | [Sprachen vollständig prüfen](#sprachen-vollständig-prüfen) | alle | ½ Tag | ✅ |
 | [Barrierefreiheit prüfen](#barrierefreiheit-prüfen) | alle | 1½ Tage | ✅ |
 | [Leistung mit großen Daten](#leistung-mit-großen-daten) | alle, [Demo](../../module/demo/roadmap/v1-0/index.md) | 1 Tag | ✅ |
@@ -24,13 +24,14 @@ Der Core kennt dabei kein Modul: Jeder Baustein ist eine Stelle, an der sich ein
 | [Teilen mit Gruppen](#teilen-mit-gruppen) | Skript, [KPI](../../module/kpi/roadmap/v1-0/index.md), [Dashboard](../../module/dashboard/roadmap/v1-0/index.md) | 1½ Tage | ✅ |
 | [Meldungen an Konten](#meldungen-an-konten) | Skript (Erinnerung), später alle | ½ Tag | ✅ |
 | [Zweiter Faktor für Portal-Konten](#zweiter-faktor-für-portal-konten) | [Kunden-Portal](../../module/kunden-portal/roadmap/v1-0/index.md) | 1½ Tage | ✅ |
-| [Dienstkonten](#dienstkonten) | Automationen | 1 Tag | ○ |
-| [Aufbewahrungsfristen](#aufbewahrungsfristen) | [KI](../../module/ki/roadmap/v1-0/index.md), Ticket, Automationen | 1 Tag | ○ |
+| [Dienstkonten](#dienstkonten) | Automationen | 1 Tag | ✅ |
+| [Aufbewahrungsfristen](#aufbewahrungsfristen) | [KI](../../module/ki/roadmap/v1-0/index.md), Ticket, Automationen | 1 Tag | ✅ |
 | [Hilfe-Verweis je Modul](#hilfe-verweis-je-modul) | [Doku](../../module/doku/roadmap/v1-0/index.md), alle | ½ Tag | ✅ |
+| [Onboarding je Modul](onboarding.md): Checkliste nach Rechten, Üben ohne Speichern, Lektionen aus Learn, neu starten in den Einstellungen | alle, [Learn](../../module/learn/roadmap/index.md) | 5 Tage | 🚧 Gerüst, Übungsmodus, CRM ✅ |
 | [Seiten, die nie eingebettet werden](#seiten-die-nie-eingebettet-werden) | [Kunden-Portal](../../module/kunden-portal/roadmap/v1-0/index.md) (aus [1.3.5](../v1-3-5/index.md#sicherheits-review-vom-27102026)) | 1 Tag | ✅ |
-| [Nummern eigener Tabellen je Unternehmen](#nummern-eigener-tabellen-je-unternehmen) | eigene Tabellen (aus [1.3.5, Stufe 6](../v1-3-5/index.md#stufe-6-nummern-einstellungen-kennzahlen-je-unternehmen)) | ½ Tag | ○ |
+| [Nummern eigener Tabellen je Unternehmen](#nummern-eigener-tabellen-je-unternehmen) | eigene Tabellen (aus [1.3.5, Stufe 6](../v1-3-5/index.md#stufe-6-nummern-einstellungen-kennzahlen-je-unternehmen)) | ½ Tag | ✅ |
 | [Große Dateien hochladen](#große-dateien-hochladen) | [CRM 0.7, Gespräche](../../module/crm/roadmap/v0-7/gespraeche.md), [Kunden-Portal 1.0](../../module/kunden-portal/roadmap/v1-0/index.md) | ½ Tag | ✅ |
-| [Anhänge als Baustein](#anhänge-als-baustein) | [Mail](../../module/mail/roadmap/v0-2/index.md), Ticket, Kunden-Portal, Gespräche | ½ Tag | ○ |
+| [Anhänge als Baustein](#anhänge-als-baustein) | [Mail](../../module/mail/roadmap/v0-2/index.md), Ticket, Kunden-Portal, Gespräche | ½ Tag | ✅ |
 | [Fenster ersetzen und abgreifen](#fenster-ersetzen-und-abgreifen) | [Desktop 0.4](../../module/desktop/roadmap/v0-4/index.md) | Stunden | ✅ |
 | [Seiten von Erweiterungen an einem Datensatz](#seiten-von-erweiterungen-an-einem-datensatz) | [Skript 0.13](../../module/skript/roadmap/v0-13/index.md) (`scripts.video`) | Stunden | ✅ |
 | [Erweiterungen anderer Module im Portal](#erweiterungen-anderer-module-im-portal) | [Ticket 0.7](../../module/tickets/roadmap/v0-7/index.md) (`tickets.zufriedenheit`) | Stunden | ✅ |
@@ -39,14 +40,14 @@ Der Core kennt dabei kein Modul: Jeder Baustein ist eine Stelle, an der sich ein
 | [Sicherheits-Review vom 30.10.2026](#sicherheits-review-vom-30102026) | [KPI](../../module/kpi/roadmap/v1-0/index.md), [Ticket](../../module/tickets/roadmap/v1-0/index.md), [Kampagnen](../../module/kampagnen/index.md) | Stunden | ✅ |
 | [Suche nur aus der Sitzung](#suche-über-alle-module) | [Mail 0.2](../../module/mail/roadmap/v0-2/index.md) | Stunden | ✅ |
 | [Leserecht auf jedem Weg zu den Zeilen](#leserecht-auf-jedem-weg-zu-den-zeilen) | Suche, MCP, alle Module mit Leserechten | Stunden | ✅ |
-| [Gemeinsame Bremsen, Ziel einer Verbindung](#sicherheits-review-vom-30102026) | [KI 1.0](../../module/ki/roadmap/v1-0/index.md), [Mail 0.2](../../module/mail/roadmap/v0-2/index.md), [Kunden-Portal 1.0](../../module/kunden-portal/roadmap/v1-0/index.md) | ½ Tag | ○ |
+| [Gemeinsame Bremsen, Ziel einer Verbindung](#sicherheits-review-vom-30102026) | [KI 1.0](../../module/ki/roadmap/v1-0/index.md), [Mail 0.2](../../module/mail/roadmap/v0-2/index.md), [Kunden-Portal 1.0](../../module/kunden-portal/roadmap/v1-0/index.md) | ½ Tag | ✅ |
 | [Erweiterungen nur in der Demo](#erweiterungen-nur-in-der-demo) | [Dashboard 1.0](../../module/dashboard/roadmap/v1-0/index.md#noch-offen) (`dashboard.beispiele`) | Stunden | ✅ |
 | [Filter aus einem Link, Karten nach der Richtlinie](#filter-aus-einem-link-karten-nach-der-richtlinie) | [Ticket 1.0](../../module/tickets/roadmap/v1-0/index.md#alle-tickets-einer-organisation), [CRM 0.9](../../module/crm/roadmap/v0-9/index.md#karten-an-der-organisation) | Stunden | ✅ |
 | [Aufräumen, auch wenn eine Erweiterung aus ist](#aufräumen-auch-wenn-eine-erweiterung-aus-ist) | [Projekt](../../module/projekte/roadmap/v1-0/index.md) (`projekte.bausteine`), [CRM](../../module/crm/roadmap/v1-0/index.md) (`crm.gespraeche`) | Stunden | ✅ |
 | [Nummern lesbar zeigen](#nummern-lesbar-zeigen) | [CRM](../../module/crm/roadmap/v0-7/nummern.md), [Ticket](../../module/tickets/index.md), [Projekt](../../module/projekte/index.md), [Leistungen](../../module/leistungen/index.md), [Kunden-Portal](../../module/kunden-portal/index.md) | Stunden | ✅ |
 | [Menü je Eintrag der Seitenleiste](#menü-je-eintrag-der-seitenleiste) | [Projekt](../../module/projekte/roadmap/v1-0/bausteine.md#seitenleiste-der-bereiche) (`projekte.bausteine`), später [Skript](../../module/skript/roadmap/v1-0/index.md) | Stunden | ✅ |
 | [Kontrast der Knöpfe beim Darüberfahren](#kontrast-der-knöpfe-beim-darüberfahren) | alle (aus [Kunden-Portal, Bausteine](../../module/projekte/roadmap/v1-0/bausteine.md)) | Stunden | ✅ |
-| [Dienste mit langer Laufzeit, Python-Pakete der Module](#dienste-mit-langer-laufzeit-python-pakete-der-module) | [Mail 0.2](../../module/mail/roadmap/v0-2/index.md#neue-post-sofort-idle) (IMAP `IDLE`, `nh3`) | 1 Tag | ○ |
+| [Dienste mit langer Laufzeit, Python-Pakete der Module](#dienste-mit-langer-laufzeit-python-pakete-der-module) | [Mail 0.2](../../module/mail/roadmap/v0-2/index.md#neue-post-sofort-idle) (IMAP `IDLE`, `nh3`) | 1 Tag | ✅ |
 
 **Fertig, wenn** jedes Modul seine 1.0 ohne eigenen Import, eigenen Verlauf, eigene Suche oder
 eigene Prüfungen erreichen kann.
@@ -75,6 +76,9 @@ und Leerraum ein. Ein Test, der die Adresse als `f"…/{vorlage['id']}/…"` sch
 Test des Endpunkts; die Tests mussten die Kennung erst in eine Variable legen (gefunden 30.10.2026 beim
 Abarbeiten der Reife-Tabelle). **Umsetzung:** Platzhalter in `{…}` eines f-Strings bzw. `${…}` als Ganzes
 erkennen, mit Fall in `reife.test.ts`. **Fertig, wenn** beide Schreibweisen als getestet zählen.
+
+Erledigt (7.11.2026): `endpointPattern` nimmt `{…}` und `${…}` als Ganzes; Fälle mit `vorlage['id']` und
+`row["id"]` in `reife.test.ts`.
 
 ## Sprachen vollständig prüfen
 
@@ -305,12 +309,34 @@ Konten ohne Menschen, mit festen Rechten, nur mit API-Schlüssel, sichtbar unter
 Konten; heikle Wege bleiben ihnen verschlossen wie jedem API-Schlüssel. **Fertig, wenn** die
 Automationen mit einem Dienstkonto laufen, das nur die Rechte seiner Vorlagen hat.
 
+Gebaut (7.11.2026): `ServiceAccount` (Core) – unter Einstellungen → Organisation → Konten „Dienstkonto anlegen“
+(Name `dienst-<name>`), Abzeichen „Dienstkonto“, Rechte und Gruppen wie jedes Konto, „Schlüssel“ (anlegen – das
+Geheimnis nur einmal –, ansehen, widerrufen), „Abschalten“ (Konto aus, alle Schlüssel widerrufen). Nur ein
+Administrator, frisch angemeldet, nur in der Sitzung (`/api/groups` in `SESSION_ONLY`); Schlüssel nur für
+Dienstkonten, nie für Menschen. Ein Dienstkonto meldet sich nie im Browser an (Passwort, Link, Code, OIDC), hat
+kein Passwort, ist nie Administrator, bekommt beim Anlegen „Daten exportieren“ (ohne gilt kein Schlüssel), sieht
+alle Unternehmen und fehlt in jeder Auswahl von Menschen (`team_members`) und im Fortschritt im Team. Tests:
+`test_service_accounts.py`.
+
+Erledigt (7.11.2026): Die Automationen (n8n, Activepieces) stellen ihren Schlüssel für das Dienstkonto
+„Automationen“ aus (`service_accounts.ensure`), nicht mehr für den Administrator, der einspielt. Es kommt in
+die Gruppen der Module, die die Vorlage braucht (`needs`, `grant_module_access`); nur für Administratoren
+freigegebene Module bleiben ihm zu. Schaltet man es ab, gelten die Schlüssel aller Programme nicht mehr. Schon
+eingespielte Automationen behalten ihren alten Schlüssel, bis man sie aktualisiert oder neu einspielt.
+
 ## Aufbewahrungsfristen
 
 **Heute:** Daten bleiben, bis jemand sie löscht. **Umsetzung:** ein Modul meldet Tabellen mit
 Frist an (`register_retention`), ein Zeitplan löscht, was älter ist; die Frist ist in den
 Einstellungen sichtbar. **Fertig, wenn** Unterhaltungen der KI und Läufe der Automationen nach
 ihrer Frist verschwinden und das im Protokoll steht.
+
+Erledigt (7.11.2026): `register_retention(name, model=, field=, days=, label=, module=)`; der Zeitplan
+`core.retention` löscht täglich endgültig, was älter ist, und schreibt je Tabelle `core.retention.deleted` in den
+Ereignisspeicher. Einstellungen → Daten → Aufbewahrung (Administrator, frisch angemeldet, nur Sitzung): Frist je
+Tabelle, 0 = nie (`DATA_DIR/retention.json`). Angemeldet: Unterhaltungen der KI (180 Tage nach der letzten
+Nachricht), fertige Läufe der eigenen Regeln (90 Tage). Tests: `test_retention.py`. Tickets haben noch keine
+Frist – ihre Daten sind Geschäftsdaten; das entscheidet das Modul.
 
 ## Hilfe-Verweis je Modul
 
@@ -357,6 +383,11 @@ die Nummer“ (`Company.number_prefix`) ein Zähler je Tabelle und Unternehmen u
 der Kennung (`OM-FZ7`); `update_display_ids` lässt es stehen. **Fertig, wenn** die Nummern einer
 Tabelle je Unternehmen nicht verraten, wie viele Zeilen ein anderes anlegt.
 
+Erledigt (7.11.2026): `CustomTableCounter` (Tabelle, Unternehmen) – eine Tabelle „je Unternehmen“ zählt für ein
+Unternehmen mit „Kurzzeichen vor die Nummer“ in eigenem Kreis (`OM-FZ7`), die übrigen gemeinsam weiter. Eindeutig
+ist die Nummer jetzt je Tabelle und Unternehmen. `update_display_ids` lässt das Kurzzeichen stehen; das
+Einspielen einer Sicherung setzt den Kreis des Unternehmens weiter. Tests: `test_companies_stufe6.py`.
+
 ## Große Dateien hochladen
 
 Für die Aufnahmen der [Gespräche](../../module/crm/roadmap/v0-7/gespraeche.md) (bis 2 GB je Datei).
@@ -401,6 +432,10 @@ in `tickets/attachments.py`, `mail/files.py`, den Dokumenten des Kunden-Portals 
 **Umsetzung:** `core/backend/platform/files.py` mit `detect(head)`, `safe_name(name)` und
 `serve(file, name, content_type, download=…)`; die Module nehmen ihn und behalten nur, wer was sehen
 darf. **Fertig, wenn** es die Erkennung und die Köpfe einmal gibt und ein Test des Core sie prüft.
+
+Erledigt (7.11.2026): `core/backend/platform/files.py` mit `detect`, `safe_name`, `serve` (ein Typ, der nicht aus
+`detect` kommt, wird immer Download); Tickets, Mail und Projekte nehmen ihn (Test: `test_files.py`). Die Gespräche
+behalten ihre eigene Erkennung (Audio, Text, Word) – sie liefern schon mit denselben Köpfen aus.
 
 ## Fenster ersetzen und abgreifen
 
@@ -544,6 +579,13 @@ gebaut wird (offen):
 - **Ziel einer Verbindung ändern:** wer Adresse oder „private Adressen erlauben“ einer Verbindung ändert,
   gibt das Geheimnis neu ein ([Mail](../../module/mail/roadmap/v0-2/index.md)).
 
+✅ **Erledigt (7.11.2026):** Der Zwischenspeicher liegt in der Datenbank (`CACHES` → `core_cache`, Tabelle per
+Migration `0034_cache_table`) – jede Bremse und jeder Zähler im Cache (KI, Kunden-Portal, Skript-Coach, KPI, KI in
+Tickets) gilt jetzt für alle Arbeitsprozesse; in den Tests bleibt der Speicher-Cache (ein Prozess). Ändert man
+Adresse, Host, Port, Verschlüsselung oder „private Adressen erlauben“ einer Verbindung mit gespeichertem
+Geheimnis, verlangt der Server das Geheimnis neu (`connections_api._target`). Tests: `test_cache.py`,
+`test_connections.py`.
+
 ## Erweiterungen nur in der Demo
 
 Für [Dashboard 1.0](../../module/dashboard/roadmap/v1-0/index.md#noch-offen): die Beispiel-Widgets
@@ -615,12 +657,12 @@ Erweiterungen](../../konzept/erweiterungen.md#aufräumen-auch-wenn-sie-aus-ist) 
 
 ## Nummern lesbar zeigen
 
-**Heute:** Nummern nach dem [ID-Schema](../../module/crm/roadmap/v0-7/nummern.md) wie `O13398P1002PR8T3`
+**Heute:** Nummern nach dem [ID-Schema](../../module/crm/roadmap/v0-7/nummern.md) wie `O20417P1202PR8T3`
 stehen als ein langes Wort vorn im Titel jedes Tickets und Projekts und als erste Spalte der Listen -
 man versteht sie nicht und sieht den Namen erst dahinter.
 
 ✅ **Erledigt:** 30.10.2026 — Angezeigt wird eine Nummer mit Strichen zwischen den Gliedern
-(`O13398-P1002-PR8-T3`), dezent und nie im Titel; gespeichert, verlinkt, exportiert, gemailt und
+(`O20417-P1202-PR8-T3`), dezent und nie im Titel; gespeichert, verlinkt, exportiert, gemailt und
 kopiert wird weiter die Form ohne Striche. Regel und Bausteine in der
 [Designrichtlinie](../../frontend/designrichtlinie.md#nummern):
 
@@ -703,4 +745,11 @@ Für [Mail 0.2](../../module/mail/roadmap/v0-2/index.md#neue-post-sofort-idle) (
 - **Python-Pakete:** Module haben `npm_dependencies`, aber keine Python-Pakete - `nh3` (HTML-Ansicht von
   Mail) steht darum in `core/backend/requirements.txt`. Vorschlag: `python_dependencies` in `module.json`,
   geprüft wie die npm-Pakete; Mail läuft ohne `nh3` weiter (nur Text).
+
+Erledigt (8.11.2026): `register_service(name, run, module=…)`; betreut vom Prozess der Zeitpläne statt einer
+eigenen Einheit (dieselbe Härtung, derselbe Neustart, im Container derselbe Dienst) – jeder Dienst in einem Faden,
+an und aus mit dem Modul, Neustart mit wachsender Pause, Stand in `DATA_DIR/services.json`, sauberes Ende bei
+SIGTERM ([Zeitpläne](../../backend/zeitplaene.md#dienste-mit-langer-laufzeit-core-138)). `python_dependencies` in
+`module.json`, geprüft beim Installieren (`missing_python`) und von einem Test gegen `requirements.txt`; Mail nennt
+`nh3`. Tests: `test_services.py`. Offen für Mail 0.2: der Dienst `mail.idle` selbst.
 

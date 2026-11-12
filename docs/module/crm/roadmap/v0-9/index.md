@@ -86,20 +86,20 @@ heutigen Entwicklungsdatenbank. Nur Zahlen, keine Namen.
 
 | | Vor dem Umbau: vorher | nachher | Entwicklung: vorher | nachher |
 |---|---|---|---|---|
-| Organisationen | 3307 | 3307 | 3307 | 3307 |
-| Leads | 3421 | — | 3421 | — |
+| Organisationen | 2480 | 2480 | 2480 | 2480 |
+| Leads | 2590 | — | 2590 | — |
 | Leads ohne Organisation | 0 | — | 0 | — |
-| Organisationen mit mehreren Leads | 107 | — | 107 | — |
-| `LeadAlias` (Lead-Kennung → Organisation, alle richtig) | — | 3421 | 3421 | 3421 |
-| Status Lead / Unqualifiziert / Kunde | an Leads 3011 / 385 / 13 | 2922 / 361 / 13 | 2922 / 361 / 13 | 2922 / 361 / 13 |
+| Organisationen mit mehreren Leads | 84 | — | 84 | — |
+| `LeadAlias` (Lead-Kennung → Organisation, alle richtig) | — | 2590 | 2590 | 2590 |
+| Status Lead / Unqualifiziert / Kunde | an Leads 2310 / 262 / 11 | 2236 / 245 / 11 | 2236 / 245 / 11 | 2236 / 245 / 11 |
 | Status Quali-Call / Mehrwert / Closing / Closing FollowUP / Partner / Doppelt | an Leads 4 / 3 / 2 / 1 / 1 / 1 | 4 / 3 / 2 / 0 / 1 / 1 | 4 / 3 / 2 / 0 / 1 / 1 | 4 / 3 / 2 / 0 / 1 / 1 |
 | Organisationen, deren Status von ihren Leads abweicht | — | — | 0 | — |
-| NocoDB-Zeilen an Organisationen | an Leads 3414 | 3414 (an 3302) | 3414 | 3414 |
-| Notizen und Titel der Leads wiedergefunden | 3242 Texte | 3242 (3222 Kontakte, 19 Organisationen), 0 fehlen | 3242 | 3242, 0 fehlen |
-| Kontakte | 3390 | 3390 | 3390 | 3390 |
-| Chronik-Einträge | 59 | 59 | 59 | 59 |
+| NocoDB-Zeilen an Organisationen | an Leads 2583 | 2583 (an 2475) | 2583 | 2583 |
+| Notizen und Titel der Leads wiedergefunden | 2410 Texte | 2410 (2392 Kontakte, 17 Organisationen), 0 fehlen | 2410 | 2410, 0 fehlen |
+| Kontakte | 2561 | 2561 | 2561 | 2561 |
+| Chronik-Einträge | 47 | 47 | 47 | 47 |
 | davon mit Lead | 18 | — (an der Organisation) | 18 | — |
-| Gespiegelte NocoDB-Datensätze / Verknüpfungen | 179 / 43 | 179 / 43 | 179 / 43 | 179 / 43 |
+| Gespiegelte NocoDB-Datensätze / Verknüpfungen | 142 / 43 | 142 / 43 | 142 / 43 | 142 / 43 |
 | Kampagnen-Herkunft / Umami-Wege / Frappe-Verweise | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
 | Ereignisse `crm.*` im Ereignisspeicher | 28 | 28 | 43 | 43 |
 

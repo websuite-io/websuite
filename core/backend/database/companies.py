@@ -143,6 +143,12 @@ def _is_portal(user) -> bool:
     return cached
 
 
+def _is_service(user) -> bool:
+    from core.backend.platform.models import is_service_account
+
+    return is_service_account(user)
+
+
 def member_ids(user) -> list[str]:
     """
     Die Unternehmen dieses Kontos, als Text, in ihrer Reihenfolge. Administratoren: alle. Gemerkt am
@@ -163,7 +169,8 @@ def member_ids(user) -> list[str]:
 
         account = portal_account(user)
         ids = [str(account.company_id)] if account is not None and account.company_id else []
-    elif getattr(user, "is_staff", False):
+    elif getattr(user, "is_staff", False) or _is_service(user):
+        # Dienstkonten: alle Unternehmen - eingeschraenkt wird ueber Gruppen und Rechte (Core 1.3.8).
         ids = [str(pk) for pk in Company.objects.values_list("pk", flat=True)]
         if not ids:
             ids = [str(first_company().pk)]
@@ -204,8 +211,9 @@ def team_members(company_ids):
             groups = {g for c in found for g in (c.groups or [])}
             if groups:
                 condition |= Q(groups__name__in=groups)
+    # Dienstkonten (Core 1.3.8) sind keine Menschen - ihnen teilt niemand etwas zu.
     return (get_user_model().objects.filter(is_active=True).filter(condition)
-            .exclude(portal_account__isnull=False).distinct())
+            .exclude(portal_account__isnull=False).exclude(service_account__isnull=False).distinct())
 
 
 def team_members_for(user):

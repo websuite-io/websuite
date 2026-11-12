@@ -7,8 +7,8 @@
   (`src/routes/+error.svelte`, etwa für eine Adresse, die es nicht gibt).
 -->
 <script lang="ts">
-  import { Alert, AlertDescription, AlertTitle } from '#core/design/ui/alert/index.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
+  import { Alert, AlertDescription, AlertTitle } from '#design/ui/alert/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
   import { TriangleAlert } from '@lucide/svelte';
   import { t } from '#core/i18n/i18n.svelte.ts';
 

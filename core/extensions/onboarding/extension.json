@@ -1,0 +1,15 @@
+{
+  "name": "onboarding",
+  "module": "core",
+  "label": "Onboarding",
+  "label_en": "Onboarding",
+  "version": "1.3.2",
+  "requires_core": ">=1.3,<2.0",
+  "summary": "Erste Schritte je Modul als Checkliste – nach den Rechten jedes Benutzers, mit Übungsmodus",
+  "summary_en": "First steps per module as a checklist – by each user's rights, with practice mode",
+  "description": "Jedes Modul nennt seine ersten Schritte; jeder sieht nur, was er mit seinen Rechten tun darf. Einen Schritt kann man echt tun oder üben – dann wird nichts gespeichert und nichts geht nach außen. Neu starten unter Einstellungen → Mein Konto. Aus: keine Checklisten, kein Fortschritt; Module laufen wie sonst.",
+  "description_en": "Each module names its first steps; everyone sees only what their rights allow. A step can be done for real or practised – then nothing is saved and nothing leaves the server. Restart under Settings → My account. Off: no checklists, no progress; modules work as usual.",
+  "icon": "ListChecks",
+  "category": "Arbeitsplatz",
+  "author": "OpenMoto"
+}

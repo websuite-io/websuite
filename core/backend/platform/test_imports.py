@@ -330,3 +330,22 @@ def test_demo_konten_kleinere_dateien_und_bremse(client, anna, ziel, monkeypatch
     for _ in range(imports.DEMO_RUN_LIMIT - 1):  # einer ist schon gezaehlt
         assert client.post("/api/imports/core.probe/run", {"file": _datei(), "mapping": mapping}).status_code == 200
     assert client.post("/api/imports/core.probe/run", {"file": _datei(), "mapping": mapping}).status_code == 429
+
+
+def test_felder_mit_eigenem_recht_nur_mit_dem_recht(client, anna, ziel, monkeypatch):
+    """Wie `/api/db`: ein Feld, das das Konto weder sehen noch setzen darf, laesst sich im Import nicht zuordnen."""
+    import dataclasses
+
+    from core.backend.database import db_api
+
+    tables = dict(registry.TABLES)
+    tables["user_settings"] = dataclasses.replace(registry.TABLES["user_settings"],
+                                                  write_rights={"email": "probe.mail"})
+    monkeypatch.setattr(registry, "TABLES", tables)
+    monkeypatch.setattr(db_api, "TABLES", tables)
+    body = client.post("/api/imports/core.probe/analyze", {"file": _datei()}).json()
+    assert [f["key"] for f in body["fields"]] == ["name"]
+    mapping = json.dumps({"0": "name", "1": "email"})
+    antwort = client.post("/api/imports/core.probe/run", {"file": _datei(), "mapping": mapping})
+    assert antwort.status_code == 400
+    assert ziel == []

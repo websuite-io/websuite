@@ -1,6 +1,6 @@
 <!-- Wie viele Anliegen Neues haben - neben der Überschrift. Ohne Ungelesene nichts. -->
 <script lang="ts">
-  import Hint from '#core/design/Hint.svelte';
+  import Hint from '#design/Hint.svelte';
   import { t } from '#core/i18n/i18n.svelte.ts';
 
   let { count }: { count: number } = $props();

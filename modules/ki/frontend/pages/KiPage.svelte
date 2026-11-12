@@ -5,14 +5,14 @@
   import { Check, Pencil, Trash2, X } from '@lucide/svelte';
   import { toast } from 'svelte-sonner';
   import { requireUser } from '#core/auth/auth.ts';
-  import PageShell from '#core/shell/PageShell.svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
-  import * as Select from '#core/design/ui/select/index.ts';
-  import Hint from '#core/design/Hint.svelte';
+  import PageShell from '#design/PageShell.svelte';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
+  import * as Select from '#design/ui/select/index.ts';
+  import Hint from '#design/Hint.svelte';
   import { confirmAction } from '#core/shell/confirmDialog.svelte.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
-  import { changeConversation, deleteConversation, loadModels } from '../api';
+  import { changeConversation, deleteConversation, loadModels, type Agent } from '../api';
   import { kiState } from '../session.svelte';
   import ChatPanel from '../components/ChatPanel.svelte';
 
@@ -24,6 +24,7 @@
 
   const session = kiState.large;
   let models = $state<string[]>([]);
+  let agents = $state<Agent[]>([]);
   let defaultModel = $state('');
   let editing = $state(false);
   let draft = $state('');
@@ -35,6 +36,7 @@
     try {
       const found = await loadModels();
       models = found.models;
+      agents = found.agents ?? [];
       defaultModel = found.default;
     } catch (error) {
       toast.error(t('ki.models.failed'), { description: (error as Error).message });
@@ -61,6 +63,8 @@
   };
 
   const shownModel = $derived(session.model || defaultModel);
+  // Ein Agent heißt im Menü mit seinem Namen und antwortet ohne Werkzeuge der WebSuite (KI 1.1).
+  const shownAgent = $derived(agents.find((agent) => agent.id === shownModel));
 
   async function rename() {
     const title = draft.trim();
@@ -132,15 +136,32 @@
         {:else}
           <h2 class="min-w-0 basis-full truncate text-lg font-semibold tracking-tight sm:flex-1 sm:basis-0">{session.title || t('ki.newTitle')}</h2>
         {/if}
-        {#if models.length}
+        {#if models.length || agents.length}
           <Select.Root type="single" value={shownModel} onValueChange={(value) => value && void choose(value)}>
             <Select.Trigger class="min-w-0 flex-1 sm:w-56 sm:flex-none" aria-label={t('ki.models.label')} disabled={session.busy}>
-              <span class="truncate">{shownModel || t('ki.models.label')}</span>
+              <span class="truncate">{shownAgent?.label || shownModel || t('ki.models.label')}</span>
             </Select.Trigger>
             <Select.Content>
-              {#each models as model (model)}
-                <Select.Item value={model}>{model}</Select.Item>
-              {/each}
+              {#if agents.length}
+                {#if models.length}
+                  <Select.Group>
+                    <Select.GroupHeading>{t('ki.models.group')}</Select.GroupHeading>
+                    {#each models as model (model)}
+                      <Select.Item value={model}>{model}</Select.Item>
+                    {/each}
+                  </Select.Group>
+                {/if}
+                <Select.Group>
+                  <Select.GroupHeading>{t('ki.agents.group')}</Select.GroupHeading>
+                  {#each agents as agent (agent.id)}
+                    <Select.Item value={agent.id} label={agent.label}>{agent.label}</Select.Item>
+                  {/each}
+                </Select.Group>
+              {:else}
+                {#each models as model (model)}
+                  <Select.Item value={model}>{model}</Select.Item>
+                {/each}
+              {/if}
             </Select.Content>
           </Select.Root>
         {/if}
@@ -168,7 +189,7 @@
         {/if}
       </div>
       <div class="min-h-0 flex-1">
-        <ChatPanel {session} autofocus tools />
+        <ChatPanel {session} autofocus tools={!shownAgent} />
       </div>
     </div>
   {/if}

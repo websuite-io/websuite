@@ -7,11 +7,11 @@
 </script>
 
 <script lang="ts">
-  import * as Sheet from '#core/design/ui/sheet/index.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
-  import { Textarea } from '#core/design/ui/textarea/index.ts';
+  import * as Sheet from '#design/ui/sheet/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
+  import { Textarea } from '#design/ui/textarea/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import CustomFields from '#core/design/custom-fields/CustomFields.svelte';
   import CompanyField from '#core/shell/CompanyField.svelte';

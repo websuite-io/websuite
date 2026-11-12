@@ -22,7 +22,9 @@ import {
 import type { SideGroup } from './sideList';
 import { addMessages, addOverrides, t } from '#core/i18n/i18n.svelte.ts';
 import { collectWidgetMoves, collectWidgets, type RegisteredWidget, type WidgetMove } from './widgets';
+import { collectBlocks, type RegisteredBlock } from '../editor/blocks.ts';
 import { collectSetupSteps, type RegisteredSetupStep } from './setupSteps';
+import { collectOnboardingSteps, type RegisteredOnboardingStep } from './onboarding';
 import { collectWindows, type RegisteredWindow } from './windows';
 import { collectStoreSources, type RegisteredStoreSource } from './store';
 
@@ -105,6 +107,11 @@ function createRegistry() {
       return collectWidgets(sortModules(entries.filter(sichtbar)));
     },
 
+    /** Die Blöcke des Blockeditors: die des Core und die der eingeschalteten Module. */
+    get blocks(): RegisteredBlock[] {
+      return collectBlocks(sortModules(entries.filter(sichtbar)));
+    },
+
     /** Die Umzüge alter Widgets der eingeschalteten Module. */
     get widgetMoves(): WidgetMove[] {
       return collectWidgetMoves(sortModules(entries.filter(sichtbar)));
@@ -113,6 +120,11 @@ function createRegistry() {
     /** Die Schritte der eingeschalteten Module für die Einrichtung. */
     get setupSteps(): RegisteredSetupStep[] {
       return collectSetupSteps(sortModules(entries.filter(sichtbar)));
+    },
+
+    /** Die Schritte des Onboardings aller eingeschalteten Module und Erweiterungen. */
+    get onboardingSteps(): RegisteredOnboardingStep[] {
+      return collectOnboardingSteps(sortModules(entries.filter(sichtbar)));
     },
 
     /** Die Store-Quellen aller eingeschalteten Module und Erweiterungen. */

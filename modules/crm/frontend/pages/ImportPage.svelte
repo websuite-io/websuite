@@ -1,11 +1,11 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { requireUser } from '#core/auth/auth.ts';
-  import PageShell from '#core/shell/PageShell.svelte';
-  import InfoHint from '#core/design/InfoHint.svelte';
+  import PageShell from '#design/PageShell.svelte';
+  import InfoHint from '#design/InfoHint.svelte';
   import ImportWizard from '#core/design/import/ImportWizard.svelte';
   import { t } from '#core/i18n/i18n.svelte.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
   import type { ImportReport } from '#core/api/imports.ts';
 
   /**

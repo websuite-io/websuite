@@ -7,6 +7,8 @@ die echte Datei unter `core/data/` - und ein Entwickler, der lokal das CRM
 abgeschaltet hat, saehe die CRM-Tests scheitern.
 """
 
+from pathlib import Path
+
 import pytest
 
 # Fremdcode im Modul (`modules/<name>/server/`) laeuft nicht in modulstack.app,
@@ -20,14 +22,22 @@ def pytest_addoption(parser):
                      help="Auch die Tests gegen einen echten Mailserver (GreenMail im Container, braucht Docker).")
 
 
+#: Gibt es WebSuite? In der veroeffentlichten Kopie des Core (`websuite-io/modulstack`) nicht - dort fehlen auch ihre Module.
+WEBSUITE = (Path(__file__).parent / "products" / "websuite" / "product.json").exists()
+
+
 def pytest_collection_modifyitems(config, items):
-    """Tests mit `@pytest.mark.mailserver` starten einen Container - nur mit `--mailserver`."""
-    if config.getoption("--mailserver"):
-        return
-    skip = pytest.mark.skip(reason="braucht --mailserver (npm run test:mail)")
+    """
+    Tests mit `@pytest.mark.mailserver` starten einen Container - nur mit `--mailserver`. Tests mit
+    `@pytest.mark.websuite` brauchen WebSuite und ihre Module - ohne sie (Kopie des Core) uebersprungen.
+    """
+    mail = None if config.getoption("--mailserver") else pytest.mark.skip(reason="braucht --mailserver (npm run test:mail)")
+    websuite = None if WEBSUITE else pytest.mark.skip(reason="braucht WebSuite und ihre Module")
     for item in items:
-        if "mailserver" in item.keywords:
-            item.add_marker(skip)
+        if mail and "mailserver" in item.keywords:
+            item.add_marker(mail)
+        if websuite and "websuite" in item.keywords:
+            item.add_marker(websuite)
 
 
 @pytest.fixture(autouse=True)

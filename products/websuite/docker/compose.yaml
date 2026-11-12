@@ -48,9 +48,13 @@ x-websuite: &websuite
     WEBSUITE_PORT: ${WEBSUITE_PORT:-8090}
     # Weitere Namen, unter denen die App antworten darf (Komma).
     WEBSUITE_ALLOWED_HOSTS: ${WEBSUITE_ALLOWED_HOSTS:-}
-    # Wem X-Forwarded-Proto und X-Forwarded-For (die Adresse des Browsers) geglaubt wird:
-    # private_ranges (Docker-Netze, 127.0.0.1) oder die Adressen des Proxys davor.
-    WEBSUITE_TRUSTED_PROXIES: ${WEBSUITE_TRUSTED_PROXIES:-private_ranges}
+    # Wem X-Forwarded-Proto und X-Forwarded-For (die Adresse des Browsers) geglaubt wird: Vorgabe nur die Netze von
+    # Docker (172.16.0.0/12, dort der Proxy davor und der eigene Caddy) und 127.0.0.1 - nie das ganze LAN, sonst
+    # faelscht mit WEBSUITE_BIND=0.0.0.0 jeder Rechner im Netz seine Adresse (und umgeht die Bremse beim Anmelden).
+    # Steht der Proxy anderswo: seine Adressen (Leerzeichen); private_ranges nur, wenn das LAN vertraut ist.
+    WEBSUITE_TRUSTED_PROXIES: ${WEBSUITE_TRUSTED_PROXIES:-127.0.0.0/8 172.16.0.0/12}
+    # Wer die App einrahmen darf (neben ihr selbst): https-Adressen, etwa das Portal von Libre Workspace.
+    WEBSUITE_FRAME_ANCESTORS: ${WEBSUITE_FRAME_ANCESTORS:-}
     # --- Schluessel ------------------------------------------------------------------------
     # Leer: einmal erzeugt und im Volume abgelegt (/data/secret).
     WEBSUITE_SECRET_KEY: ${WEBSUITE_SECRET_KEY:-}
@@ -69,6 +73,7 @@ x-websuite: &websuite
     # Business-Schluessel der Business Edition (Updates zuerst, Support). Leer: Community Edition. Ein in den
     # Einstellungen (Ueber -> Edition) eingetragener Schluessel geht vor.
     WEBSUITE_LICENSE_KEY: ${WEBSUITE_LICENSE_KEY:-}
+    WEBSUITE_LICENSE_URL: ${WEBSUITE_LICENSE_URL:-}
     # Demo-Instanz (Modul „Demo“): 1 erlaubt Demo-Daten anlegen und Alles zuruecksetzen - nur fuer eine
     # eigene Installation zum Vorfuehren, nie auf der produktiven. Mails und Abrufe nach aussen
     # sind dann gesperrt (WEBSUITE_DEMO_MAIL=1, WEBSUITE_DEMO_OUTBOUND=1 erlauben sie).

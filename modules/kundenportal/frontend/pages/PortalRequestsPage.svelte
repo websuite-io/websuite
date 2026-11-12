@@ -1,17 +1,17 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { requireUser } from '#core/auth/auth.ts';
-  import PageShell from '#core/shell/PageShell.svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
-  import * as InputGroup from '#core/design/ui/input-group/index.ts';
-  import { ToggleGroup, type ToggleOption } from '#core/design/ui/toggle-group/index.ts';
+  import PageShell from '#design/PageShell.svelte';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
+  import * as InputGroup from '#design/ui/input-group/index.ts';
+  import { ToggleGroup, type ToggleOption } from '#design/ui/toggle-group/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { Plus, Search } from '@lucide/svelte';
   import NewRequestSheet from '../components/NewRequestSheet.svelte';
   import TicketList from '../components/TicketList.svelte';
   import UnreadBadge from '../components/UnreadBadge.svelte';
-  import * as Select from '#core/design/ui/select/index.ts';
+  import * as Select from '#design/ui/select/index.ts';
   import { loadTicketPage } from '../lib/api';
   import { canWrite } from '../lib/access.svelte';
   import type { PortalProjectFilter, PortalTicket } from '../types';

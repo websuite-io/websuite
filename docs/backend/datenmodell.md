@@ -77,6 +77,9 @@ Test: `core/backend/database/test_read_right_paths.py`.
 
 ## Dateien
 
+Bilder, Video, Audio und Dateien in Inhalten (Blockdokumente) legen Module in der Ablage des Core ab – siehe
+[Medien](medien.md).
+
 Aufnahmen und Word-Vorlagen gehen über [`modules/scripts/backend/media.py`](../../modules/scripts/backend/media.py):
 Datei und Metadaten in **einem** Request und einer Transaktion. Gelesen wird nie über
 einen öffentlichen Pfad — eine Ansicht prüft, wer fragt, und übergibt die Auslieferung

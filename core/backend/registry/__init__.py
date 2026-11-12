@@ -18,6 +18,7 @@ erst. Eine Registry, aus der man zur Laufzeit Eintraege entfernt, waere ein
 Zustandsproblem ohne Gewinn.
 """
 
+import functools
 import threading
 from dataclasses import dataclass, replace
 
@@ -918,3 +919,256 @@ def register_load_check(module: str, name: str, *, path, label: str = "", method
         raise RegistryError(f"Messpunkt {name!r}: `user` ist eine Funktion `user(context)`.")
     LOAD_CHECKS.append(LoadCheck(module=module, name=name, path=path, label=label, method=method.upper(),
                                  body=body, max_ms=int(max_ms), max_queries=int(max_queries), user=user))
+
+
+# --- Uebungsmodus und Onboarding (Core 1.3.8, docs/roadmap/v1-3-8/onboarding.md) -------------------
+
+@dataclass(frozen=True)
+class PracticePath:
+    """
+    Ein Pfad unter `/api/`, auf dem man im Uebungsmodus schreiben darf (`platform/practice.py`): die Anfrage
+    laeuft wie sonst, am Ende wird alles zurueckgerollt. Nur Pfade, die **nur in die Datenbank** schreiben -
+    keine Dateien, keine Server-Auftraege; was nach aussen ginge (Ereignisse, HTTP, Mail), haelt der Core an.
+    `/api/db/` (die Tabellen) ist immer dabei.
+
+    Ohne `{…}` gilt der Pfad als Anfang (`/api/crm/duplicates/`); mit Platzhaltern genau dieser eine Weg, ein
+    Platzhalter steht fuer einen Teil ohne `/` (`/api/tickets/{id}/comments`).
+    """
+
+    prefix: str
+    module: str
+
+    def matches(self, path: str) -> bool:
+        if "{" not in self.prefix:
+            return path.startswith(self.prefix)
+        return _practice_pattern(self.prefix).fullmatch(path.rstrip("/")) is not None
+
+
+@functools.lru_cache(maxsize=None)
+def _practice_pattern(prefix: str):
+    import re
+
+    parts = re.split(r"\{[a-z_]+\}", prefix.rstrip("/"))
+    return re.compile("[^/]+".join(re.escape(part) for part in parts))
+
+
+#: In der Reihenfolge der Anmeldung.
+PRACTICE_PATHS: list[PracticePath] = [PracticePath("/api/db/", "core")]
+
+
+def register_practice(prefix: str, *, module: str) -> None:
+    import re
+
+    if not (isinstance(prefix, str) and prefix.startswith("/api/") and len(prefix) > len("/api/")):
+        raise RegistryError(f"Uebungsmodus von {module!r}: ein Pfad unter /api/, nicht {prefix!r}.")
+    if re.sub(r"\{[a-z_]+\}", "", prefix).count("{") or "}" in re.sub(r"\{[a-z_]+\}", "", prefix):
+        raise RegistryError(f"Uebungsmodus von {module!r}: Platzhalter heissen {{name}}, nicht {prefix!r}.")
+    if any(p.prefix == prefix for p in PRACTICE_PATHS):
+        raise RegistryError(f"Den Pfad {prefix!r} gibt es im Uebungsmodus schon.")
+    PRACTICE_PATHS.append(PracticePath(prefix, module))
+
+
+@dataclass(frozen=True)
+class OnboardingCheck:
+    """
+    Woran ein Schritt des Onboardings als erledigt gilt, auch ohne dass der Benutzer ihn eben getan hat - etwa
+    „Mail-Konto verknuepft“, das vor dem Onboarding schon da war. `check(user) -> bool`, schnell und ohne Netz.
+
+    `who() -> Kennungen der Konten` (optional): dieselbe Frage fuer alle Konten auf einmal - fuer den Fortschritt im
+    Team, den ein Administrator sieht. Ohne zaehlt dort nur, was Konten selbst abgehakt haben.
+    """
+
+    step: str
+    module: str
+    check: object
+    who: object = None
+
+
+#: Schritt -> Pruefung.
+ONBOARDING_CHECKS: dict[str, OnboardingCheck] = {}
+
+
+def register_onboarding_check(step: str, check, *, module: str, who=None) -> None:
+    if not (isinstance(step, str) and step.startswith(f"{module}.")) or len(step) > 120:
+        raise RegistryError(f"Ein Schritt von {module!r} heisst '{module}.<schritt>', nicht {step!r}.")
+    if not callable(check) or (who is not None and not callable(who)):
+        raise RegistryError(f"Schritt {step!r}: `check` ist eine Funktion `check(user)`, `who` eine ohne Argumente.")
+    if step in ONBOARDING_CHECKS:
+        raise RegistryError(f"Den Schritt {step!r} gibt es schon.")
+    ONBOARDING_CHECKS[step] = OnboardingCheck(step, module, check, who)
+
+
+def complete_onboarding_step(user, step: str) -> None:
+    """
+    Ein Modul meldet nach dem **echten** Speichern: dieser Schritt ist erledigt (`crm.kunde-anlegen`). Im
+    Uebungsmodus gilt er als geuebt - gemerkt wird das erst nach dem Zurueckrollen. Ist das Onboarding
+    (`core.onboarding`) aus, geschieht nichts.
+    """
+    from core.backend.platform import practice
+
+    practice.complete(user, step)
+
+
+# --- Aufbewahrungsfristen (Core 1.3.8) ----------------------------------------------------------------
+
+@dataclass(frozen=True)
+class Retention:
+    """
+    Eine Tabelle mit Frist: was laenger als `days` Tage (nach dem Datumsfeld `field`) zurueckliegt, loescht der
+    Zeitplan `core.retention` (`platform/retention.py`) - endgueltig, mit Eintrag im Protokoll. Ein Administrator
+    aendert die Frist unter Einstellungen → Daten → Aufbewahrung (auch „nie“). `label` ist ein Textschluessel,
+    `filter` grenzt die Zeilen ein (etwa nur erledigte Laeufe).
+    """
+
+    name: str
+    module: str
+    model: object
+    field: str
+    days: int
+    label: str
+    filter: tuple = ()
+
+
+#: Name (`ki.conversations`) -> Frist.
+RETENTIONS: dict[str, Retention] = {}
+
+
+def register_retention(name: str, *, model, field: str, days: int, label: str, module: str, filter=None) -> None:
+    if not (isinstance(name, str) and name.startswith(f"{module}.")) or len(name) > 80:
+        raise RegistryError(f"Eine Frist von {module!r} heisst '{module}.<sache>', nicht {name!r}.")
+    if name in RETENTIONS:
+        raise RegistryError(f"Die Frist {name!r} gibt es schon.")
+    if not isinstance(days, int) or days < 1:
+        raise RegistryError(f"Frist {name!r}: `days` ist eine ganze Zahl ab 1.")
+    try:
+        model._meta.get_field(field)
+    except Exception as exc:  # noqa: BLE001 - FieldDoesNotExist und Unsinn gleich behandeln
+        raise RegistryError(f"Frist {name!r}: {model.__name__} hat kein Feld {field!r}.") from exc
+    RETENTIONS[name] = Retention(name, module, model, field, days, label, tuple(sorted((filter or {}).items())))
+
+
+# --- Dienste mit langer Laufzeit (Core 1.3.8) ------------------------------------------------------------
+
+@dataclass(frozen=True)
+class Service:
+    """
+    Ein Dienst, der eine Verbindung haelt (etwa IMAP `IDLE` im Modul Mail) - anders als ein Zeitplan laeuft er
+    durch. `run(stop)` arbeitet, bis `stop` (ein `threading.Event`) gesetzt ist, und kehrt dann zurueck; er prueft
+    `stop` oft (`stop.wait(sekunden)` statt `sleep`). Der Prozess der Zeitplaene betreut ihn
+    (`platform/services.py`): startet ihn, wenn das Modul an ist, haelt ihn an, wenn es aus ist, und startet ihn
+    nach einem Absturz mit wachsender Pause neu.
+    """
+
+    name: str
+    module: str
+    run: object
+    label: str = ""
+
+
+#: Name -> Dienst.
+SERVICES: dict[str, Service] = {}
+
+
+def register_service(name: str, run, *, label: str = "", module: str) -> None:
+    if not (isinstance(name, str) and name.startswith(f"{module}.")) or len(name) > 80:
+        raise RegistryError(f"Ein Dienst von {module!r} heisst '{module}.<sache>', nicht {name!r}.")
+    if name in SERVICES:
+        raise RegistryError(f"Den Dienst {name!r} gibt es schon.")
+    if not callable(run):
+        raise RegistryError(f"Dienst {name!r}: `run` ist eine Funktion `run(stop)`.")
+    SERVICES[name] = Service(name, module, run, label)
+
+
+# --- Blöcke des Blockeditors (Core 1.3.11) ---------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class BlockKind:
+    """
+    Ein Block, den ein Modul fuer den Blockeditor anmeldet - etwa `learn.quiz`. Der Core prueft das
+    Dokument (`platform/blockdoc.py`); was in `attrs` eines Modulblocks stehen darf, sagt das Modul:
+
+    - `check(attrs) -> attrs` gibt die bereinigten `attrs` zurueck oder wirft `DataRuleError`.
+    - `text`: hat der Block Text (Abschnitte mit Marken)?
+    - `media`: Schluessel in `attrs`, die Kennungen von Medien tragen - sie kommen in
+      `blockdoc.media_ids`, damit das Modul beim Speichern jede prueft.
+
+    Ist das Modul aus, gilt der Block als unbekannt: er bleibt unveraendert im Dokument.
+    """
+
+    type: str
+    module: str
+    check: object
+    text: bool = False
+    media: tuple = ()
+
+
+#: Art -> Block.
+BLOCKS: dict[str, BlockKind] = {}
+
+
+def register_block(type: str, *, module: str, check, text: bool = False, media=()) -> None:
+    if not (isinstance(type, str) and type.startswith(f"{module}.")) or len(type) > 64:
+        raise RegistryError(f"Ein Block von {module!r} heisst '{module}.<name>', nicht {type!r}.")
+    if type in BLOCKS:
+        raise RegistryError(f"Den Block {type!r} gibt es schon.")
+    if not callable(check):
+        raise RegistryError(f"Block {type!r}: `check` ist eine Funktion `check(attrs) -> attrs`.")
+    BLOCKS[type] = BlockKind(type, module, check, bool(text), tuple(media))
+
+
+# --- Medien im Core (Core 1.3.11) ----------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class MediaAccess:
+    """
+    Wer die Medien eines Moduls lesen und schreiben darf (`platform/media.py`, `docs/roadmap/v1-3-11/medien.md`).
+
+    - `read(user, place) -> bool`, `write(user, place) -> bool` - `place` ist ein Ort des Moduls
+      (`learn.lesson:42`). Der Core fragt vorher `module_gate.module_usable`; eine Ausnahme zaehlt als „nein“.
+    - `model`, `place_of(row) -> place`: geht eine Zeile von `model` endgueltig (nicht in den Papierkorb), gehen die
+      Medien ihres Orts mit - auf jedem Weg des Loeschens, auch bei abgeschaltetem Modul (`connect_receiver(cleanup=True)`).
+    """
+
+    module: str
+    read: object
+    write: object
+    model: object = None
+    place_of: object = None
+
+
+#: Modul (oder Erweiterung) -> Zugriff.
+MEDIA_ACCESS: dict[str, MediaAccess] = {}
+
+
+def register_media_access(module: str, *, read, write, model=None, place_of=None) -> None:
+    from django.conf import settings
+
+    if not isinstance(module, str) or not module or len(module) > 64:
+        raise RegistryError(f"Medien: {module!r} ist kein Name eines Moduls.")
+    # Der Core selbst nur auf der Pruefseite der Entwicklung - `module_usable` ist fuer `core` immer wahr, im Betrieb
+    # waere das eine Ablage fuer jedes Konto.
+    if module == "core" and not settings.DEBUG:
+        raise RegistryError("Medien fuer `core` gibt es nur in der Entwicklung.")
+    if module in MEDIA_ACCESS:
+        raise RegistryError(f"Medien fuer {module!r} sind schon angemeldet.")
+    if not (callable(read) and callable(write)):
+        raise RegistryError(f"Medien von {module!r}: `read` und `write` sind Funktionen `(user, place) -> bool`.")
+    if (model is None) != (place_of is None) or (place_of is not None and not callable(place_of)):
+        raise RegistryError(f"Medien von {module!r}: `model` und `place_of(row) -> place` nur zusammen.")
+    MEDIA_ACCESS[module] = MediaAccess(module, read, write, model, place_of)
+    # Je Modul ein Beitrag zur Sicherung - so greift ihr Filter je Modul (`platform/media.MediaBackup`).
+    from core.backend.platform.media import MediaBackup
+
+    register_backup(MediaBackup(module), module=module)
+    if model is not None:
+        from django.db.models.signals import post_delete
+
+        def drop(sender, instance, **kwargs):
+            if sender is model:
+                from core.backend.platform import media
+
+                media.drop(place_of(instance))
+
+        connect_receiver(post_delete, drop, module=module, dispatch_uid=f"core.media.drop.{module}", cleanup=True)

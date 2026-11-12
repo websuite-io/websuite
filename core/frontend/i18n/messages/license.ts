@@ -4,7 +4,6 @@
  * Die Kurzfassung erklärt, sie ersetzt nichts - es gilt der volle Text. Ändert
  * sich hier etwas am Sinn, wird `LICENSE_VERSION` in
  * `core/backend/platform/license.py` erhöht, und die Einrichtung fragt neu.
- * Entwurf: vor der Veröffentlichung prüft ein Anwalt die Formulierungen.
  */
 export const de = {
   'license.title': 'Lizenzen',
@@ -29,9 +28,9 @@ export const de = {
   'license.points.hosting.title': 'Für andere betreiben',
   'license.points.hosting.text':
     'Erlaubt. Wer die Software anderen über das Netz anbietet, muss ihnen den Quellcode anbieten, auch den veränderten.',
-  'license.points.brand.title': 'Die Marke WebSuite',
+  'license.points.brand.title': 'Die Marke {brand}',
   'license.points.brand.text':
-    'Name, Logo und websuite.io gehören nicht zur Lizenz. Unter eigenem Namen betreiben und sachlich nennen („Hosting für WebSuite“) ist frei. Wer WebSuite als eigenen Produktnamen, Logo oder Partnerstatus nutzt, braucht eine Markenlizenz – kostenpflichtig nur mit Vertrag.',
+    'Name, Logo und Domain von {brand} gehören nicht zur Lizenz. Unter eigenem Namen betreiben und sachlich nennen („Hosting für {brand}“) ist frei. Wer {brand} als eigenen Produktnamen, Logo oder Partnerstatus nutzt, braucht eine Markenlizenz – kostenpflichtig nur mit Vertrag.',
   'license.points.notices.title': 'Hinweise bleiben stehen',
   'license.points.notices.text':
     'Urheber- und Lizenzhinweise im Code und in der Oberfläche dürfen nicht entfernt werden.',
@@ -57,7 +56,7 @@ export const de = {
     'Die Oberflächen-Bausteine stammen aus shadcn-svelte und stehen unter der MIT-Lizenz. Abhängigkeiten aus npm und PyPI tragen ihre eigenen Lizenzen.',
 
   'license.footer': '{brand} · freie Software unter der GNU Affero General Public License, Version 3 oder später. Ohne Gewährleistung.',
-  'license.source.footer': 'Quellcode auf GitHub',
+  'license.source.footer': 'Quellcode',
   'license.source.title': 'Quellcode',
   'license.source.description': 'Der Quellcode ist offen. Nach der AGPL darf jeder, der die Software nutzt, ihn bekommen – auch über das Netz.'
 };
@@ -84,9 +83,9 @@ export const en: Record<keyof typeof de, string> = {
   'license.points.hosting.title': 'Running it for others',
   'license.points.hosting.text':
     'Allowed. Whoever offers the software to others over a network must offer them the source code, including any changes.',
-  'license.points.brand.title': 'The WebSuite brand',
+  'license.points.brand.title': 'The {brand} brand',
   'license.points.brand.text':
-    'The name, logo and websuite.io are not part of the license. Running it under your own name and referring to it factually (“Hosting for WebSuite”) is free. Using WebSuite as your own product name, logo or partner status requires a trademark license – paid only by contract.',
+    'The name, logo and domain of {brand} are not part of the license. Running it under your own name and referring to it factually (“Hosting for {brand}”) is free. Using {brand} as your own product name, logo or partner status requires a trademark license – paid only by contract.',
   'license.points.notices.title': 'Notices stay in place',
   'license.points.notices.text':
     'Copyright and license notices in the code and in the interface must not be removed.',
@@ -112,7 +111,7 @@ export const en: Record<keyof typeof de, string> = {
     'The interface components come from shadcn-svelte and are licensed under the MIT license. Dependencies from npm and PyPI carry their own licenses.',
 
   'license.footer': '{brand} · free software under the GNU Affero General Public License, version 3 or later. No warranty.',
-  'license.source.footer': 'Source code on GitHub',
+  'license.source.footer': 'Source code',
   'license.source.title': 'Source code',
   'license.source.description': 'The source code is open. Under the AGPL, anyone who uses the software may get it – also over the network.'
 };

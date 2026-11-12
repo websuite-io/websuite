@@ -27,7 +27,7 @@ Gelernt:
 | Server bereitstellen: Libre Workspace mit echter Domain und HTTPS, mindestens 8 GB RAM (besser 16 GB) | ○ |
 | Zugang für die Einrichtung: SSH oder die Befehle selbst ausführen | ○ |
 | Repository `websuite-io/websuite-frappe` auf Forgejo anlegen; Zugang zur Registry für das Image | ○ |
-| Freigabe, den Stand von `modulstack` und `modulstack-frappe` auf Forgejo zu pushen | ○ |
+| Freigabe, den Stand von `modulstack` und `websuite-frappe` auf Forgejo zu pushen | ○ |
 | Demo durchklicken und abnehmen | ○ |
 
 ## Aufgaben in der Entwicklung
@@ -36,7 +36,7 @@ Gelernt:
 |---|---|
 | `install.sh` und `update.sh`: erst bauen (daneben), dann den Code tauschen; scheitert der Bau, bleibt der alte Stand; `--prebuilt` für wenig Speicher; Caddy über seine Schnittstelle neu laden (auf Libre Workspace läuft `caddy-api`) | ✅ auf `ms-lw-test` geprüft |
 | Anmeldung über Libre Workspace und Verbindungen vertrauen den Zertifikaten des Systems, ohne `MODULSTACK_OIDC_CA_BUNDLE`; ein Zertifikatsfehler heisst so | ✅ |
-| `modulstack-frappe`: Compose lädt das fertige Image (`FRAPPE_IMAGE`), gebaut wird nur noch mit `compose.build.yaml` oder `bauen.sh`; Image für amd64 in die Registry | 🚧 umgestellt ✅, Image gebaut und benannt ✅, Hochladen wartet auf die Registry |
+| `websuite-frappe`: Compose lädt das fertige Image (`FRAPPE_IMAGE`), gebaut wird nur noch mit `compose.build.yaml` oder `bauen.sh`; Image für amd64 in die Registry | 🚧 umgestellt ✅, Image gebaut und benannt ✅, Hochladen wartet auf die Registry |
 | Tickets mit Seitenleiste (Tickets, Einstellungen), damit der Helpdesk zu finden ist | ✅ |
 | **Beta-Paket** zum Weitergeben ohne Zugang zum Repository: eine Datei `websuite-beta-<datum>.tar.gz` mit Git-Bundle, fertig gebauter Oberfläche und Doku, `installieren.sh` (ruft `setup-modulstack` mit `--prebuilt`) und LIESMICH mit Beta-Hinweis; geteilt z. B. als Nextcloud-Link (entschieden am 20.10.2026) | ○ |
 | `./prod.sh update` (Beta auf dem Mac) wie `install.sh`: vorher den Datenordner sichern, daneben bauen, erst dann tauschen; bei einem Fehler zurück | ○ |

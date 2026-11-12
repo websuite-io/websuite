@@ -70,7 +70,7 @@ export interface StoreItem {
   testedCore?: string;
   untested?: boolean;
   /** Der Kanal, aus dem Versionen kommen, und ob er vom Server abweicht. */
-  channel?: 'alpha' | 'beta' | 'release';
+  channel?: 'alpha' | 'business' | 'community';
   ownChannel?: boolean;
   /** Die Fassung, die da ist - oder `null`. */
   installedVersion?: string | null;

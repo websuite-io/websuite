@@ -4,10 +4,10 @@
   import { onMount } from 'svelte';
   import { page } from '$app/state';
   import { requireUser } from '#core/auth/auth.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
-  import PageShell from '#core/shell/PageShell.svelte';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
+  import PageShell from '#design/PageShell.svelte';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { loadTeam, type TeamMember } from '#modules/crm/public/index.ts';
   import ConversationList from './ConversationList.svelte';

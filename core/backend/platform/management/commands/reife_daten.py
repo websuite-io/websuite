@@ -61,7 +61,9 @@ def server_i18n() -> dict[str, int]:
     from core.backend.registry.activation import REPO_ROOT
 
     out = {}
-    for folder in sorted((REPO_ROOT / "modules").iterdir()):
+    modules = REPO_ROOT / "modules"
+    # Ohne `modules/` (die Kopie des Core) gibt es nichts zu zaehlen.
+    for folder in sorted(modules.iterdir()) if modules.is_dir() else []:
         if (folder / "module.json").is_file():
             out[folder.name] = len([p for p in problems(folder) if "/server/" not in p])
     return out

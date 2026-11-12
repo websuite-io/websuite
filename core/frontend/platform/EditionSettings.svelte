@@ -2,15 +2,17 @@
   import { onMount } from 'svelte';
   import { toast } from 'svelte-sonner';
   import { KeyRound } from '@lucide/svelte';
-  import { Badge } from '#core/design/ui/badge/index.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '#core/design/ui/dialog/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
-  import Hint from '#core/design/Hint.svelte';
+  import { Badge } from '#design/ui/badge/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '#design/ui/dialog/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
+  import Hint from '#design/Hint.svelte';
   import SettingsSection from '#core/platform/SettingsSection.svelte';
   import {
+    checkEdition,
     loadEdition,
+    releaseServer,
     removeEditionKey,
     saveEdition,
     type EditionRole,
@@ -69,6 +71,42 @@
     }
   }
 
+  async function release() {
+    if (!confirm(t('edition.release.confirm'))) return;
+    try {
+      status = await releaseServer();
+      toast.success(t('edition.released'));
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  async function check() {
+    busy = true;
+    try {
+      status = await checkEdition();
+      toast.success(t('edition.online.checked'));
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : String(e));
+    } finally {
+      busy = false;
+    }
+  }
+
+  const dateTime = $derived(new Intl.DateTimeFormat(language.locale, { dateStyle: 'medium', timeStyle: 'short' }));
+  const onlineLabel = $derived(
+    !status?.online
+      ? ''
+      : status.online.state === 'ok'
+        ? t('edition.online.ok')
+        : status.online.state === 'unreachable'
+          ? t('edition.online.unreachable')
+          : t('edition.online.refused')
+  );
+  const onlineColor = $derived(
+    status?.online?.state === 'ok' ? 'bg-primary' : status?.online?.state === 'unreachable' ? 'bg-muted-foreground' : 'bg-destructive'
+  );
+
   async function setRole(role: EditionRole) {
     if (!status || status.role === role) return;
     try {
@@ -122,6 +160,19 @@
           </dd>
         {/if}
 
+        {#if status.online}
+          <dt class="text-muted-foreground">{t('edition.online')}</dt>
+          <dd class="flex flex-wrap items-center gap-2">
+            <Hint text={onlineLabel}>
+              <span class="size-2 rounded-full {onlineColor}" role="img" aria-label={onlineLabel}></span>
+            </Hint>
+            <span>{status.online.checked_at ? dateTime.format(new Date(status.online.checked_at)) : t('edition.online.never')}</span>
+            {#if staff}
+              <Button size="sm" variant="ghost" disabled={busy} onclick={check}>{t('edition.online.check')}</Button>
+            {/if}
+          </dd>
+        {/if}
+
         {#if business}
           <dt class="text-muted-foreground">{t('edition.role')}</dt>
           <dd>
@@ -152,6 +203,11 @@
           <Button onclick={openDialog}><KeyRound size={16} class="mr-1.5" />{t(status.key_hint ? 'edition.change' : 'edition.add')}</Button>
           {#if status.source === 'file'}
             <Button variant="ghost" onclick={remove}>{t('edition.remove')}</Button>
+          {/if}
+          {#if status.online && status.key_hint}
+            <Hint text={t('edition.release.hint')}>
+              <Button variant="ghost" onclick={release}>{t('edition.release')}</Button>
+            </Hint>
           {/if}
         </div>
       {/if}

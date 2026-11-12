@@ -3,9 +3,9 @@
   import { onMount } from 'svelte';
   import { get } from 'svelte/store';
   import { refreshBrand } from '#core/design/brand/brandState.svelte.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Card, CardContent, CardHeader, CardTitle } from '#core/design/ui/card/index.ts';
-  import PageShell from '#core/shell/PageShell.svelte';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Card, CardContent, CardHeader, CardTitle } from '#design/ui/card/index.ts';
+  import PageShell from '#design/PageShell.svelte';
   import { modules } from '#core/shell/registry.svelte.ts';
   import { currentUser, signInWithLink, waitForAuth, SECOND_FACTOR } from '#core/auth/auth.ts';
   import TwoFactorStep from './TwoFactorStep.svelte';

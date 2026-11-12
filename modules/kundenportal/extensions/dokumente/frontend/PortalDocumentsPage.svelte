@@ -9,9 +9,9 @@
   import { Upload } from '@lucide/svelte';
   import { requireUser } from '#core/auth/auth.ts';
   import { confirmAction } from '#core/shell/confirmDialog.svelte.ts';
-  import PageShell from '#core/shell/PageShell.svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
+  import PageShell from '#design/PageShell.svelte';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import DocumentList from './DocumentList.svelte';
   import { deleteOwnDocument, documentUrl, loadDocuments, uploadDocument, type PortalDocument } from './documents';

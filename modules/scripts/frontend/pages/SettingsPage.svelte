@@ -1,6 +1,6 @@
 <script lang="ts">
   import { t } from '#core/i18n/i18n.svelte.ts';
-  import PageShell from '#core/shell/PageShell.svelte';
+  import PageShell from '#design/PageShell.svelte';
   import ModuleSettingsPage from '#core/platform/ModuleSettingsPage.svelte';
   import ModuleExtensions from '#core/platform/ModuleExtensions.svelte';
   import Contributions from '#core/shell/Contributions.svelte';

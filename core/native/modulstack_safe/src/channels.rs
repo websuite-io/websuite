@@ -1,7 +1,8 @@
 //! Update-Kanaele - dieselben Regeln wie `core/backend/platform/channels.py`
 //! (`docs/roadmap/v1-3/kanaele.md`). Der Update-Dienst (root) fragt hier statt `python3 channels.py`.
 //!
-//! Versionen sind Tags: `v1.3.0` (Release), `v1.3.0-beta.4`, `v1.3.0-alpha.2`. Ein Kanal enthaelt seine
+//! Versionen sind Tags: `v1.3.0` (Release), `v1.3.0-beta.4`, `v1.3.0-alpha.2`, ein Sicherheitsupdate mit vierter
+//! Stelle `v1.3.2.1` (zaehlt wie `v1.3.2` mit `.0` dahinter). Ein Kanal enthaelt seine
 //! Stufe und alle stabileren. Zahlen werden als Ziffernfolge verglichen - beliebig lang wie in Python.
 
 use std::cmp::Ordering;
@@ -9,6 +10,29 @@ use std::cmp::Ordering;
 use crate::table::py_strip;
 
 pub const STAGES: [&str; 3] = ["alpha", "beta", "release"];
+/// Die Kanaele (vier Straenge seit 7.11.2026) - Alpha intern, Beta ab Stufe Beta, Business und Community nur
+/// Releases (Community 14 Tage spaeter, aus dem oeffentlichen Repository).
+pub const CHANNELS: [&str; 4] = ["alpha", "beta", "business", "community"];
+
+/// Der Kanal zu einem Namen, auch zum alten `release` - wie `channel_name` in Python.
+pub fn channel_name(value: &str) -> Option<&'static str> {
+    match value {
+        "alpha" => Some("alpha"),
+        "beta" => Some("beta"),
+        "business" => Some("business"),
+        "community" | "release" => Some("community"),
+        _ => None,
+    }
+}
+
+/// Ab welcher Stufe (Index in `STAGES`) ein Kanal eine Version nimmt.
+fn channel_stage(channel: &str) -> Option<usize> {
+    match channel_name(channel)? {
+        "alpha" => Some(0),
+        "beta" => Some(1),
+        _ => Some(2),
+    }
+}
 
 /// Eine Zahl aus ASCII-Ziffern, ohne fuehrende Nullen - vergleichbar ohne Ueberlauf.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -41,11 +65,11 @@ impl PartialOrd for Number {
     }
 }
 
-/// `(x, y, z, stufe, n)` zum Sortieren - wie `parse` in Python.
+/// `(x, y, z, p, stufe, n)` zum Sortieren - wie `parse` in Python; `p` ist die vierte Stelle (sonst 0).
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
-pub struct Version(Number, Number, Number, usize, Number);
+pub struct Version(Number, Number, Number, Number, usize, Number);
 
-/// `^v(\d+)\.(\d+)\.(\d+)(?:-(alpha|beta)\.(\d+))?$` auf dem Tag ohne Leerraum am Rand.
+/// `^v(\d+)\.(\d+)\.(\d+)(?:\.(\d+))?(?:-(alpha|beta)\.(\d+))?$` auf dem Tag ohne Leerraum am Rand.
 pub fn parse(tag: &str) -> Option<Version> {
     let rest = py_strip(tag).strip_prefix('v')?;
     let (core, pre) = match rest.split_once('-') {
@@ -56,6 +80,10 @@ pub fn parse(tag: &str) -> Option<Version> {
     let x = Number::parse(parts.next()?)?;
     let y = Number::parse(parts.next()?)?;
     let z = Number::parse(parts.next()?)?;
+    let p = match parts.next() {
+        Some(p) => Number::parse(p)?,
+        None => Number::parse("0")?,
+    };
     if parts.next().is_some() {
         return None;
     }
@@ -67,20 +95,16 @@ pub fn parse(tag: &str) -> Option<Version> {
             (stage, Number::parse(n)?)
         }
     };
-    Some(Version(x, y, z, stage, n))
+    Some(Version(x, y, z, p, stage, n))
 }
 
 pub fn stage_of(tag: &str) -> Option<&'static str> {
-    parse(tag).map(|v| STAGES[v.3])
-}
-
-fn stage_index(channel: &str) -> Option<usize> {
-    STAGES.iter().position(|s| *s == channel)
+    parse(tag).map(|v| STAGES[v.4])
 }
 
 pub fn in_channel(tag: &str, channel: &str) -> bool {
-    match (parse(tag), stage_index(channel)) {
-        (Some(v), Some(min)) => v.3 >= min,
+    match (parse(tag), channel_stage(channel)) {
+        (Some(v), Some(min)) => v.4 >= min,
         _ => false,
     }
 }
@@ -165,6 +189,8 @@ mod tests {
             Some("v1.3.0-beta.4")
         );
         assert_eq!(latest(lines.iter().copied(), "nix"), None);
+        assert_eq!(latest(lines.iter().copied(), "community"), Some("v1.2.9"));
+        assert_eq!(latest(lines.iter().copied(), "business"), Some("v1.2.9"));
     }
 
     #[test]
@@ -174,6 +200,21 @@ mod tests {
         assert!(newer("v1.3.10", "v1.3.9"));
         assert!(newer("v1.3.0", "unbekannt"));
         assert!(!newer("kaputt", "v1.0.0"));
+    }
+
+    #[test]
+    fn sicherheitsupdate_mit_vierter_stelle() {
+        assert!(newer("v1.3.2.1", "v1.3.2"));
+        assert!(newer("v1.3.2.2", "v1.3.2.1"));
+        assert!(newer("v1.3.3", "v1.3.2.9"));
+        assert!(newer("v1.3.2.1", "v1.3.2.1-beta.3"));
+        assert!(newer("v1.3.2.1-beta.1", "v1.3.2"));
+        assert_eq!(parse("v1.3.2.0"), parse("v1.3.2"));
+        assert_eq!(stage_of("v1.3.2.1"), Some("release"));
+        assert_eq!(
+            latest(["v1.3.2", "v1.3.2.1", "v1.3.2.1-beta.1"], "business"),
+            Some("v1.3.2.1")
+        );
     }
 
     #[test]
@@ -190,7 +231,9 @@ mod tests {
     fn keine_versionen() {
         for tag in [
             "v1.3",
-            "v1.3.0.1",
+            "v1.3.0.1.1",
+            "v1.3.0.",
+            "v1.3.0.x",
             "v1.3.0-rc.1",
             "v1.3.0-beta",
             "v1.3.0-beta.x",

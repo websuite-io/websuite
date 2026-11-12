@@ -2,12 +2,12 @@
   import { onMount, untrack } from 'svelte';
   import { toast } from 'svelte-sonner';
   import { Plus } from '@lucide/svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Checkbox } from '#core/design/ui/checkbox/index.ts';
-  import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '#core/design/ui/dialog/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
-  import { RadioGroup, RadioGroupItem } from '#core/design/ui/radio-group/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Checkbox } from '#design/ui/checkbox/index.ts';
+  import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '#design/ui/dialog/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
+  import { RadioGroup, RadioGroupItem } from '#design/ui/radio-group/index.ts';
   import { loadGroups } from '#core/api/groups.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import {

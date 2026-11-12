@@ -1,8 +1,8 @@
 # WebSuite – Kommerzielle Markenlizenzierung und Hosting-Partnerschaften
 
-**Stand:** 18. Oktober 2026  
-**Status:** Unverbindlicher Konzeptentwurf – kein Lizenzangebot und kein abgeschlossener Vertrag  
-**Ansprechpartner / derzeitiger Rechteinhaber:** Dustin Ludwig (vorbehaltlich späterer Rechteübertragung)
+Stand: 8.11.2026. Bei Fragen zur Markenlizenz: kontakt@websuite.io.
+
+Unverbindliche Erläuterung – kein Lizenzangebot und kein abgeschlossener Vertrag.
 
 ## 1. Grundmodell
 
@@ -81,13 +81,9 @@ LibreWorkspace und sonstige Drittkomponenten können gesonderten Bedingungen unt
 
 Interessierte Unternehmen können eine Anfrage mit Unternehmensname, gewünschtem Dienst, vorgesehenen Markenverwendungen, Zielmärkten und geplantem Start einreichen. Nach Prüfung kann ein individuelles Angebot erstellt werden. Eine Partnerschaft oder Markenlizenz entsteht **erst durch ausdrücklichen Vertragsschluss**.
 
-**Kontakt:** Vor Veröffentlichung eine offizielle Kontaktadresse ergänzen.
+**Kontakt:** BIT-TAG e.K., kontakt@websuite.io.
 
-## 9. Rechteinhaber und zukünftige Gesellschaft
-
-Derzeit ist Dustin Ludwig als Urheberrechtsinhaber in `COPYRIGHT.md` angegeben. BIT-TAG e.K. ist keine von seinem Inhaber getrennte juristische Person. Bei Gründung einer neuen Gesellschaft müssen die erforderlichen Markenrechte und gegebenenfalls Nutzungsrechte an Software sowie bestehende Verträge gesondert und nachvollziehbar zugeordnet werden. Bereits unter Open-Source-Lizenzen eingeräumte Rechte bleiben bestehen.
-
-## 10. Dokumentenhierarchie
+## 9. Dokumentenhierarchie
 
 - `LICENSE`: maßgebliche Softwarelizenz.
 - `COPYRIGHT.md`: Urheber- und Fremdcodehinweise.
@@ -95,7 +91,3 @@ Derzeit ist Dustin Ludwig als Urheberrechtsinhaber in `COPYRIGHT.md` angegeben. 
 - `TRADEMARKS.md`: öffentliche Markenrichtlinie.
 - `COMMERCIAL-LICENSING.md`: unverbindliche Erläuterung des kommerziellen Partnermodells.
 - Individueller Markenlizenzvertrag: alleinige Grundlage konkreter kommerzieller Markenrechte und Zahlungspflichten.
-
----
-
-*Hinweis: Vor einer verbindlichen Markennutzungspolitik oder dem Abschluss von Partnerverträgen sind insbesondere Schutzfähigkeit und Inhaberschaft der Kennzeichen, zulässige beschreibende Nutzungen, Vertragsgestaltung und die Vereinbarkeit mit den Open-Source-Lizenzen anwaltlich zu prüfen.*

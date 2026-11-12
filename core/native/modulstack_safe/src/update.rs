@@ -16,7 +16,23 @@ use serde_json::{Map, Value};
 /// Wie viel vom Auftrag gelesen wird (`head -c 4096` in update.sh).
 pub const MAX_REQUEST: usize = 4096;
 
-pub const CHANNELS: [&str; 3] = ["alpha", "beta", "release"];
+pub use crate::channels::channel_name;
+
+/// Hoechstens so lang darf eine gewuenschte Version (`target`) sein.
+const MAX_TARGET: usize = 40;
+
+/// Eine Version, die die App uebernehmen will (`v1.3.2-beta.3`, `v1.3.2.1`) - nur ein Versions-Tag ohne Leerraum,
+/// wie `re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?(-(alpha|beta)\.[0-9]+)?", t)` in Python; sonst `-`.
+fn target_tag(value: Option<&Value>) -> &str {
+    match value {
+        Some(Value::String(t))
+            if t.len() <= MAX_TARGET && t.trim() == t && crate::channels::parse(t).is_some() =>
+        {
+            t
+        }
+        _ => "-",
+    }
+}
 
 fn object(text: &str) -> Map<String, Value> {
     let text = if text.is_empty() { "{}" } else { text };
@@ -37,12 +53,22 @@ fn auto_flag(value: Option<&Value>) -> &'static str {
     }
 }
 
-/// `"kanal auto halt"`, wie es in update.sh ankommt. Wo das Python-Stueck abbrach (kein UTF-8 bei
+/// Woher ein Update kommt (`policy` → `security`/`features`): `direct` oder `test` (erst ueber den Testserver);
+/// alles andere `-` (Vorgabe: direkt).
+fn policy(d: &Map<String, Value>, kind: &str) -> &'static str {
+    match d.get("policy").and_then(|p| p.get(kind)) {
+        Some(Value::String(v)) if v == "direct" => "direct",
+        Some(Value::String(v)) if v == "test" => "test",
+        _ => "-",
+    }
+}
+
+/// `"kanal auto halt ziel sicherheit funktionen"`, wie es in update.sh ankommt. Wo das Python-Stueck abbrach (kein UTF-8 bei
 /// `en_US.UTF-8`, `auto` als Liste oder Objekt: `unhashable`), nahm update.sh alle Vorgaben - hier
 /// gleich `- - 0`. Kein UTF-8 heisst hier immer Vorgaben; Python las es unter `C.UTF-8` weiter
 /// (`surrogateescape`) - die strengere Fassung gilt.
 pub fn request(data: &[u8]) -> String {
-    const DEFAULTS: &str = "- - 0";
+    const DEFAULTS: &str = "- - 0 - - -";
     let Ok(text) = std::str::from_utf8(data) else {
         return DEFAULTS.to_owned();
     };
@@ -50,8 +76,9 @@ pub fn request(data: &[u8]) -> String {
     if matches!(d.get("auto"), Some(Value::Array(_) | Value::Object(_))) {
         return DEFAULTS.to_owned();
     }
+    // Neue Namen und der alte `release` - heraus kommt immer der neue.
     let channel = match d.get("channel") {
-        Some(Value::String(c)) if CHANNELS.contains(&c.as_str()) => c.as_str(),
+        Some(Value::String(c)) => channel_name(c).unwrap_or("-"),
         _ => "-",
     };
     let hold = if d.get("hold") == Some(&Value::Bool(true)) {
@@ -59,7 +86,13 @@ pub fn request(data: &[u8]) -> String {
     } else {
         "0"
     };
-    format!("{channel} {} {hold}", auto_flag(d.get("auto")))
+    format!(
+        "{channel} {} {hold} {} {} {}",
+        auto_flag(d.get("auto")),
+        target_tag(d.get("target")),
+        policy(&d, "security"),
+        policy(&d, "features")
+    )
 }
 
 /// Die Felder des Stands, in der Reihenfolge der Argumente von update.sh.
@@ -144,15 +177,63 @@ mod tests {
         let r = |s: &str| request(s.as_bytes());
         assert_eq!(
             r(r#"{"channel":"beta","auto":true,"hold":true}"#),
-            "beta 1 1"
+            "beta 1 1 - - -"
         );
-        assert_eq!(r(r#"{"channel":"x","auto":1.0,"hold":1}"#), "- 1 0");
-        assert_eq!(r(r#"{"auto":0}"#), "- 0 0");
-        assert_eq!(r(r#"{"channel":"beta","auto":[1],"hold":true}"#), "- - 0");
-        assert_eq!(r("[1]"), "- - 0");
-        assert_eq!(r(""), "- - 0");
-        assert_eq!(r("{kaputt"), "- - 0");
-        assert_eq!(request(b"{\"channel\":\"beta\",\"x\":\"\xff\"}"), "- - 0");
+        assert_eq!(r(r#"{"channel":"x","auto":1.0,"hold":1}"#), "- 1 0 - - -");
+        assert_eq!(r(r#"{"auto":0}"#), "- 0 0 - - -");
+        assert_eq!(
+            r(r#"{"channel":"beta","auto":[1],"hold":true}"#),
+            "- - 0 - - -"
+        );
+        assert_eq!(r("[1]"), "- - 0 - - -");
+        assert_eq!(
+            r(r#"{"channel":"community","auto":false}"#),
+            "community 0 0 - - -"
+        );
+        assert_eq!(r(r#"{"channel":"release"}"#), "community - 0 - - -");
+        assert_eq!(r(""), "- - 0 - - -");
+        assert_eq!(r("{kaputt"), "- - 0 - - -");
+        assert_eq!(
+            request(b"{\"channel\":\"beta\",\"x\":\"\xff\"}"),
+            "- - 0 - - -"
+        );
+    }
+
+    #[test]
+    fn woher() {
+        let r = |s: &str| request(s.as_bytes());
+        assert_eq!(
+            r(r#"{"policy":{"security":"direct","features":"test"}}"#),
+            "- - 0 - direct test"
+        );
+        assert_eq!(
+            r(r#"{"policy":{"security":"irgendwo","features":1}}"#),
+            "- - 0 - - -"
+        );
+        assert_eq!(r(r#"{"policy":"test"}"#), "- - 0 - - -");
+    }
+
+    #[test]
+    fn ziel() {
+        let r = |s: &str| request(s.as_bytes());
+        assert_eq!(
+            r(r#"{"channel":"business","target":"v1.3.2-beta.3"}"#),
+            "business - 0 v1.3.2-beta.3 - -"
+        );
+        for kaputt in [
+            r#""1.3.2""#,
+            r#"" v1.3.2""#,
+            r#""v1.3.2; rm -rf /""#,
+            r#""v1.3.2-rc.1""#,
+            r#"["v1.3.2"]"#,
+            r#""v1.3.2-beta.11111111111111111111111111111111""#,
+        ] {
+            assert_eq!(
+                r(&format!(r#"{{"target":{kaputt}}}"#)),
+                "- - 0 - - -",
+                "{kaputt}"
+            );
+        }
     }
 
     #[test]

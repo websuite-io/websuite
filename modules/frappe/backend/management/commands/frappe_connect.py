@@ -4,7 +4,7 @@ Die Verbindung `frappe` aus einer Schluesseldatei anlegen oder nachziehen - fuer
     manage.py frappe_connect --url http://frappe-frontend:8080 --public-url https://erp.example.org \
         --key-file /run/frappe/websuite.json
 
-Die Datei schreibt die Frappe-Instanz beim Einrichten (`modulstack-frappe`, `websuite-setup.py`):
+Die Datei schreibt die Frappe-Instanz beim Einrichten (`websuite-frappe`, `websuite-setup.py`):
 `{"user": …, "api_key": …, "api_secret": …}`. Der Befehl laeuft bei jedem Start des Containers
 (`entrypoint.sh`) und ist idempotent: gibt es die Verbindung schon mit denselben Werten, bleibt sie,
 wie sie ist. Er nimmt die Verbindung, die das Modul gewaehlt hat, sonst die mit derselben Adresse,

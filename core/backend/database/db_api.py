@@ -170,10 +170,14 @@ def base_queryset(table, user, *, write: bool = False, trashed: bool = False):
 #: ohne dass es jemand merkt. Wird sie erreicht, antwortet der Server mit einem
 #: Satz statt mit einer halben Liste.
 MAX_ROWS = 10_000
+#: So viele Zeilen aendert oder loescht eine Anfrage hoechstens - ein falscher Filter (`id=neq.x`) oder ein erbeuteter
+#: Schluessel traefe sonst eine ganze gemeinsame Tabelle. Mehr in Teilen (Review 8.11.2026).
+MAX_WRITE_ROWS = 1_000
 
 #: Was eine Abfrage formt, aber nicht eingrenzt. `user_id` gehoert dazu: das
 #: Eigentum filtert ohnehin, ein `user_id=eq.<ich>` waehlt also alle eigenen Zeilen.
-NOT_A_FILTER = {"order", "limit", "offset", "select", "count", "user_id"}
+# `q` sucht nur beim Lesen (`apply_search`) - Aendern und Loeschen wenden es nicht an, es grenzt dort nichts ein.
+NOT_A_FILTER = {"order", "limit", "offset", "select", "count", "user_id", "q"}
 
 #: Was die Abfrage formt; `apply_filters` ueberspringt es.
 SHAPING = {"order", "limit", "offset", "select", "count", "q"}
@@ -317,9 +321,10 @@ def _apply_filter(queryset, key: str, raw: str, json: bool = False):
     raise HttpError(400, tr("Unbekannter Operator {operator}", operator=repr(operator)))
 
 
-def apply_search(queryset, table, params, name: str | None = None):
+def apply_search(queryset, table, params, name: str | None = None, hidden=frozenset()):
     """`q=<text>`: jede Suchspalte, die den Text enthaelt - ODER-verknuepft. Auch Text-Zusatzfelder und
-    Nummern mit Strichen (`database/numbers.py`)."""
+    Nummern mit Strichen (`database/numbers.py`). Nie in Spalten, die das Konto nicht sehen darf (`hidden`) - sonst
+    verriete die Trefferliste ihren Wert (Review 8.11.2026)."""
     text = (params.get("q") or "").strip()
     if not text:
         return queryset
@@ -327,6 +332,8 @@ def apply_search(queryset, table, params, name: str | None = None):
         raise HttpError(400, tr("Diese Tabelle kennt keine Suche."))
     condition = Q()
     for column in table.search:
+        if column.split("__", 1)[0] in hidden:
+            continue
         condition |= Q(**{f"{column}__icontains": text})
         # Nummern zeigt die Oberflaeche mit Strichen (`O3305-PR1-T1`) - wer das abtippt, findet `O3305PR1T1`.
         if column == "display_id" or column.endswith("__display_id"):
@@ -334,6 +341,8 @@ def apply_search(queryset, table, params, name: str | None = None):
             if dashed is not None:
                 condition |= dashed
     for column in table.json_filter:
+        if column in hidden:
+            continue
         # Das ganze JSON als Text - findet Werte, nicht nur Schluessel, weil
         # die Schluessel der Spiegeltabellen selten das sind, was man sucht.
         alias = f"_text_{column}"
@@ -343,7 +352,8 @@ def apply_search(queryset, table, params, name: str | None = None):
         custom = custom_fields.search_condition(name or name_of(table), text)
         if custom is not None:
             condition |= custom
-    return queryset.filter(condition)
+    # Keine Spalte, in der gesucht werden darf: nichts gefunden - ein leeres Q() trafe sonst jede Zeile.
+    return queryset.filter(condition) if condition else queryset.none()
 
 
 def normalize(value: str):
@@ -556,6 +566,13 @@ def hidden_columns(table, user, params=None) -> set[str]:
     return hidden
 
 
+def refuse_too_many(queryset, action: str) -> None:
+    """400, wenn eine Anfrage mehr als `MAX_WRITE_ROWS` Zeilen aendern oder loeschen wuerde."""
+    if queryset[:MAX_WRITE_ROWS + 1].count() > MAX_WRITE_ROWS:
+        raise HttpError(400, tr("{action}: höchstens {count} Zeilen auf einmal - bitte den Filter enger fassen.",
+                                action=action, count=MAX_WRITE_ROWS))
+
+
 def writable_table(table, user) -> bool:
     """
     Darf dieses Konto in die Tabelle schreiben - nicht `read_only`, `Table.access` gibt `write`, und das
@@ -581,7 +598,7 @@ def list_rows(request, response: HttpResponse, table_name: str):
     table = table_or_404(table_name)
     hidden = hidden_columns(table, request.user, request.GET)
     queryset = apply_filters(base_queryset(table, request.user), table, request.GET, table_name)
-    queryset = apply_search(queryset, table, request.GET, table_name)
+    queryset = apply_search(queryset, table, request.GET, table_name, hidden)
     queryset = apply_order(queryset, table, request.GET, table_name)
 
     if request.GET.get("count") == "exact":
@@ -735,6 +752,7 @@ def update_rows(request, table_name: str, body: dict = Body(...)):
     payload = writable_payload(body, table, request.user)
     payload.pop("user", None)  # ownership is not transferable
 
+    refuse_too_many(queryset, tr("Ändern"))
     updated = list(queryset)
     with transaction.atomic(), acting_as(request.user):
         for row in updated:
@@ -764,6 +782,7 @@ def delete_rows(request, table_name: str):
     if table.sharable:
         # Eine geteilte Zeile loescht nur ihr Besitzer - bearbeiten heisst nicht wegnehmen.
         queryset = queryset.filter(user=request.user)
+    refuse_too_many(queryset, tr("Löschen"))
     with acting_as(request.user):
         count, _ = queryset.delete()
     return {"deleted": count}

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { t } from '#core/i18n/i18n.svelte.ts';
-	import { Checkbox } from '#core/design/ui/checkbox/index.ts';
-	import { Input } from '#core/design/ui/input/index.ts';
+	import { Checkbox } from '#design/ui/checkbox/index.ts';
+	import { Input } from '#design/ui/input/index.ts';
 
 	/**
 	 * Eine Auswahl aus einer Liste - Gruppen eines Benutzers, Mitglieder einer

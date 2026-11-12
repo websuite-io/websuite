@@ -3,7 +3,7 @@
   import { onMount, type Component } from 'svelte';
   import { page } from '$app/state';
   import { Info } from '@lucide/svelte';
-  import Hint from '#core/design/Hint.svelte';
+  import Hint from '#design/Hint.svelte';
   import { requireUser } from '#core/auth/auth.ts';
   import { ADMIN_AREAS, type AdminItem } from '#modules/libreworkspace/frontend/ws/admin/structure.ts';
   import AppStore from '#modules/libreworkspace/frontend/ws/components/admin/AppStore.svelte';

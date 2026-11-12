@@ -2,9 +2,9 @@
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { db } from '#core/api/db.ts';
   import { canExport, currentUser } from '#core/auth/auth.ts';
-  import * as DropdownMenu from '#core/design/ui/dropdown-menu/index.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import Hint from '#core/design/Hint.svelte';
+  import * as DropdownMenu from '#design/ui/dropdown-menu/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import Hint from '#design/Hint.svelte';
   import { Download, FileText, FileType2 } from '@lucide/svelte';
   import { downloadBlob, exportFileName, scriptToOutline } from '#modules/scripts/frontend/lib/scriptExport.ts';
   import { activeExporters, type ScriptExporter } from '#modules/scripts/frontend/lib/documentFormats.ts';

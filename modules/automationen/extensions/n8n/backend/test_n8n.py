@@ -162,6 +162,14 @@ def test_einspielen_mit_ereignis(admin, verbunden, n8n, django_capture_on_commit
     credential = next(body for method, p, body in n8n.calls if p == "/api/v1/credentials")
     secret = credential["data"]["value"].removeprefix("Bearer ")
     assert ApiKey.objects.get().prefix == secret[:10]
+    # Der Schluessel gehoert dem Dienstkonto „Automationen“ (Core 1.3.8), nicht dem Administrator.
+    key = ApiKey.objects.select_related("user").get()
+    assert key.user.username == "dienst-automationen" and key.user.service_account.label == "Automationen"
+    assert not key.user.is_staff and not key.user.has_usable_password()
+    # n8n kommt mit dem Schluessel herein - als Dienstkonto, mit dem CRM, das die Vorlage braucht.
+    from django.test import Client
+
+    assert Client().get("/api/db/crm_organizations", HTTP_AUTHORIZATION=f"Bearer {secret}").status_code == 200
 
     entry = response.json()["automations"][0]
     assert entry["edit_url"] == f"{N8N}/workflow/w1"

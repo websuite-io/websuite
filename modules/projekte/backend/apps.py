@@ -22,6 +22,19 @@ class ProjekteConfig(AppConfig):
         from .tables import TABLES
 
         register_tables(TABLES, module="projekte")
+
+        # Onboarding (Core 1.3.8): erledigt, sobald das Konto selbst so etwas angelegt hat - auch vorher schon.
+        from core.backend.registry import register_onboarding_check, register_practice
+
+        # Kommentare an Aufgaben: nur Datenbank und Meldungen an Konten. Anhaenge nicht (Dateien).
+        register_practice("/api/projekte/tasks/{task_id}/comments", module="projekte")
+
+        from .models import Project, Task
+
+        register_onboarding_check("projekte.projekt-anlegen", lambda user: Project.objects.filter(user=user).exists(), module="projekte",
+                                  who=lambda: Project.objects.values_list("user_id", flat=True).distinct())
+        register_onboarding_check("projekte.aufgabe-anlegen", lambda user: Task.objects.filter(user=user).exists(), module="projekte",
+                                  who=lambda: Task.objects.values_list("user_id", flat=True).distinct())
         register_backup(ProjekteBackup(), module="projekte")
         register_mcp_tools(TOOLS, module="projekte")
         # Ereignisse fuer Webhooks und den Ereignisspeicher (`webhook_events.py`).

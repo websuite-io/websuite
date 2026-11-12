@@ -3,9 +3,9 @@
   import { BRAND } from '#core/design/brand/brand.ts';
   import { onMount } from 'svelte';
   import { requireUser } from '#core/auth/auth.ts';
-  import PageShell from '#core/shell/PageShell.svelte';
-  import { Progress } from '#core/design/ui/progress/index.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
+  import PageShell from '#design/PageShell.svelte';
+  import { Progress } from '#design/ui/progress/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
   import HealthDot from '../components/HealthDot.svelte';
   import NotConfigured from '../components/NotConfigured.svelte';
   import AppIcon from '../components/AppIcon.svelte';

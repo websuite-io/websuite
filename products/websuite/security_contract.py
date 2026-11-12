@@ -164,6 +164,28 @@ TEAM = {
     ("POST", "/api/projekte/bausteine/assets/{asset_id}/files"): "Eingabe zuerst (Datei, upload_limit), dann Schreibrecht am Baustein (base_queryset write) - Typ am Inhalt",
     ("GET", "/api/projekte/bausteine/files/{file_id}"): "Datei an einem Baustein - Leere Kennung (404); nosniff, sandbox",
     ("DELETE", "/api/projekte/bausteine/files/{file_id}"): "Datei an einem Baustein - Leere Kennung (404); Schreibrecht am Baustein, nur wer hochlud oder ein Administrator",
+    # Learn 0.1 (modules/learn/backend/api.py, access.py): jede Antwort ueber access.py - sichtbar = eigener Kurs oder
+    # Freigabe (core.Share), Entwuerfe nur fuer Bearbeitende; unsichtbar und nur lesbar beim Schreiben = 404.
+    ("GET", "/api/learn/academies"): "nur sichtbare Akademien und Kurse (access.courses_visible) - ohne Freigabe leer",
+    ("GET", "/api/learn/courses/{course_id}/tree"): "Leere Kennung (404); nur sichtbare Kurse, Entwuerfe nur fuer Bearbeitende",
+    ("POST", "/api/learn/academies"): "Eingabe zuerst; Recht learn.author (require_right)",
+    ("PATCH", "/api/learn/academies/{academy_id}"): "Eingabe zuerst; Recht learn.author (require_right)",
+    ("POST", "/api/learn/courses"): "Eingabe zuerst; Recht learn.author (require_right)",
+    ("PATCH", "/api/learn/courses/{course_id}"): "Eingabe zuerst; nur bearbeitbare Kurse (access.courses_editable), sonst 404",
+    ("DELETE", "/api/learn/courses/{course_id}"): "Leere Kennung (404); nur sichtbare Kurse, loeschen nur der Besitzer (403)",
+    ("POST", "/api/learn/courses/{course_id}/move"): "Eingabe zuerst; learn.author und bearbeitbarer Kurs",
+    ("POST", "/api/learn/modules"): "Eingabe zuerst; nur in bearbeitbaren Kursen, sonst 404",
+    ("PATCH", "/api/learn/modules/{module_id}"): "Eingabe zuerst; nur in bearbeitbaren Kursen, sonst 404",
+    ("DELETE", "/api/learn/modules/{module_id}"): "Leere Kennung (404); nur in bearbeitbaren Kursen",
+    ("POST", "/api/learn/modules/{module_id}/move"): "Eingabe zuerst; nur in bearbeitbaren Kursen, sonst 404",
+    ("POST", "/api/learn/lessons"): "Eingabe zuerst; nur in bearbeitbaren Kursen, sonst 404",
+    ("PATCH", "/api/learn/lessons/{lesson_id}"): "Eingabe zuerst; nur in bearbeitbaren Kursen (access.lessons_editable), sonst 404",
+    ("DELETE", "/api/learn/lessons/{lesson_id}"): "Leere Kennung (404); nur in bearbeitbaren Kursen",
+    ("POST", "/api/learn/lessons/{lesson_id}/move"): "Eingabe zuerst; nur in bearbeitbaren Kursen, Ziel im selben Kurs",
+    ("GET", "/api/learn/lessons/{lesson_id}"): "Leere Kennung (404); nur sichtbare Lektionen (access.lessons_visible) - Entwuerfe nur fuer Bearbeitende",
+    ("PUT", "/api/learn/lessons/{lesson_id}/content"): "Eingabe zuerst; nur bearbeitbare Lektionen, sonst 404; blockdoc.validate und media.sync",
+    ("PUT", "/api/learn/lessons/{lesson_id}/progress"): "Leere Kennung (404); nur sichtbare Lektionen, eigener Fortschritt",
+    ("DELETE", "/api/learn/lessons/{lesson_id}/progress"): "Leere Kennung (404); nur sichtbare Lektionen, eigener Fortschritt",
 }
 
 #: Muss in SESSION_ONLY stehen - die Verwaltung des Servers (Libre Workspace, als root), das Kunden-Portal.
@@ -218,9 +240,6 @@ MUST_NEED_SESSION = ("/api/libreworkspace",
 #: Quelldatei eines Moduls -> warum sie Dateien ohne das Recht „Daten exportieren“ (`core.export`)
 #: ausliefert: Einzeldateien bei der Arbeit, keine Massen-Exporte. Alle anderen nutzen `require_export`.
 DOWNLOADS = {
-    "modules/tickets/backend/attachments.py": "Anhang eines Tickets (Team und Portal) - Einzeldatei",
-    "modules/projekte/backend/attachments.py": "Anhang einer Aufgabe (Team über base_queryset; Portal nur freigegebene Anhänge freigegebener Aufgaben, gebremst; auch Dateien der Bausteine über public.serve_attachment) - Typ am Inhalt, nosniff, sandbox, Einzeldatei",
-    "modules/mail/backend/files.py": "Anhang einer Mail (Recht mail.read, Gruppen des Postfachs, Typ am Inhalt, nosniff, sandbox) - Einzeldatei",
     "modules/kundenportal/extensions/rechnungen/backend/api.py": "eine Rechnung als PDF im Portal - Einzeldatei",
     "modules/kundenportal/extensions/dokumente/backend/api.py": "ein freigegebenes Dokument im Portal oder fuers Team an der Organisation - Einzeldatei, nosniff, sandbox",
     "modules/kundenportal/extensions/dokumente/backend/nextcloud.py": "eine Datei aus dem freigegebenen Nextcloud-Ordner der Organisation im Portal - nur, was in der Liste des Ordners steht, Einzeldatei, nosniff, sandbox",

@@ -9,7 +9,7 @@ Actions-Runner.
 > [Business und Community](#business-und-community-entschieden-6112026). Wo unten noch „Beta“ und
 > „Release“ steht, ist der Stand vom 20./22.10.2026 gemeint; der Aufbau gilt unverändert.
 
-**Gewünscht:** Statt der Beta auf dem Mac (`modulstack-productive/`, `prod.sh`) läuft die
+**Gewünscht:** Statt der Beta auf dem Mac (`websuite-produktiv/`, `prod.sh`) läuft die
 WebSuite auf dem eigenen Server. Jede Installation wählt einen von drei Kanälen — bei der
 Installation oder später in den Einstellungen — und kann zwischen ihnen wechseln. Ist ein
 Stand gut, wird er mit einem Befehl zur Beta, später zum Release.
@@ -33,6 +33,22 @@ Bei jedem Push auf `main` und jedem Tag baut eine Forgejo-Action Prüfungen, Tes
 und Doku und hängt das fertige Paket an (Alpha: ein gleitendes Release `alpha`, sonst das
 Release des Tags). **Gebaut wird nie auf dem Server** (für den Core; Module baut der Server seit dem Plan [Einzel-Updates](../v1-3-2/einzel-updates.md) vom 22.10.2026 neu) — dort reichte der Speicher schon im
 Probelauf nicht; das Paket ist das, was heute `--prebuilt` mitgibt.
+
+## Vier Stränge (entschieden 7.11.2026)
+
+Ersetzt die drei Kanäle unten: Alpha wird **rein intern**, die Testserver der Kunden bekommen **Beta**.
+
+| Strang | Tag | Für wen | Freigeben am Mac |
+|---|---|---|---|
+| **Alpha** | `vX.Y.Z-alpha.N` | nur intern (eigene Server, aus dem Repository, nie über den Lizenzserver); in der App nur wählbar, wenn bei der Installation gewählt | `npm run release -- alpha --push` – nur vor der ersten Beta der Version |
+| **Beta** | `vX.Y.Z-beta.N` | der **Testserver** eines Business-Kunden (Rolle Test), über den Lizenzserver; Image `websuite:beta` in der privaten Registry | `npm run release -- beta --push` |
+| **Business** | `vX.Y.Z` | alle Business-Kunden, **sofort**; Image `websuite:latest` in der privaten Registry | `npm run release -- business --push` – die letzte Beta wird ohne Änderung `vX.Y.Z` |
+| **Community** | `vX.Y.Z` | alle, **14 Tage nach Business**, im öffentlichen Repository; Image `websuite-io/websuite:latest` | `npm run release -- community --push` – verweigert vor Ablauf der 14 Tage |
+
+Business und Community haben denselben Tag; Community bekommt ihn erst, wenn er ins öffentliche Repository
+kommt. Ein Kanal enthält seine Stufe und alle stabileren (`channels.py`, `channels.rs`): Beta nimmt auch
+`vX.Y.Z`. Der alte Name `release` heißt Community; `beta` ist wieder der Kanal Beta. `npm run release stable`
+gibt es nicht mehr. Wo unten „Business“ für die Beta-Tags steht, ist der Stand vom 6./7.11.2026 gemeint.
 
 ## Business und Community (entschieden 6.11.2026)
 
@@ -75,9 +91,10 @@ Verlauf. Entwicklung und Business bleiben privat.
 
 | Wo | Sichtbar | Was darin ist |
 |---|---|---|
-| `websuite-io/websuite-dev` | privat | Entwicklung: `main`, alle Tags (Alpha, Business, Community), Releases mit Paketen; Schutz von `main` mit der Prüfung „sicherheit“ |
+| das Entwicklungs-Repository | privat | Entwicklung: `main`, alle Tags (Alpha, Business, Community), Releases mit Paketen; Schutz von `main` mit der Prüfung „sicherheit“ |
 | `websuite-io/websuite` | **öffentlich** | nur Community: **ein Commit je Release** („WebSuite vX.Y.Z“, der Stand des Tags auf dem vorigen), der Tag, das Release mit Paket und das Image `websuite:<version>`/`latest`. Den Verlauf der Entwicklung sieht man dort nicht. Leer bis zum ersten Community-Release nach dem 7.11.2026 |
-| `websuite-io/websuite-archiv` | privat, archiviert | der Verlauf vor der Bereinigung vom 7.11.2026 mit den alten Releases – nie veröffentlichen |
+| das Repository des Business-Core | privat | der **Business-Core** (8.11.2026): derselbe Core allein wie unten, aber **sofort** mit jeder Business-Version – für Business-Kunden und Partner, die darauf eigene Apps bauen |
+| `websuite-io/modulstack` | **öffentlich** | der **Community-Core** (modulstack.app, entschieden 8.11.2026): mit jeder Community-Version derselbe Stand ohne `modules/`, `products/websuite/`, `docs/module/`, `docs/websuite/`, mit dem Starter als `products/starter/` und der README aus `core/README.md` – ein Commit je Version, der Tag; kein Paket, kein Image. Wer eine eigene App bauen will, nimmt dieses |
 
 - **Bereinigt** am 7.11.2026 vor dem Umzug: der Verlauf ohne lokale Werkzeug- und Betriebsdateien,
   alte Datenbanken, `.env` und Build-Ausgaben, mit einem Autor; der Stand selbst unverändert.
@@ -96,14 +113,16 @@ Verlauf. Entwicklung und Business bleiben privat.
 
 | Punkt | Status |
 |---|---|
-| Kanalnamen `alpha`, `business`, `community` in `channels.py` (und `channels.rs`, Programm des Update-Dienstes), `install.sh`, `update.sh`, `release.mjs` (`business`, `stable`), Aliase für `beta` und `release` | ○ |
-| Migration der Einstellung `DATA_DIR/channel` und des Tags (`-beta.N` bleibt lesbar) | ○ |
-| Kopfzeile: Abzeichen je Kanal (Business ohne „Beta“), Texte in den Einstellungen → Updates | ○ |
-| Lizenzschlüssel für Business, Prüfung beim Laden der Pakete, Rückfall auf Community | ○ |
-| Doku: Beta auf dem Mac und `docs/websuite/` auf die neuen Namen | ○ |
+| Kanalnamen `alpha`, `business`, `community` in `channels.py` (und `channels.rs`, Programm des Update-Dienstes), `install.sh`, `update.sh`, `release.mjs` (`business`, `stable`), Aliase für `beta` und `release` | ✅ (7.11.2026): `channels.py`/`channels.rs` mit `channel_name` und `ALIASES`, Stufe im Tag bleibt (`-beta.N`); Module im Store behalten ihre Stufe (`stage_for`) |
+| Migration der Einstellung `DATA_DIR/channel` und des Tags (`-beta.N` bleibt lesbar) | ✅ (7.11.2026): keine Datei wird umgeschrieben – alte Namen in `update.json`, `--channel` und der Einstellungsdatei gelten als Aliase; der Kanal für Updates steht neu in `MODULSTACK_UPDATE_CHANNEL`, `MODULSTACK_CHANNEL` ist nur noch das Abzeichen (nur Alpha) |
+| Kopfzeile: Abzeichen je Kanal (Business ohne „Beta“), Texte in den Einstellungen → Updates | ✅ (7.11.2026): Business ohne „Beta“ und ohne Warnung auf der Anmeldeseite, Alpha mit Abzeichen; Einstellungen → Updates zeigt „Business“ und „Community“ |
+| Lizenzschlüssel für Business, Prüfung beim Laden der Pakete, Rückfall auf Community | ✅ (7.11.2026) – [Editionen](editionen.md): Prüfung beim Lizenzserver, Update-Dienst lädt Business nur mit gültigem Schlüssel, 30 Tage Kulanz, dann Community |
+| Doku: Beta auf dem Mac und `docs/websuite/` auf die neuen Namen | ✅ (7.11.2026): [Editionen](../../websuite/editionen.md) mit den neuen Namen; die Anleitung zur Beta auf dem Mac ist lokal |
 | [Öffentlich nur Community](#öffentlich-nur-community-entschieden-7112026): `npm run release stable` erst 14 Tage nach der Beta; prüft den Stand (verbotene Dateien, Hinweis „nicht öffentlich“), legt den Schnappschuss in `websuite` an, das Release mit Paket, baut und prüft das Image aus genau diesem Stand und lädt es hoch | ✅ (7.11.2026, Probelauf; das erste echte Community-Release steht aus) |
-| Business-Pakete und -Images nicht über die öffentliche Registry, sondern über den [Lizenzserver](editionen.md) | ○ |
-| Server von Business-Kunden laden aus `websuite-dev` bzw. vom Lizenzserver, Community-Server aus `websuite` | ○ |
+| Business-Pakete und -Images nicht über die öffentliche Registry, sondern über den [Lizenzserver](editionen.md) | ✅ gebaut (7.11.2026): Registry im Lizenzserver, Images in der privaten Organisation; in Betrieb nehmen ○ |
+| [Der Core allein](#öffentlich-nur-community-entschieden-7112026), in zwei Editionen: `npm run release -- business --push` legt den Core sofort im privaten Repository des Business-Core ab (muss privat sein; Organisation aus `MODULSTACK_BUSINESS_OWNER`), `community --push` 14 Tage später in `websuite-io/modulstack` (muss öffentlich sein) – `coreEntries`, ein Commit je Version, geprüft wie Community; `npm run release -- core --push` holt beides nach. Die Kopie besteht ihre eigenen Prüfungen – was WebSuite braucht, läuft dort nicht (`websuite` in Python und Vitest), die Doku baut aus `core/mkdocs.yml` (`npm run docs:build` nimmt die des Produkts, sonst die des Core) | ✅ gebaut (8.11.2026); das Repository auf öffentlich stellen und das erste Mal veröffentlichen ○ |
+| Doku als Webseite (8.11.2026): `community --push` baut aus dem Tag das Image `websuite-io/docs` (docs.websuite.io und docs.modulstack.app, statisch, Caddy ohne Rechte, CSP nur eigene Quellen, keine Schriften von Google) – auf dem Server `docker compose pull && docker compose up -d` (`products/websuite/docs-site/`) | ✅ gebaut (8.11.2026); Server einrichten ○ |
+| Server von Business-Kunden laden aus dem Entwicklungs-Repository bzw. vom Lizenzserver, Community-Server aus `websuite` | ✅ (7.11.2026): Business mit Schlüssel und Lizenzadresse über den Lizenzserver (Paket und Code als Bundle), sonst aus dem Repository |
 
 ## Auf dem Server
 
@@ -128,7 +147,7 @@ Verlauf. Entwicklung und Business bleiben privat.
 
 ## Was wegfällt
 
-Läuft der eigene Server im Kanal Beta, fallen `prod.sh`, der worktree `modulstack-productive/`
+Läuft der eigene Server im Kanal Beta, fallen `prod.sh`, der worktree `websuite-produktiv/`
 und der Zweig `beta` weg. Dazu: Beta auf dem Mac durch eine Seite über
 die Kanäle ersetzen, die Regel „nur mit `./prod.sh update`“ streichen.
 
@@ -138,10 +157,12 @@ die Kanäle ersetzen, die Regel „nur mit `./prod.sh update`“ streichen.
 |---|---|
 | Versionen mit Vorabstufe: `npm run release beta|stable` kennt `-beta.N` (`core/tools/release.mjs`); Alpha erst mit einer Action | ✅ Beta und Release |
 | Forgejo-Action: Prüfungen, Tests, Paket bauen, an das Release hängen; `alpha` gleitend | entfällt vorerst — gebaut wird am Mac (entschieden 22.10.2026) |
+| Alpha-Stände am Mac: `npm run release -- alpha --push` setzt `v<version>-alpha.N` (nur vor der ersten Beta der Version), Paket und Signatur, ohne Bundle und Image – rein intern | ✅ (7.11.2026, entschieden: Befehl am Mac statt Action) |
+| [Vier Stränge](#vier-stränge-entschieden-7112026): Kanäle `alpha`, `beta`, `business`, `community` in `channels.py`/`channels.rs`, `update.sh`, `install.sh`, App; `npm run release -- business` (letzte Beta wird `vX.Y.Z`, Bundle `snapshot/business`, Image `latest`) und `-- community` (14 Tage nach Business); Beta mit Bundle `snapshot/beta` und Image `beta` | ✅ (7.11.2026) |
 | `install.sh --channel`, `update.sh` aus dem Paket statt aus Git, Sicherung vor jedem Update | ✅ |
 | Dienst `modulstack-update` und Einstellungen → Über → Updates (Kanal wählen, aktualisieren, Fortschritt) | ✅ |
 | Wechseln nach unten: warten oder Sicherung zurückspielen | 🚧 warten ✅; sofort zurück mit der Sicherung offen |
-| Erste Beta auf dem eigenen Server; danach `prod.sh` und `modulstack-productive/` entfernen | ○ braucht Dustin: Token, `npm run release -- beta --push`, Update per `get.sh` |
+| Erste Beta auf dem eigenen Server; danach `prod.sh` und `websuite-produktiv/` entfernen | ○ braucht der Betreiber: Token, `npm run release -- beta --push`, Update per `get.sh` |
 
 **Fertig, wenn** ein Befehl am Mac einen Stand zur Beta macht und der eigene Server ihn ohne
 Zutun installiert, und ein Wechsel nach Release dort wartet, bis Release gleichzieht.

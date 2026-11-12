@@ -89,6 +89,10 @@ Dann gibt es **eine** Verbindung für beide:
 
 ## Regeln
 
+- **Das Geheimnis steht verschlüsselt in der Datenbank** (seit 8.11.2026, `SealedTextField` in `platform/sealed.py`,
+  AES-GCM mit einem Schlüssel aus `SECRET_KEY`): ein Abzug der Datenbank allein verrät kein Token. Im Code ist
+  `connection.secret` der Klartext. Wer `SECRET_KEY` wechselt, nimmt den alten in `SECRET_KEY_FALLBACKS` mit –
+  sonst sind die Geheimnisse leer und müssen neu eingetragen werden.
 - **Das Geheimnis verlässt den Server nie.** Die API sagt nur `has_secret`; ein leeres Feld
   beim Ändern behält das alte. Module holen es mit `connections.get(id, kind)`.
 - **Nicht in `/api/db`, nicht in der Sicherung** — eine Sicherung ist eine Datei, die

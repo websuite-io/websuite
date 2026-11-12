@@ -4,10 +4,10 @@
   import { beforeNavigate } from '$app/navigation';
   import { requireUser } from '#core/auth/auth.ts';
   import { loadSettings, saveSettings } from '#core/api/account.ts';
-  import { Alert, AlertDescription } from '#core/design/ui/alert/index.ts';
-  import { Badge } from '#core/design/ui/badge/index.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
+  import { Alert, AlertDescription } from '#design/ui/alert/index.ts';
+  import { Badge } from '#design/ui/badge/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
   import { confirmAction } from '#core/shell/confirmDialog.svelte.ts';
   import { modules } from '#core/shell/registry.svelte.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';

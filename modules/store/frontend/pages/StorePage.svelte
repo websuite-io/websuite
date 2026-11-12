@@ -1,10 +1,10 @@
 <script lang="ts">
   import { t } from '#core/i18n/i18n.svelte.ts';
-  import SelectionPill from '#core/design/SelectionPill.svelte';
+  import SelectionPill from '#design/SelectionPill.svelte';
   import { BRAND } from '#core/design/brand/brand.ts';
   import { onDestroy, onMount } from 'svelte';
   import { toast } from 'svelte-sonner';
-  import PageShell from '#core/shell/PageShell.svelte';
+  import PageShell from '#design/PageShell.svelte';
   import { RefreshCw, Search, Upload, X } from '@lucide/svelte';
   import { requireUser } from '#core/auth/auth.ts';
   import { apiFetch, readJson } from '#core/api/http.ts';
@@ -12,8 +12,8 @@
   import { rememberAvailable } from '#core/shell/moduleAvailability.ts';
   import { page } from '$app/state';
   import { setModuleChannel } from '../lib/api';
-  import { Alert, AlertDescription } from '#core/design/ui/alert/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
+  import { Alert, AlertDescription } from '#design/ui/alert/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
   import ModuleJobProgress from '#core/platform/ModuleJobProgress.svelte';
   import { connection } from '#core/shell/connection.svelte.ts';
   import { confirmAction } from '#core/shell/confirmDialog.svelte.ts';

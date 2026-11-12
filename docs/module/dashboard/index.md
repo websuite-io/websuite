@@ -96,7 +96,7 @@ Widget schreibt dann „nicht verfügbar“ statt einer Zahl. Unter Linux (Serve
 | Anmeldung, Katalog | `frontend/module.ts` |
 | Seite | `frontend/pages/DashboardHome.svelte` |
 | Rahmen jedes Widgets | `frontend/components/WidgetShell.svelte` |
-| Kachel für App und Link | `AppTile` im Core (`core/frontend/design/AppTile.svelte`) |
+| Kachel für App und Link | `AppTile` im Core (`core/designs/standard/AppTile.svelte`) |
 | Raster, Ziehen, Tastatur | `frontend/components/DashboardGrid.svelte` |
 | Befehlspalette, Einstellungen | `frontend/components/DashboardCommand.svelte`, `WidgetSettingsDialog.svelte` |
 | Anordnung (rein, geprüft) | `frontend/lib/layout.ts` |

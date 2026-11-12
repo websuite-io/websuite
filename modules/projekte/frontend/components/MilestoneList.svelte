@@ -3,11 +3,11 @@
   import { SvelteSet } from 'svelte/reactivity';
   import { toast } from 'svelte-sonner';
   import { ChevronDown, Eye, EyeOff, Trash2 } from '@lucide/svelte';
-  import Hint from '#core/design/Hint.svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Checkbox } from '#core/design/ui/checkbox/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
+  import Hint from '#design/Hint.svelte';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Checkbox } from '#design/ui/checkbox/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
   import { t, language } from '#core/i18n/i18n.svelte.ts';
   import Contributions from '#core/shell/Contributions.svelte';
   import { createMilestone, createTask, deleteMilestone, updateMilestone, updateTask } from '../lib/api';

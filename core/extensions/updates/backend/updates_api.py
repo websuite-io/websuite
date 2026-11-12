@@ -20,7 +20,7 @@ import time
 from pathlib import Path
 
 from django.conf import settings
-from ninja import Router, Schema
+from ninja import Body, Router, Schema
 from ninja.errors import HttpError
 from ninja.security import django_auth
 
@@ -28,6 +28,9 @@ from core.backend.accounts.reauth import require_recent_login
 from core.backend.platform import channels
 from core.backend.platform.update_state import (
     _git,
+    WAYS,
+    allowed_channels,
+    policy,
     preferences,
     read_update_json,
     running_version,
@@ -138,23 +141,83 @@ def overview(request, refresh: bool = False):
         "status": server_status(),
         # Module, die die neueste Version nicht zulassen - nachts wartet der Core auf sie.
         "blocked_by": blocked,
+        # Beta nur mit Business-Schluessel, Alpha nur intern.
+        "channels": allowed_channels(),
+        # Was auf dem Testserver laeuft (vom Lizenzserver) - zum Uebernehmen, wenn es neuer ist.
+        "test_server": _test_server(running),
+        # Sicherheits-/Funktionsupdates „ueber den Testserver“ einstellbar (Business-Produktivserver).
+        "policy_allowed": _test_server(running, any_version=True) is not None,
     }
 
 
 class PreferencesIn(Schema):
     channel: str
     auto: bool
+    #: `{"security": "direct"|"test", "features": "direct"|"test"}` - nur ein Business-Produktivserver
+    policy: dict | None = None
 
 
 @router.put("")
 def save_preferences(request, body: PreferencesIn):
     require_admin(request)
     require_recent_login(request)
-    if body.channel not in channels.CHANNELS:
+    channel = channels.channel_name(body.channel)
+    if channel is None:
         raise HttpError(400, tr("Unbekannter Kanal."))
+    if channel not in allowed_channels():
+        raise HttpError(403, tr("Den Kanal Beta gibt es nur mit Business-Schlüssel, Alpha nur intern."))
+    data = {**read_update_json(), "channel": channel, "auto": body.auto}
+    if body.policy is not None:
+        if set(body.policy) - {"security", "features"} or any(v not in WAYS for v in body.policy.values()):
+            raise HttpError(400, tr("Unbekannte Einstellung."))
+        wanted = {**policy(data), **body.policy}
+        # „Ueber den Testserver“ gibt es nur auf dem Produktivserver mit Business-Schluessel.
+        if "test" in wanted.values() and _test_server(running_version(), any_version=True) is None:
+            raise HttpError(403, tr("Über den Testserver geht nur auf dem Produktivserver mit Business-Schlüssel."))
+        data["policy"] = wanted
     # Die Kanaele der Module bleiben stehen.
-    write_update_json({**read_update_json(), "channel": body.channel, "auto": body.auto})
+    write_update_json(data)
     return overview(request)
+
+
+def _test_server(running: str | None, any_version: bool = False) -> dict | None:
+    """
+    Der Testserver dieses Schluessels, wie ihn der Lizenzserver zuletzt nannte - nur auf dem Produktivserver einer
+    gueltigen Business-Edition. `adoptable`: seine Version ist neuer als die laufende und keine Alpha.
+    `any_version`: auch ohne bekannten Testserver (fuer die Einstellung „ueber den Testserver“).
+    """
+    from core.backend.platform.edition import edition_status, read_record
+
+    status = edition_status(Path(settings.DATA_DIR))
+    if status["edition"] != "business" or status["role"] != "production":
+        return None
+    found = read_record(Path(settings.DATA_DIR)).get("test_server")
+    found = found if isinstance(found, dict) else {}
+    version = f"v{found.get('version') or ''}"
+    if channels.parse(version) is None:
+        return {"version": None, "channel": None, "last_seen": None, "adoptable": False} if any_version else None
+    return {"version": version, "channel": found.get("channel"), "last_seen": found.get("last_seen"),
+            "adoptable": channels.stage_of(version) != "alpha" and channels.newer(version, running)}
+
+
+@router.post("/adopt")
+def adopt(request, body: dict = Body(...)):
+    """
+    Die Version des Testservers auf diesem Produktivserver einspielen: genau die, die der Lizenzserver fuer den
+    Testserver nannte - der Auftrag geht wie „Jetzt aktualisieren“ an `modulstack-update` (`target`).
+    """
+    require_admin(request)
+    require_recent_login(request)
+    if settings.CONTAINER:
+        raise HttpError(409, tr("Im Container kommen Updates mit einem neuen Image."))
+    if not STATE_DIR.is_dir():
+        raise HttpError(409, tr("Dieser Server ist für Updates aus der App nicht eingerichtet."))
+    found = _test_server(running_version())
+    if not found or not found["adoptable"] or body.get("version") != found["version"]:
+        raise HttpError(409, tr("Diese Version läuft nicht auf dem Testserver oder ist nicht neuer."))
+    write_update_json({**read_update_json(), "target": found["version"]})
+    (Path(settings.DATA_DIR) / "update-request").touch()
+    return {"requested": True}
 
 
 @router.post("/run")
@@ -165,5 +228,9 @@ def run_update(request):
         raise HttpError(409, tr("Im Container kommen Updates mit einem neuen Image."))
     if not STATE_DIR.is_dir():
         raise HttpError(409, tr("Dieser Server ist für Updates aus der App nicht eingerichtet."))
+    # Ein normales Update: die neueste im Kanal - eine frueher gewuenschte Version gilt nicht mehr.
+    data = read_update_json()
+    if data.pop("target", None) is not None:
+        write_update_json(data)
     (Path(settings.DATA_DIR) / "update-request").touch()
     return {"requested": True}

@@ -286,3 +286,19 @@ def test_laeufe_einer_regel_nur_fuer_admins(client, chef):
     assert client.get(f"/api/automationen/rules/{rule.pk}/runs").status_code == 401
     assert client.login(username="chef", password="geheim123")
     assert client.get(f"/api/automationen/rules/{rule.pk + 1000}/runs").status_code == 404
+
+
+def test_mails_einer_regel_sind_gebremst(chef, django_capture_on_commit_callbacks, monkeypatch):
+    """
+    Eine Regel mit Empfaenger aus dem Ereignis (etwa einem oeffentlichen Formular) verschickt nicht beliebig viele
+    Mails: je Regel und Stunde, und je Empfaenger und Tag begrenzt.
+    """
+    monkeypatch.setattr(rules, "MAILS_PER_RULE_HOUR", 3)
+    monkeypatch.setattr(rules, "MAILS_PER_ADDRESS_DAY", 2)
+    regel(chef, config={"to": "{contact_email}", "subject": "Danke", "text": "Hallo"})
+    for adresse in ("a@x.de", "a@x.de", "a@x.de", "b@x.de", "c@x.de"):
+        emit(django_capture_on_commit_callbacks, {**EXAMPLE, "contact_email": adresse})
+    rules.run()
+    an = [m.to[0] for m in mail.outbox]
+    assert an.count("a@x.de") == 2 and len(an) == 3
+    assert RuleRun.objects.filter(state=RuleRun.FAILED).count() == 2

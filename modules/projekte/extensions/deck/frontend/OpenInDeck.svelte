@@ -6,9 +6,9 @@
 -->
 <script lang="ts">
   import { ExternalLink, Kanban } from '@lucide/svelte';
-  import Hint from '#core/design/Hint.svelte';
+  import Hint from '#design/Hint.svelte';
   import { safeHref } from '#core/design/safeHref.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { ensureBoard, projectBoards } from './api.svelte';
 

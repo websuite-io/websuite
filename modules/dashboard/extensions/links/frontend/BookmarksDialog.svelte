@@ -1,10 +1,10 @@
 <!-- Lesezeichen bearbeiten: Gruppen und Links hinzufügen, verschieben, entfernen. -->
 <script lang="ts">
   import { t } from '#core/i18n/i18n.svelte.ts';
-  import * as Dialog from '#core/design/ui/dialog/index.ts';
-  import Hint from '#core/design/Hint.svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
+  import * as Dialog from '#design/ui/dialog/index.ts';
+  import Hint from '#design/Hint.svelte';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
   import { ArrowDown, ArrowUp, Plus, Trash2 } from '@lucide/svelte';
   import { cleanGroups, move, type BookmarkGroup } from './bookmarks';
 

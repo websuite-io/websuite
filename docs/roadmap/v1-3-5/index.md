@@ -15,7 +15,7 @@ Organisationen) gemeinsam oder je Unternehmen getrennt ist. Setzt [1.3.2](../v1-
 - **Neu:** **Kunden-Portal je Unternehmen:** Jedes Unternehmen hat sein Portal mit eigener Adresse, Logo, Farbe und Absender; ein Zugang gehört genau einem Unternehmen und sieht nur dessen Anliegen, Projekte, Leistungen und Rechnungen.
 - **Neu:** **Anmelden im Portal mit Code:** Kunden geben erst ihre E-Mail-Adresse ein und melden sich dann mit Passwort oder einem Code per Mail an; je Unternehmen abschaltbar.
 - **Neu:** **ERPNext je Unternehmen:** Jedes Unternehmen hat seine Company in ERPNext; Rechnungen und offene Posten erscheinen nur beim richtigen Unternehmen.
-- **Neu:** **Kurzzeichen vor der Nummer:** Je Unternehmen einschaltbar: neue Projekte und Tickets heißen dann etwa `OM-O13418PR1T1` und zählen getrennt; bestehende Nummern bleiben.
+- **Neu:** **Kurzzeichen vor der Nummer:** Je Unternehmen einschaltbar: neue Projekte und Tickets heißen dann etwa `OM-O20433PR1T1` und zählen getrennt; bestehende Nummern bleiben.
 - **Neu:** **Einstellungen je Unternehmen:** In den Einstellungen der Fristen wählen Sie „Für alle“ oder „Für …“ ein Unternehmen; ein Unternehmen ohne eigene Werte nimmt die für alle.
 - **Neu:** **Kennzahlen je Unternehmen:** Auswertungen in KPI und ihre Widgets zeigen die Zahlen des gewählten Unternehmens, unter „Alle“ auch nebeneinander.
 - **Neu:** **Deck und Helpdesk je Unternehmen:** Jedes Unternehmen kann ein eigenes Deck-Board und eine eigene Helpdesk-Verbindung haben; Karten und Tickets landen im richtigen Unternehmen.
@@ -55,7 +55,7 @@ Organisationen) gemeinsam oder je Unternehmen getrennt ist. Setzt [1.3.2](../v1-
   Zeile je Organisation und Unternehmen.
 - **ERPNext:** je Unternehmen der WebSuite eine Company in ERPNext; Rechnungen, Kunden und
   Kontenrahmen je Company.
-- **Nummern:** je Unternehmen ein Kurzzeichen vor den Nummern, einschaltbar (z.B. `BT-O10012PR4T1`) —
+- **Nummern:** je Unternehmen ein Kurzzeichen vor den Nummern, einschaltbar (z.B. `BT-O20005PR4T1`) —
   [Stufe 6](#stufe-6-nummern-einstellungen-kennzahlen-je-unternehmen).
 - **Portal:** Adresse (Domain) des Portals bestimmt das Unternehmen; Logo, Name, Farbe und
   Mail-Absender kommen von dort.

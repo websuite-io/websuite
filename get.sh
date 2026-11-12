@@ -2,9 +2,13 @@
 #
 # WebSuite auf einem Server mit Libre Workspace installieren oder aktualisieren - ein Befehl:
 #
-#   export WEBSUITE_TOKEN=<token aus Forgejo, Berechtigung „repository: Lesen“>
-#   curl -fsSL -H "Authorization: token $WEBSUITE_TOKEN" \
-#     https://forgejo.bit-tag.com/api/v1/repos/websuite-io/websuite/raw/get.sh | sudo -E bash
+#   curl -fsSL https://forgejo.bit-tag.com/api/v1/repos/websuite-io/websuite/raw/get.sh | sudo -E bash
+#
+# Das Repository ist oeffentlich, ein Token braucht es nicht. Nur fuer einen privaten Spiegel:
+# `export WEBSUITE_TOKEN=<token>` (Forgejo, „repository: Lesen“) vor dem Aufruf.
+#
+# Geprueft wird vor dem Entpacken: Pruefsumme und **Signatur des Herstellers** (Schluessel unten, `RELEASE_SIGNER`),
+# und dass der geladene Code genau der ist, fuer den das Paket gebaut wurde (`release.txt`, Baum des Commits).
 #
 # Optionen, angehängt mit `| sudo -E bash -s -- …`:
 #   --version TAG   eine bestimmte Version, z. B. v1.3.0-beta.1 (Vorgabe: die neueste)
@@ -23,6 +27,9 @@ set -euo pipefail
 FORGEJO="${WEBSUITE_FORGEJO:-https://forgejo.bit-tag.com}"
 REPO="${WEBSUITE_REPO:-websuite-io/websuite}"
 ASSET="websuite-prebuilt.tar.gz"
+# Wem dieses Skript Releases glaubt (Zweck websuite-release) - derselbe Schluessel wie in core/keys/allowed_signers.
+# Steht hier fest, weil das Skript selbst der Anker ist: aus dem Paket kaeme er zu spaet.
+RELEASE_SIGNER='modulstack-release namespaces="websuite-release" ssh-ed25519 SCHLUESSEL-FOLGT'
 VERSION=""; NAME="websuite"; YES=0; CHECK_ONLY=0
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -44,7 +51,7 @@ m() { if [ "$MODULSTACK_LANG" = de ]; then printf '%s' "$1"; else printf '%s' "$
 say() { printf '\n→ %s\n' "$*"; }
 fail() { echo "$(m Abbruch Aborted): $*" >&2; exit 1; }
 
-[ "$(id -u)" -eq 0 ] || fail "$(m "bitte mit sudo -E aufrufen (das -E reicht WEBSUITE_TOKEN durch)." "please run with sudo -E (-E passes WEBSUITE_TOKEN on).")"
+[ "$(id -u)" -eq 0 ] || fail "$(m "bitte mit sudo aufrufen." "please run with sudo.")"
 
 # --- Vorabprüfung: was passieren wird, und ob der Server bereit ist - ändert nichts ---------------
 PROBLEMS=0
@@ -137,15 +144,26 @@ if [ "$PROBLEMS" -gt 0 ]; then
 fi
 [ "$CHECK_ONLY" = 1 ] && { echo; m "Bereit. Installieren: denselben Befehl ohne --check." "Ready. To install: run the same command without --check."; echo; exit 0; }
 
-[ -n "${WEBSUITE_TOKEN:-}" ] || fail "$(m "WEBSUITE_TOKEN fehlt - erst" "WEBSUITE_TOKEN is missing - first"): export WEBSUITE_TOKEN=<token>"
+command -v ssh-keygen >/dev/null || fail "$(m "ssh-keygen fehlt (Paket openssh-client) - ohne kann die Signatur nicht geprueft werden." "ssh-keygen is missing (package openssh-client) - the signature cannot be checked without it.")"
+case "$RELEASE_SIGNER" in *SCHLUESSEL-FOLGT*)
+  [ "${WEBSUITE_ALLOW_UNSIGNED:-}" = 1 ] || fail "$(m "Dieses Skript kennt noch keinen Schluessel fuer Releases - nichts installiert." "This script does not know a release key yet - nothing installed.")" ;;
+esac
 
-api() { curl -fsSL -H "Authorization: token $WEBSUITE_TOKEN" "$FORGEJO/api/v1/repos/$REPO/$1"; }
+# Ein Token nur, wenn gesetzt (privater Spiegel) - ueber die Standardeingabe, nie in der Prozessliste.
+fetch() {
+  if [ -n "${WEBSUITE_TOKEN:-}" ]; then
+    printf 'header = "Authorization: token %s"\n' "$WEBSUITE_TOKEN" | curl -fsSL --proto '=https' -K - "$@"
+  else
+    curl -fsSL --proto '=https' "$@"
+  fi
+}
+api() { fetch "$FORGEJO/api/v1/repos/$REPO/$1"; }
 
 say "Version"
 if [ -n "$VERSION" ]; then
-  RELEASE="$(api "releases/tags/$VERSION")" || fail "$(m "Version $VERSION nicht gefunden (oder der Token gilt nicht)." "Version $VERSION not found (or the token is not valid).")"
+  RELEASE="$(api "releases/tags/$VERSION")" || fail "$(m "Version $VERSION nicht gefunden." "Version $VERSION not found.")"
 else
-  RELEASE="$(api "releases?limit=1")" || fail "$(m "Keine Verbindung zu $FORGEJO - stimmt der Token?" "No connection to $FORGEJO - is the token correct?")"
+  RELEASE="$(api "releases?limit=1")" || fail "$(m "Keine Verbindung zu" "No connection to") $FORGEJO."
 fi
 read -r TAG URL < <(printf '%s' "$RELEASE" | python3 -c '
 import json, sys
@@ -159,8 +177,8 @@ echo "$TAG"
 
 # Vorabversionen (…-beta.N, …-alpha.N): deutlich warnen und bestätigen lassen. Die Frage geht an das
 # Terminal, nicht an stdin - das ist hier das Skript selbst (curl | bash).
-case "$TAG" in *-alpha*) CHANNEL=alpha ;; *-beta*) CHANNEL=beta ;; *) CHANNEL=release ;; esac
-if [ "$CHANNEL" != release ] && [ "$MODULSTACK_LANG" != de ]; then
+case "$TAG" in *-alpha*) CHANNEL=alpha ;; *-beta*) CHANNEL=beta ;; *) CHANNEL=community ;; esac
+if [ "$CHANNEL" != community ] && [ "$MODULSTACK_LANG" != de ]; then
   cat <<WARN
 
   ┌──────────────────────────────────────────────────────────────────────┐
@@ -172,7 +190,7 @@ if [ "$CHANNEL" != release ] && [ "$MODULSTACK_LANG" != de ]; then
   └──────────────────────────────────────────────────────────────────────┘
 
 WARN
-elif [ "$CHANNEL" != release ]; then
+elif [ "$CHANNEL" != community ]; then
   cat <<WARN
 
   ┌──────────────────────────────────────────────────────────────────────┐
@@ -185,7 +203,7 @@ elif [ "$CHANNEL" != release ]; then
 
 WARN
 fi
-if [ "$CHANNEL" != release ]; then
+if [ "$CHANNEL" != community ]; then
   if [ "$YES" != 1 ]; then
     { : </dev/tty; } 2>/dev/null || fail "$(m "keine Rückfrage möglich - mit --yes bestätigen" "cannot ask - confirm with --yes"): | sudo -E bash -s -- --yes"
     printf '  %s ' "$(m "Trotzdem installieren? Tippe „ja“:" "Install anyway? Type “yes”:")" >/dev/tty
@@ -196,16 +214,35 @@ fi
 
 WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
 say "$(m "Oberfläche laden" "Downloading the interface")"
-curl -fsSL -H "Authorization: token $WEBSUITE_TOKEN" -o "$WORK/$ASSET" "$URL" || fail "$(m "Paket nicht ladbar" "Cannot download package"): $URL"
-mkdir "$WORK/prebuilt" && tar -xzf "$WORK/$ASSET" -C "$WORK/prebuilt"
+for f in "$ASSET" "$ASSET.sha256" "$ASSET.sig"; do
+  [ "$f" = "$ASSET.sig" ] && [ "${WEBSUITE_ALLOW_UNSIGNED:-}" = 1 ] && case "$RELEASE_SIGNER" in *SCHLUESSEL-FOLGT*) continue ;; esac
+  fetch -o "$WORK/$f" "${URL%/*}/$f" || fail "$(m "Nicht ladbar" "Cannot download"): ${URL%/*}/$f"
+done
+(cd "$WORK" && sha256sum -c --quiet "$ASSET.sha256") || fail "$(m "Die Pruefsumme des Pakets stimmt nicht." "The package checksum does not match.")"
+if [ -f "$WORK/$ASSET.sig" ]; then
+  printf '%s\n' "$RELEASE_SIGNER" >"$WORK/allowed_signers"
+  ssh-keygen -Y verify -f "$WORK/allowed_signers" -I modulstack-release -n websuite-release -s "$WORK/$ASSET.sig" \
+    <"$WORK/$ASSET" >/dev/null 2>&1 || fail "$(m "Die Signatur des Pakets stimmt nicht - nichts installiert." "The package signature does not match - nothing installed.")"
+  echo "  $(m "Signatur geprueft" "Signature verified")"
+fi
+# Erst nach der Pruefung entpacken - ohne fremde Besitzer und Rechte aus dem Archiv.
+mkdir "$WORK/prebuilt" && tar --no-same-owner --no-same-permissions -xzf "$WORK/$ASSET" -C "$WORK/prebuilt"
 [ -f "$WORK/prebuilt/app/index.html" ] || fail "$(m "Das Paket enthält keine Oberfläche." "The package contains no interface.")"
 
 say "Code $TAG"
-# Der Token steht in der Adresse - install.sh legt sie nur für den Dienst-Benutzer lesbar ab, damit
-# der nächste Aufruf ohne neuen Token aktualisieren kann.
-SOURCE="https://token:$WEBSUITE_TOKEN@${FORGEJO#https://}/$REPO.git"
+# Mit Token (privater Spiegel) steht er in der Adresse - install.sh legt sie nur fuer den Dienst-Benutzer lesbar ab.
+if [ -n "${WEBSUITE_TOKEN:-}" ]; then SOURCE="https://token:$WEBSUITE_TOKEN@${FORGEJO#https://}/$REPO.git"
+else SOURCE="$FORGEJO/$REPO.git"; fi
 git -c safe.directory='*' -c advice.detachedHead=false clone --quiet --depth 1 --branch "$TAG" "$SOURCE" "$WORK/src" \
-  || fail "$(m "Code nicht ladbar - darf der Token das Repository lesen?" "Cannot download the code - may the token read the repository?")"
+  || fail "$(m "Code nicht ladbar." "Cannot download the code.")"
+# Genau der Code, fuer den das (signierte) Paket gebaut wurde - ein umgehaengter Tag faellt hier auf.
+WANT_TREE="$(sed -n 's/^tree \([0-9a-f]\{40\}\)$/\1/p' "$WORK/prebuilt/release.txt" 2>/dev/null || true)"
+if [ -n "$WANT_TREE" ]; then
+  [ "$(git -c safe.directory='*' -C "$WORK/src" rev-parse 'HEAD^{tree}')" = "$WANT_TREE" ] \
+    || fail "$(m "Der Code von $TAG passt nicht zum signierten Paket - nichts installiert." "The code of $TAG does not match the signed package - nothing installed.")"
+elif [ "${WEBSUITE_ALLOW_UNSIGNED:-}" != 1 ]; then
+  fail "$(m "Das Paket nennt seinen Code nicht (release.txt) - zu alt fuer diese get.sh." "The package does not name its code (release.txt) - too old for this get.sh.")"
+fi
 
 # Nur wenn noetig - aeltere Fassungen von setup-modulstack kennen --ext-port nicht.
 EXTRA=()

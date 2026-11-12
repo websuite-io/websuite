@@ -15,9 +15,9 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import Hint from '#core/design/Hint.svelte';
-  import { Badge } from '#core/design/ui/badge/index.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
+  import Hint from '#design/Hint.svelte';
+  import { Badge } from '#design/ui/badge/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
   import { PortalSection } from '#modules/kundenportal/public/index.ts';
   import { language, t } from '#core/i18n/i18n.svelte.ts';
   import { Download, FileText } from '@lucide/svelte';

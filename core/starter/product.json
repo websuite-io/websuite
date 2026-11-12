@@ -11,5 +11,8 @@
     "description": "Eine eigene App auf modulstack.app.",
     "color": "#0077ED",
     "color_dark": "#4AA0FF"
+  },
+  "legal": {
+    "terms": "licenses/ADDITIONAL-TERMS.md"
   }
 }

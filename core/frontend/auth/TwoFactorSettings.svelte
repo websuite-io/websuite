@@ -8,12 +8,12 @@
   import { onMount } from 'svelte';
   import { toast } from 'svelte-sonner';
   import { Copy, Download } from '@lucide/svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
-  import Hint from '#core/design/Hint.svelte';
-  import InfoHint from '#core/design/InfoHint.svelte';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
+  import Hint from '#design/Hint.svelte';
+  import InfoHint from '#design/InfoHint.svelte';
   import SettingsSection from '#core/platform/SettingsSection.svelte';
   import { currentUser } from '#core/auth/auth.ts';
   import { language, t } from '#core/i18n/i18n.svelte.ts';

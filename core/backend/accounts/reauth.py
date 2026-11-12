@@ -28,6 +28,15 @@ class ReauthRequired(HttpError):
         super().__init__(403, "Bitte noch einmal anmelden.")
 
 
+class TwoFactorRequired(HttpError):
+    """Frisch anmelden mit zweitem Faktor: das Passwort stimmt, es fehlt der Code (`"code": "two_factor_required"`)."""
+
+    def __init__(self):
+        from core.backend.i18n import tr
+
+        super().__init__(403, tr("Bitte auch den Code aus der App eingeben."))
+
+
 def mark_fresh(request) -> None:
     """Frisch angemeldet - nie ein Demo-Konto auf einer Demo-Instanz (`platform/demo.py`)."""
     from core.backend.platform.demo import demo_locked

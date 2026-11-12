@@ -32,6 +32,12 @@ class ErpnextConfig(AppConfig):
         register_router("/erpnext/companies", company_router, module=module, session_only=True)
         # Rechnungen und offene Posten sehen - vergeben unter Einstellungen → Gruppen.
         register_right("erpnext.invoices", module=module)
+        # Lesen fuer KI-Chat und MCP - mit demselben Recht (`mcp_tools.py`).
+        from core.backend.registry import register_mcp_tools
+
+        from .mcp_tools import TOOLS
+
+        register_mcp_tools(TOOLS, module=module)
         # Dieselbe Art wie das Modul Frappe (gleiche Felder) - nur damit Loeschen weiss, dass die
         # Buchhaltung die Verbindung nutzt.
         register_connection_kind(

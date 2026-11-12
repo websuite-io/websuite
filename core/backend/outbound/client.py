@@ -107,8 +107,9 @@ def check_public(url: str) -> str | None:
         return None  # Tests mit nachgebautem Netz: es gibt keine Namen aufzuloesen
     # Der Betreiber kann es erlauben - etwa wenn eigene Webseiten im eigenen Netz liegen und der
     # DNS des Servers (Samba bei Libre Workspace) ihre Namen auf interne Adressen aufloest.
+    # Metadaten der Cloud und Link-Local bleiben auch dann zu.
     if os.environ.get("MODULSTACK_OUTBOUND_ALLOW_PRIVATE", "").lower() in ("1", "true", "yes"):
-        return None
+        return check_never(url)
     try:
         infos = socket.getaddrinfo(host, parts.port or (443 if parts.scheme == "https" else 80),
                                    proto=socket.IPPROTO_TCP)
@@ -119,6 +120,57 @@ def check_public(url: str) -> str | None:
         address = ipaddress.ip_address(info[4][0].split("%", 1)[0])
         if not address.is_global or address.is_multicast:
             raise PrivateTarget(tr("{host} zeigt ins interne Netz - solche Ziele ruft der Server nicht ab.", host=host))
+        checked.append(address)
+    return str(checked[0]) if checked else None
+
+
+#: Nie ein Ziel, auch wo das eigene Netz erlaubt ist: die Metadaten-Dienste der Cloud (dort liegen Zugangsdaten des
+#: Servers) und Link-Local ueberhaupt (169.254.0.0/16, fe80::/10) - kein Dienst eines Benutzers wohnt dort.
+METADATA_ADDRESSES = frozenset({"169.254.169.254", "169.254.170.2", "100.100.100.200", "fd00:ec2::254"})
+
+
+def check_never(url: str) -> str | None:
+    """
+    Fuer jeden Abruf ohne `public_only` (Webhooks, Automationen, KI-Verbindung eines Admins - das eigene Netz ist dort
+    gewollt): kein Ziel unter den Metadaten-Diensten der Cloud und kein Link-Local, auch nicht ueber einen Namen und
+    auch nicht mit `MODULSTACK_OUTBOUND_ALLOW_PRIVATE`. Gibt die gepruefte Adresse zurueck, zu der `request` dann
+    verbindet (gegen DNS-Rebinding wie bei `check_public`), oder `None`, wenn nicht aufgeloest wurde.
+    """
+    import ipaddress
+    import socket
+
+    parts = urlsplit(url)
+    host = parts.hostname
+    if parts.scheme not in ("http", "https") or not host:
+        raise OutboundError(tr("Nur Adressen mit http:// oder https://."))
+    if _transport is not None and not isinstance(_transport, httpx.HTTPTransport):
+        return None  # Tests mit nachgebautem Netz
+
+    def refused(address) -> bool:
+        mapped = getattr(address, "ipv4_mapped", None) or address
+        return str(mapped) in METADATA_ADDRESSES or mapped.is_link_local
+
+    try:
+        literal = ipaddress.ip_address(host.strip("[]").split("%", 1)[0])
+    except ValueError:
+        literal = None
+    if literal is not None:
+        # Schon eine Adresse (etwa ein festgelegtes Ziel aus `check_public`) - kein DNS, nichts festzulegen.
+        if refused(literal):
+            raise PrivateTarget(tr("{host} zeigt auf Metadaten der Cloud oder Link-Local - solche Ziele ruft der Server nie ab.",
+                                   host=host))
+        return None
+    try:
+        infos = socket.getaddrinfo(host, parts.port or (443 if parts.scheme == "https" else 80),
+                                   proto=socket.IPPROTO_TCP)
+    except socket.gaierror as exc:
+        raise OutboundError(tr("{host} nicht erreichbar (Name unbekannt).", host=host)) from exc
+    checked = []
+    for info in infos:
+        address = ipaddress.ip_address(info[4][0].split("%", 1)[0])
+        if refused(address):
+            raise PrivateTarget(tr("{host} zeigt auf Metadaten der Cloud oder Link-Local - solche Ziele ruft der Server nie ab.",
+                                   host=host))
         checked.append(address)
     return str(checked[0]) if checked else None
 
@@ -146,10 +198,20 @@ class DemoBlocked(OutboundError):
     """
 
 
+class PracticeBlocked(OutboundError):
+    """Im Uebungsmodus (Core 1.3.8, `platform/practice.py`) geht nichts nach aussen - die Anfrage wird verworfen."""
+
+
 def demo_check(url: str, purpose: str) -> None:
     """Auf einer Demo ohne `MODULSTACK_DEMO_OUTBOUND=1` scheitert jeder Abruf mit `DemoBlocked`."""
     from django.conf import settings
 
+    from core.backend.platform.practice import practicing
+
+    if practicing():
+        _record(purpose=purpose, method="-", url=url, status=None, attempts=0, started=time.monotonic(), ok=False,
+                error="practice")
+        raise PracticeBlocked(tr("Im Übungsmodus geht nichts nach außen ({hostname}).", hostname=urlsplit(url).hostname))
     if getattr(settings, "DEMO", False) and not getattr(settings, "DEMO_OUTBOUND", False):
         _record(purpose=purpose, method="-", url=url, status=None, attempts=0, started=time.monotonic(), ok=False,
                 error="demo")
@@ -185,10 +247,10 @@ def request(
     tries = max(1, attempts if may_retry else 1)
     headers = {"User-Agent": f"Modulstack/{core_version()}", **(kwargs.pop("headers", None) or {})}
     target = url
-    if public_only:
-        address = check_public(url)
-        if address:
-            target = pinned(url, address, headers, kwargs)
+    # Mit `public_only` nur das Internet; sonst wenigstens nie Metadaten der Cloud und Link-Local.
+    address = check_public(url) if public_only else check_never(url)
+    if address:
+        target = pinned(url, address, headers, kwargs)
     started = time.monotonic()
     last_error = ""
 
@@ -249,10 +311,10 @@ def stream(
     method = method.upper()
     headers = {"User-Agent": f"Modulstack/{core_version()}", **(kwargs.pop("headers", None) or {})}
     target = url
-    if public_only:
-        address = check_public(url)
-        if address:
-            target = pinned(url, address, headers, kwargs)
+    # Mit `public_only` nur das Internet; sonst wenigstens nie Metadaten der Cloud und Link-Local.
+    address = check_public(url) if public_only else check_never(url)
+    if address:
+        target = pinned(url, address, headers, kwargs)
     started = time.monotonic()
     client = httpx.Client(
         timeout=timeout or DEFAULT_TIMEOUT, transport=_transport, follow_redirects=False,

@@ -6,15 +6,15 @@
   import { requireUser } from '#core/auth/auth.ts';
   import { db } from '#core/api/db.ts';
   import AppSidebarLayout from '#core/shell/AppSidebarLayout.svelte';
-  import PageShell from '#core/shell/PageShell.svelte';
+  import PageShell from '#design/PageShell.svelte';
   import type { SideGroup } from '#core/shell/sideList.ts';
   import { confirmAction } from '#core/shell/confirmDialog.svelte.ts';
   import ChangeHistory from '#core/design/ChangeHistory.svelte';
-  import InfoHint from '#core/design/InfoHint.svelte';
-  import * as DropdownMenu from '#core/design/ui/dropdown-menu/index.ts';
-  import { Button, buttonVariants } from '#core/design/ui/button/index.ts';
-  import { Progress } from '#core/design/ui/progress/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
+  import InfoHint from '#design/InfoHint.svelte';
+  import * as DropdownMenu from '#design/ui/dropdown-menu/index.ts';
+  import { Button, buttonVariants } from '#design/ui/button/index.ts';
+  import { Progress } from '#design/ui/progress/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
   import { t, language } from '#core/i18n/i18n.svelte.ts';
   import {
     createAsset, deleteAsset, deleteFile, findAsset, loadAsset, loadFiles, loadType, updateAsset, uploadFiles,

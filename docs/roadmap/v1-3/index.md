@@ -358,7 +358,7 @@ daneben). Ohne Angabe gilt die neutrale Vorgabe.
 
 🚧 **Teilweise erledigt** (19.10.2026), gewünscht: in der App soll von **WebSuite** die Rede sein,
 der Core heißt weiter modulstack.app und wird auf der Info-Seite als **„Core“** geführt. Name, Logo
-(aus `unterlagen/Logo/WebSuite`), Symbole, App-Manifest und Seitentitel kommen jetzt aus dem
+(aus den internen Unterlagen), Symbole, App-Manifest und Seitentitel kommen jetzt aus dem
 Produkt (`brand` in `product.json`, `core/tools/brand.mjs`) — [Marke](../../frontend/marke.md).
 Dazu am selben Tag: Logo und **Hintergrundbilder** (Anmeldeseite, Dashboard) lassen sich unter
 Einstellungen → Darstellung ändern (`/api/brand`, nur Admins); auf Wunsch liegt der
@@ -669,7 +669,7 @@ ERPNext, Frappe und WordPress. Tests: `test_connections.py`, `connections.test.t
 geprüft mit einer Test-App (Fenster, Feld füllen, Seitenwechsel, Sprung, Speichern; 390 px: Tab).
 Anleitung: [Verbindungen](../../backend/verbindungen.md#zur-stelle-in-der-app).
 
-**Behoben** (22.10.2026, gemeldet von Dustin: „Die Buttons funktionieren noch nicht“): „Speichern“ war
+**Behoben** (22.10.2026, gemeldet: „Die Buttons funktionieren noch nicht“): „Speichern“ war
 gesperrt, solange der Name leer war — der graue Platzhalter sah aber aus wie ein Eintrag; der Link
 „In … anlegen“ war ohne Adresse gesperrt, ohne zu sagen, warum. Jetzt sind beide immer klickbar: ohne
 Namen heißt die Verbindung wie ihre Art, und was fehlt (Adresse, Schlüssel beim Anlegen), steht rot
@@ -875,4 +875,4 @@ aufruft; bestehende Server übernehmen es mit zwei Befehlen ([Betrieb](../../bac
 Geprüft in einem Debian-Container mit systemd. Tests: `platform/test_deploy_haertung.py`,
 `installer/test_restart.py`.
 
-○ **Releases signieren** (minisign oder SSH-Signatur, Prüfung im Update-Dienst) – geplant.
+✅ **Releases signieren** (7.11.2026): SSH-Signatur mit dem Zweck `websuite-release`, Prüfung im Update-Dienst gegen eine root-eigene Kopie der vertrauten Schlüssel – [Betrieb](../../backend/betrieb.md#releases-signieren).

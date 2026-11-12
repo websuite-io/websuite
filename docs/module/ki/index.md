@@ -20,6 +20,12 @@ freigegeben sind: über der Eingabe wählt man, welche Verbindungen mitlaufen; l
 sofort, ändernde erst nach „Ausführen“ auf einer Karte im Chat. Nicht im Kunden-Portal —
 [KI 0.4](roadmap/v0-4/index.md).
 
+Seit 8.11.2026 steht davor die Quelle **„WebSuite“**: die eigenen Werkzeuge der Module (CRM, Tickets, Projekte,
+Skripte, eigene Tabellen …), mit denselben Rechten wie über MCP (`core/backend/platform/local_tools.py`). Wer sie
+wählt, kann die KI etwa nach einem Kunden fragen oder eine Wiedervorlage anlegen lassen – Änderndes erst nach
+„Ausführen“. Hat die KI Daten aus der WebSuite gelesen, wartet ein Werkzeug eines fremden Servers danach auf
+Bestätigung, damit nichts ohne Klick hinausgeht.
+
 ## Wie es aussieht
 
 | Ansicht | Was |

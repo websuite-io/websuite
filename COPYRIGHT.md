@@ -4,11 +4,11 @@
 
 SPDX-License-Identifier: `AGPL-3.0-or-later`
 
-modulstack.app ist der Core; die offene Zusammenstellung heisst **Modulstack Workspace**.
-**WebSuite** ist eine Marke und nicht Teil dieser Lizenz (siehe
+modulstack.app ist der Core; was darauf aufbaut (Module und Produkt), heisst **WebSuite**.
+Der Name **WebSuite** ist eine Marke und nicht Teil dieser Lizenz (siehe
 [`licenses/ADDITIONAL-TERMS.md`](licenses/ADDITIONAL-TERMS.md) und die Markenrichtlinie
 [`licenses/TRADEMARKS.md`](licenses/TRADEMARKS.md)). Wie Partner die Marke nutzen können,
-beschreibt der Entwurf [`licenses/COMMERCIAL-LICENSING.md`](licenses/COMMERCIAL-LICENSING.md).
+beschreibt [`licenses/COMMERCIAL-LICENSING.md`](licenses/COMMERCIAL-LICENSING.md).
 
 ## Lizenz
 
@@ -38,7 +38,7 @@ Abschnitt 7 der AGPL stehen in [`licenses/ADDITIONAL-TERMS.md`](licenses/ADDITIO
 
 ## Fremder Code in diesem Repository
 
-Die Komponenten unter `core/frontend/design/ui/` stammen aus **shadcn-svelte** und wurden
+Die Komponenten unter `core/designs/standard/ui/` stammen aus **shadcn-svelte** und wurden
 angepasst. Sie stehen unter der MIT-Lizenz:
 
 ```

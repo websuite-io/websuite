@@ -28,6 +28,14 @@ class KiConfig(AppConfig):
 
         # Nur mit Sitzung: jede Frage geht an einen fremden Dienst, ein Schluessel kommt nicht hin.
         register_router("/ki", router, module="ki", session_only=True)
+        # Unterhaltungen gehen nach einem halben Jahr ohne neue Nachricht (Core 1.3.8, Aufbewahrungsfristen) -
+        # einstellbar unter Einstellungen → Daten → Aufbewahrung.
+        from core.backend.registry import register_retention
+
+        from .models import Conversation
+
+        register_retention("ki.conversations", model=Conversation, field="updated_at", days=180,
+                           label="ki.retention.conversations", module="ki")
         register_right(RIGHT, module="ki")
         register_tables(TABLES, module="ki")
         register_backup(KiBackup(), module="ki")

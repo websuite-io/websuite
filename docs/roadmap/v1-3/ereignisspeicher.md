@@ -2,7 +2,7 @@
 
 **Stand:** Plan vom 22. Oktober 2026; die Basis ist gebaut. Gehört zu [Core 1.3](index.md).
 
-**Gewünscht (Dustin, 22.10.2026):** Alles, was in der WebSuite und den angebundenen Apps
+**Gewünscht (22.10.2026):** Alles, was in der WebSuite und den angebundenen Apps
 geschieht, wird festgehalten — nicht nur Abläufe im ERP, auch Ausfälle von Apps. Was später
 ausgewertet wird, steht heute nicht fest: in der Oberfläche klickt man es sich zusammen (Trichter,
 Zeitreihe, Liegezeit …), auch für Fragen wie „wie lange liegt ein Teil auf dem Posten, wie oft wird

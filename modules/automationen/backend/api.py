@@ -140,10 +140,24 @@ def provider_error(error: ProviderError) -> HttpError:
     return HttpError(502, str(error))
 
 
-def context(request) -> Context:
+#: Das Dienstkonto, mit dem die Programme (n8n, Activepieces) die WebSuite aufrufen (Core 1.3.8).
+SERVICE_LABEL = "Automationen"
+
+
+def context(request, template: Template | None = None) -> Context:
+    """
+    Der Schluessel gehoert dem Dienstkonto „Automationen“ (Core 1.3.8), nicht dem Administrator, der einspielt: es
+    sieht nur die Module, die die Vorlagen brauchen (`needs`), und meldet sich nie im Browser an. Wer es abschaltet
+    (Einstellungen → Konten), widerruft damit alle Schluessel der Programme.
+    """
+    from core.backend.accounts import service_accounts
+
     def issue_key(name: str) -> str:
+        account = service_accounts.ensure(SERVICE_LABEL, created_by=request.user)
+        if template is not None:
+            service_accounts.grant_module_access(account, template.needs)
         secret = new_secret()
-        ApiKey.objects.create(user=request.user, name=name[:100], scope=ApiKey.WRITE, kind=ApiKey.KEY,
+        ApiKey.objects.create(user=account, name=name[:100], scope=ApiKey.WRITE, kind=ApiKey.KEY,
                               prefix=secret[:10], key_hash=digest(secret))
         return secret
 
@@ -174,7 +188,7 @@ def install(request, body: dict = Body(...)):
         raise HttpError(409, tr("Das Programm ist noch nicht verbunden (Einstellungen)."))
 
     try:
-        result = prov.install(template, context(request))
+        result = prov.install(template, context(request, template))
     except ProviderError as error:
         raise provider_error(error) from error
 
@@ -267,7 +281,7 @@ def update(request, automation_id: int):
     try:
         unchanged = prov.fingerprint(automation.remote_id) == automation.checksum
         update_with = prov.replace if unchanged else prov.copy
-        result = update_with(template, context(request), automation.remote_id)
+        result = update_with(template, context(request, template), automation.remote_id)
     except ProviderError as error:
         raise provider_error(error) from error
 

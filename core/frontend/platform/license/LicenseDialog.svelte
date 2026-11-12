@@ -1,7 +1,7 @@
 <script lang="ts">
-  import * as Dialog from '#core/design/ui/dialog/index.ts';
-  import SelectionPill from '#core/design/SelectionPill.svelte';
-  import { ScrollArea } from '#core/design/ui/scroll-area/index.ts';
+  import * as Dialog from '#design/ui/dialog/index.ts';
+  import SelectionPill from '#design/SelectionPill.svelte';
+  import { ScrollArea } from '#design/ui/scroll-area/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { LICENSE_TEXTS, LICENSE_TEXT_LABELS, type LicenseText } from './summary';
   import { loadLicenseText } from './texts';

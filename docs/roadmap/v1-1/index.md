@@ -60,7 +60,7 @@ Schlüssel, Daten, interne Adressen) — und daran, wie schnell Lücken geschlos
   Änderungen betreibt, trägt seine eigene Adresse ein. Damit ist § 13 im Normalfall von Haus aus
   erfüllt. Ein erster Schritt steht (19.10.2026): „Quellcode auf GitHub“ im Fuss jeder Seite und
   unter Einstellungen → Lizenzen, auf `github.com/websuite-io` (`license/source.ts`) — noch nicht
-  auf die laufende Fassung und noch nicht vom Betreiber änderbar. Frage dazu an den Anwalt: Aufgaben, Abschnitt 4.
+  auf die laufende Fassung und noch nicht vom Betreiber änderbar.
 - **Meldeweg für Sicherheitslücken:** `SECURITY.md` in jedem Repository, Kontaktadresse, ein
   nicht öffentlicher Weg (keine öffentlichen Issues für Lücken), zugesagte Reaktionszeit.
   Erledigt: [`SECURITY.md`](../../../SECURITY.md) am 21.10.2026 — Mail an `security@bit-tag.com`,

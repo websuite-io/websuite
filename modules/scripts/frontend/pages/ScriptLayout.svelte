@@ -3,12 +3,12 @@
   import { page } from '$app/state';
   import { db } from '#core/api/db.ts';
   import { currentUser } from '#core/auth/auth.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Badge } from '#core/design/ui/badge/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Badge } from '#design/ui/badge/index.ts';
   import { Trophy, FilePlus2 } from '@lucide/svelte';
   import AppSidebarLayout from '#core/shell/AppSidebarLayout.svelte';
   import { scriptModes, activeMode } from '#modules/scripts/frontend/lib/scriptModes.ts';
-  import Hint from '#core/design/Hint.svelte';
+  import Hint from '#design/Hint.svelte';
   import ScriptExportMenu from '#modules/scripts/frontend/components/ScriptExportMenu.svelte';
   import ScriptVersionImport from '#modules/scripts/frontend/components/ScriptVersionImport.svelte';
   import { loadProgress } from '#modules/scripts/frontend/lib/progressStore.ts';

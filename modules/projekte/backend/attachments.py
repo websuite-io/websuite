@@ -16,18 +16,15 @@ Anhaenge an Tickets.
 
 from __future__ import annotations
 
-import os
-from urllib.parse import quote
 
-from django.conf import settings
 from django.core.files.base import ContentFile
 from django.db import transaction
 from django.db.models.signals import post_delete
 from django.dispatch import receiver
-from django.http import FileResponse, HttpResponse
 from ninja.errors import HttpError
 
 from core.backend.i18n import tr
+from core.backend.platform import files
 
 from .models import TaskAttachment
 
@@ -37,16 +34,6 @@ MAX_FILES = 20
 #: Hoechstens so viele Dateien in einer Anfrage - so viel darf sie tragen, geprueft, bevor Django sie liest.
 MAX_PER_REQUEST = 10
 MAX_REQUEST_BYTES = MAX_BYTES * MAX_PER_REQUEST
-INTERNAL_PREFIX = "/protected-media/"
-
-#: Was der Browser anzeigen darf - erkannt an den ersten Bytes.
-SHOWN = (
-    (b"\x89PNG\r\n\x1a\n", "image/png"),
-    (b"\xff\xd8\xff", "image/jpeg"),
-    (b"GIF87a", "image/gif"),
-    (b"GIF89a", "image/gif"),
-    (b"%PDF-", "application/pdf"),
-)
 
 
 class AttachmentError(ValueError):
@@ -54,12 +41,8 @@ class AttachmentError(ValueError):
 
 
 def detect(head: bytes) -> str:
-    for magic, kind in SHOWN:
-        if head.startswith(magic):
-            return kind
-    if head[:4] == b"RIFF" and head[8:12] == b"WEBP":
-        return "image/webp"
-    return "application/octet-stream"
+    """Der Typ am Inhalt - der Baustein des Core (`platform/files.py`)."""
+    return files.detect(head)
 
 
 def store(task, uploaded, user) -> TaskAttachment:
@@ -71,7 +54,7 @@ def store(task, uploaded, user) -> TaskAttachment:
         raise AttachmentError(tr("Die Datei ist zu gross (höchstens {mb} MB).", mb=MAX_BYTES // (1024 * 1024)))
     if not data:
         raise AttachmentError(tr("Die Datei ist leer."))
-    name = os.path.basename(str(getattr(uploaded, "name", "") or "datei").replace("\\", "/"))[:255] or "datei"
+    name = files.safe_name(getattr(uploaded, "name", ""))
     attachment = TaskAttachment(user=user if getattr(user, "is_authenticated", False) else None, task=task,
                                 name=name, size=len(data), content_type=detect(data[:16]))
     attachment.file.save(name, ContentFile(data), save=False)
@@ -88,22 +71,10 @@ def attachment_out(attachment: TaskAttachment) -> dict:
 
 def serve(attachment: TaskAttachment, *, download: bool = False):
     """Die Datei - angezeigt, wenn sie ein Bild oder PDF ist und nicht `download`, sonst als Download."""
-    inline = not download and attachment.content_type != "application/octet-stream"
-    if getattr(settings, "USE_X_ACCEL_REDIRECT", False):
-        response = HttpResponse(status=200)
-        response["X-Accel-Redirect"] = INTERNAL_PREFIX + attachment.file.name
-    else:
-        try:
-            response = FileResponse(attachment.file.open("rb"))
-        except (FileNotFoundError, OSError) as error:
-            raise HttpError(404, tr("Diese Datei gibt es nicht mehr.")) from error
-    response["Content-Type"] = attachment.content_type
-    response["Content-Disposition"] = f"{'inline' if inline else 'attachment'}; filename*=UTF-8''{quote(attachment.name)}"
-    response["X-Content-Type-Options"] = "nosniff"
-    # Ein Anhang ist nie eine Seite der WebSuite - auch wenn ein Browser ihn doch als HTML naehme.
-    response["Content-Security-Policy"] = "sandbox"
-    response["Cache-Control"] = "private, max-age=3600"
-    return response
+    try:
+        return files.serve(attachment.file, attachment.name, attachment.content_type, download=download)
+    except (FileNotFoundError, OSError) as error:
+        raise HttpError(404, tr("Diese Datei gibt es nicht mehr.")) from error
 
 
 @receiver(post_delete, sender=TaskAttachment, dispatch_uid="projekte_attachment_file")

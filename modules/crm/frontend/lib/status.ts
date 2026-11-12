@@ -7,7 +7,7 @@
  * die Oberfläche mit `t()` liest; der Wert in der Datenbank bleibt, wie er ist.
  */
 
-import type { BadgeVariant } from '#core/design/ui/badge/index.ts';
+import type { BadgeVariant } from '#design/ui/badge/index.ts';
 
 export const LEAD_STATUSES = [
   { value: 'lead', labelKey: 'crm.status.lead', variant: 'outline' },

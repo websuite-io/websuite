@@ -120,7 +120,7 @@ gegen jede neue Version.
    Vorschläge an Upstream.
 
    Gegen die VM entwickeln: die Dev-VM `libreworkspace-dev` (OrbStack) sieht den Fork über den
-   Symlink `/usr/lib/libre-workspace` → `/mnt/mac/…/04 Software/WebSuite/LibreWorkspace/src/usr/lib/libre-workspace` (bis 18.10.2026 `libre-workspace-fork/`);
+   Symlink `/usr/lib/libre-workspace` → `/mnt/mac/…/LibreWorkspace/src/usr/lib/libre-workspace` (bis 18.10.2026 `libre-workspace-fork/`);
    Django dort mit `scripts/websuite-dev.sh`, auf dem Mac
    `ssh -f -N -L 8273:127.0.0.1:8000 libreworkspace-dev@orb`. modulstack.app spricht ab Phase 3 über
    seinen HTTP-Client mit der Erweiterung, nicht der Browser.

@@ -1,12 +1,12 @@
 <script lang="ts">
   import { formatNumber } from '#core/design/numbers.ts';
   import { toast } from 'svelte-sonner';
-  import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '#core/design/ui/dialog/index.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Checkbox } from '#core/design/ui/checkbox/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
-  import InfoHint from '#core/design/InfoHint.svelte';
+  import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '#design/ui/dialog/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Checkbox } from '#design/ui/checkbox/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
+  import InfoHint from '#design/InfoHint.svelte';
   import { t, language } from '#core/i18n/i18n.svelte.ts';
   import { previewSplit, splitTicket, type SplitPreview } from '../lib/api';
   import type { Ticket, TicketEvent } from '../types';

@@ -7,7 +7,7 @@
 Was ein Kunde gekauft hat - Ware und Dienste: ein Server, eine Webseite, die monatliche Wartung,
 bei einem Rechenzentrum Racks, Cages und Suites. Dazu der **Katalog der Produkte**, aus dem eine
 Leistung entsteht. Bis 25.10.2026 als „Verträge und Abos“ geplant, nur für wiederkehrende Leistungen;
-gewünscht von Dustin für alles, was im Kunden-Portal stehen soll.
+gewünscht für alles, was im Kunden-Portal stehen soll.
 
 **Der Name ist änderbar** wie jeder Modulname (Einstellungen → Module und Apps) - ein Rechenzentrum
 nennt es „Flächen“ oder „Racks“.

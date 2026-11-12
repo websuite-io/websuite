@@ -7,10 +7,10 @@
   import type { ScriptSettings } from '#modules/scripts/frontend/lib/settings.ts';
   import { currentUser, requireUser } from '#core/auth/auth.ts';
   import { goto } from '$app/navigation';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Card, CardContent, CardHeader, CardTitle } from '#core/design/ui/card/index.ts';
-  import { Badge } from '#core/design/ui/badge/index.ts';
-  import { Textarea } from '#core/design/ui/textarea/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Card, CardContent, CardHeader, CardTitle } from '#design/ui/card/index.ts';
+  import { Badge } from '#design/ui/badge/index.ts';
+  import { Textarea } from '#design/ui/textarea/index.ts';
   import WordDiff from '#modules/scripts/frontend/components/WordDiff.svelte';
   import { CheckCircle, Clock, Mic, FileCheck } from '@lucide/svelte';
   import { sectionName, type LearningProgress, type Script, type ScriptSection } from '#modules/scripts/frontend/types.ts';
@@ -20,7 +20,7 @@
   import { loadProgressMap, recordHit, recordMiss, recordRetry, scoreOf } from '#modules/scripts/frontend/lib/progressStore.ts';
   import { dueQueue, interleave, isDue, nextChannel, overdueDays } from '#modules/scripts/frontend/lib/review.ts';
   import { gradeGist, gistPassed, type GistResult } from '#modules/scripts/frontend/lib/gist.ts';
-  import PageShell from '#core/shell/PageShell.svelte';
+  import PageShell from '#design/PageShell.svelte';
 
   /**
    * The session, across scripts.

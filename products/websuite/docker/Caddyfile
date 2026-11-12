@@ -32,7 +32,9 @@
 	header {
 		?X-Content-Type-Options "nosniff"
 		?Referrer-Policy "strict-origin-when-cross-origin"
-		?Content-Security-Policy "object-src 'none'; base-uri 'self'"
+		# Einrahmen nur die App selbst und WEBSUITE_FRAME_ANCESTORS (etwa das Portal von Libre Workspace) - nie eine
+		# fremde Seite (Clickjacking, 8.11.2026). Geprueft im entrypoint.sh.
+		?Content-Security-Policy "object-src 'none'; base-uri 'self'; frame-ancestors {$WEBSUITE_FRAME_ANCESTORS}"
 		?Permissions-Policy "geolocation=(), payment=(), usb=()"
 		-Server
 	}

@@ -2,12 +2,12 @@
   import { onMount } from 'svelte';
   import { toast } from 'svelte-sonner';
   import { ArrowDown, ArrowUp, GripVertical, List, Pencil, Plus, ShieldCheck, Trash2 } from '@lucide/svelte';
-  import { Alert, AlertDescription } from '#core/design/ui/alert/index.ts';
-  import { Badge } from '#core/design/ui/badge/index.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
-  import Hint from '#core/design/Hint.svelte';
-  import InfoHint from '#core/design/InfoHint.svelte';
+  import { Alert, AlertDescription } from '#design/ui/alert/index.ts';
+  import { Badge } from '#design/ui/badge/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
+  import Hint from '#design/Hint.svelte';
+  import InfoHint from '#design/InfoHint.svelte';
   import { confirmAction } from '#core/shell/confirmDialog.svelte.ts';
   import { t, language } from '#core/i18n/i18n.svelte.ts';
   import {

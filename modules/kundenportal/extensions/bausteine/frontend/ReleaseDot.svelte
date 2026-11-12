@@ -6,7 +6,7 @@
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
-  import Hint from '#core/design/Hint.svelte';
+  import Hint from '#design/Hint.svelte';
   import { cn } from '#core/design/utils.ts';
   import { language, t } from '#core/i18n/i18n.svelte.ts';
   import { releaseState, requestReleaseState } from './releaseStates.svelte';

@@ -5,9 +5,9 @@
 -->
 <script lang="ts">
   import { Ticket } from '@lucide/svelte';
-  import Hint from '#core/design/Hint.svelte';
+  import Hint from '#design/Hint.svelte';
   import RecordNumber from '#core/design/RecordNumber.svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { LinkSection, taskStatus } from '#modules/projekte/public/index.ts';
   import { loadProjectTickets, type TicketLink } from './links';

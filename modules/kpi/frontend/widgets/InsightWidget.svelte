@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { WidgetProps } from '#core/shell/widgets.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { loadInsight, type Insight, type Result } from '../api';
   import ResultView from '../components/ResultView.svelte';

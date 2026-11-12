@@ -176,6 +176,7 @@ def test_deinstallieren_mit_tabellen(welt):
 
     assert job.status == RESTARTING, job.error
     assert befehle.ran("migrate", "learn", "zero")
+    assert befehle.ran("medien_entfernen", "learn")
     assert ctx.vergessen == ["learn"]
     assert not (ctx.root / "modules" / "learn").exists()
     assert read_state(ctx.data_dir) == ModuleState((), frozenset(), frozenset({"learn"}))
@@ -190,6 +191,7 @@ def test_deinstallieren_ohne_tabellen_laesst_die_daten(welt):
     assert job.status == RESTARTING
     assert job.step("tabellen").state == SKIPPED
     assert not befehle.ran("zero")
+    assert not befehle.ran("medien_entfernen")
     assert ctx.vergessen == []
 
 

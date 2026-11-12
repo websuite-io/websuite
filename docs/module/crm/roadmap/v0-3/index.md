@@ -34,7 +34,7 @@ Zuordnungsoberfläche aus Punkt 15.
 ✅ **Erledigt** (18.10.2026): `crm_nocodb_import` (`modules/crm/backend/nocodb.py`), Zuordnung
 und Regeln unter [Import aus NocoDB](../../index.md#import-aus-nocodb). Neu im Modell:
 `Organization.industry`, `Contact.linkedin_url`, die Status Mehrwert-Call und Mehrwert-Call
-FollowUP (Migration `0002`). Erster Lauf: 3302 Organisationen, 3385 Kontakte, 3414 Leads.
+FollowUP (Migration `0002`). Erster Lauf: 2475 Organisationen, 2556 Kontakte, 2583 Leads.
 
 Am selben Tag nachgezogen: die ganze NocoDB-Zeile am Lead (`external_data`, Migration `0003`)
 und die übrigen Tabellen der Base als Spiegel, an die Leads gehängt (`ExternalRecord`,

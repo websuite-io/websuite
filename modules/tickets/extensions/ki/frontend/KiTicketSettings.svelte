@@ -1,9 +1,9 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { toast } from 'svelte-sonner';
-  import InfoHint from '#core/design/InfoHint.svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Switch } from '#core/design/ui/switch/index.ts';
+  import InfoHint from '#design/InfoHint.svelte';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Switch } from '#design/ui/switch/index.ts';
   import SettingsSection from '#core/platform/SettingsSection.svelte';
   import CompanyScope from '#core/shell/CompanyScope.svelte';
   import { companies } from '#core/shell/companies.svelte.ts';

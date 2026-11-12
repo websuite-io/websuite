@@ -57,6 +57,8 @@ ANONYMOUS = {
 #: Recht danach selbst. „Leere Kennung“: der Test ruft mit einer unbekannten id auf (404/409).
 TEAM = {
     ("POST", "/api/account/import"): "Eingabe zuerst; eigene Sicherung, `restorable` begrenzt",
+    ("PUT", "/api/core-media"): "Eingabe zuerst (Ort); module_usable und write des Moduls, Grenze vor dem Lesen (Core 1.3.11)",
+    ("GET", "/api/core-media/{media_id}"): "Leere Kennung (404); module_usable und read des Moduls, sonst dasselbe 404 (Core 1.3.11)",
     ("GET", "/api/apps"): "Kacheln der Apps, gefiltert nach Gruppen",
     ("POST", "/api/apps/links"): "eigener Link; fuer alle (`shared`) nur require_admin; Abruf nur ins Internet",
     ("POST", "/api/apps/links/check"): "Pruefung eines Links fuer den Dialog - Abruf nur ins Internet (public_only)",
@@ -64,6 +66,9 @@ TEAM = {
     ("DELETE", "/api/apps/links/{link_id}"): "nur eigene Links; die fuer alle nur ein Administrator (may_change)",
     ("GET", "/api/apps/links/{link_id}/favicon"): "Favicon eines sichtbaren Links, als Bild mit sandbox",
     ("GET", "/api/auth/me"): "das eigene Konto",
+    ("GET", "/api/onboarding"): "eigener Fortschritt im Onboarding - nur Zeilen des angemeldeten Kontos",
+    ("PUT", "/api/onboarding/steps/{step}"): "eigenen Schritt abhaken oder ueberspringen - gibt kein Recht, nur Anzeige",
+    ("DELETE", "/api/onboarding"): "eigenen Fortschritt neu starten - nur Zeilen des angemeldeten Kontos",
     ("POST", "/api/auth/password"): "eigenes Passwort - Eingabe zuerst",
     ("GET", "/api/auth/2fa"): "eigener zweiter Faktor - nur der Stand des angemeldeten Kontos",
     ("POST", "/api/auth/2fa/setup"): "eigener zweiter Faktor einrichten - frisch angemeldet, nie mit Schluessel",
@@ -158,6 +163,7 @@ MUST_NEED_SESSION = ("/api/account/", "/api/keys", "/api/api-keys", "/api/module
 #: der Arbeit, keine Daten). Alle anderen nutzen `require_export` (`platform/exports.py`).
 DOWNLOADS = {
     "core/backend/platform/docs_view.py": "Seiten und Bilder der Doku - keine Daten",
+    "core/backend/platform/files.py": "Baustein der Anhaenge (Core 1.3.8) - kein Endpunkt; wer was sehen darf, prueft das aufrufende Modul (Tickets: Team und Portal; Projekte: base_queryset, im Portal nur Freigegebenes; Mail: Recht mail.read und Gruppen des Postfachs) - Einzeldatei, Typ am Inhalt, nosniff, sandbox",
     "core/backend/platform/looks_api.py": "Bilder eines Looks (Design) - keine Daten",
     "core/backend/platform/apps_api.py": "Favicon eines App-Links",
     "core/backend/platform/brand_api.py": "Logo der Marke",
@@ -367,3 +373,39 @@ def test_ein_neuer_download_ohne_recht_faellt_auf():
     assert unprotected_downloads({"modules/x/backend/api.py": neu}, {}) == ["modules/x/backend/api.py"]
     assert unprotected_downloads({"modules/x/backend/api.py": "require_export(request)\n" + neu}, {}) == []
     assert unprotected_downloads({"modules/x/backend/api.py": neu}, {"modules/x/backend/api.py": "Grund"}) == []
+
+
+#: Adressen ausserhalb von `/api` (`config/urls.py`, `register_urls`) -> warum es sie gibt und wer sie erreicht. Eine
+#: neue Adresse (etwa von einem Modul ueber `register_urls`) laesst den Test scheitern, bis sie hier mit Grund steht -
+#: ausserhalb von `/api` gilt weder die Anmeldung der API noch dieser Vertrag sonst (Review 8.11.2026).
+OUTSIDE_API = {
+    "admin/": "Djangos Admin - nur mit MODULSTACK_ADMIN (im Betrieb aus), Anmeldung von Django",
+    "^docs/(?P<path>.*)$": "die gebaute Doku - nur angemeldet (docs_view.serve_docs), Pfade im Doku-Ordner",
+    "docs": "Weiterleitung auf /docs/",
+    "mcp": "MCP (core.mcp) - nur mit Bearer-Token fuer genau diese Ressource",
+    "mcp/": "MCP (core.mcp) - wie /mcp",
+    "^\\.well-known/oauth-protected-resource(?P<suffix>/.*)?$": "OAuth-Metadaten (RFC 9728) - oeffentlich, nur Adressen",
+    "^\\.well-known/oauth-authorization-server(?P<suffix>/.*)?$": "OAuth-Metadaten (RFC 8414) - oeffentlich, nur Adressen",
+    "oauth/register": "Clients registrieren (RFC 7591) - offen, gebremst und begrenzt (oauth.register)",
+    "oauth/authorize": "Freigabe - Anmeldung wie /api/auth/login, CSRF, frische Anmeldung, Recht Daten exportieren",
+    "oauth/token": "Token gegen Code mit PKCE oder Refresh-Token - ohne beides 400",
+}
+
+
+def test_ausserhalb_der_api_ist_nur_was_eingetragen_ist():
+    from core.backend.config import urls
+
+    found = {str(pattern.pattern) for pattern in urls.urlpatterns if str(pattern.pattern) != "api/"}
+    neu = sorted(found - set(OUTSIDE_API))
+    assert not neu, f"Adressen ausserhalb von /api ohne Eintrag in OUTSIDE_API (mit Grund): {neu}"
+
+
+@pytest.mark.parametrize("path, erwartet", [
+    ("/docs/", (302, 401, 403)), ("/docs/index.html", (302, 401, 403)),
+    ("/mcp", (401, 403, 404)), ("/oauth/token", (400, 404, 405)),
+])
+def test_ausserhalb_der_api_ohne_anmeldung_nichts(db, path, erwartet):
+    """Was ausserhalb von `/api` Daten oder Inhalte hat, gibt ohne Anmeldung nichts heraus (MCP spricht POST)."""
+    client = Client()
+    response = client.post(path, data="{}", content_type="application/json") if path == "/mcp" else client.get(path)
+    assert response.status_code in erwartet, (path, response.status_code)

@@ -1,8 +1,8 @@
 # Datenzugriff der Module
 
-**Status:** ○ geplant - Konzept vom 25.10.2026, wartet auf Dustins Okay.
+**Status:** ○ geplant - Konzept vom 25.10.2026, wartet auf das Okay des Betreibers.
 
-**Gewünscht von Dustin:** Unter Einstellungen → Module öffnet man ein Modul und stellt ein, auf die
+**Gewünscht:** Unter Einstellungen → Module öffnet man ein Modul und stellt ein, auf die
 Daten welcher anderen Module es zugreifen darf (CRM auf Projekte? auf Tickets? …). Ein Modul soll
 nicht einfach alle Daten lesen - vor allem kein selbst gebautes oder fremdes Modul.
 

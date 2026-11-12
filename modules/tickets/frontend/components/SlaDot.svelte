@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Hint from '#core/design/Hint.svelte';
+  import Hint from '#design/Hint.svelte';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { DOT_CLASS, roughDuration, worstState, type SlaLine } from '../lib/sla';
 

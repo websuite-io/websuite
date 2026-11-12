@@ -1,7 +1,7 @@
 <script lang="ts">
   import { toast } from 'svelte-sonner';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import Hint from '#core/design/Hint.svelte';
+  import { Button } from '#design/ui/button/index.ts';
+  import Hint from '#design/Hint.svelte';
   import { confirmAction } from '#core/shell/confirmDialog.svelte.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { Plus } from '@lucide/svelte';

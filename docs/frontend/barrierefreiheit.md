@@ -45,7 +45,7 @@ zurückkommt, ob eine Meldung vorgelesen wird.
   und das Portal `portalColors` (`readableOnWhite`) ab, bis Weiß darauf 4,5 : 1 erreicht.
 - **Auch beim Darüberfahren.** Kein Hover mit Deckkraft auf einer gefüllten Fläche (`hover:bg-primary/80`
   hellt den Knopf auf); der primäre Knopf nimmt `hover:bg-primary-hover` (Core 1.3.8). Der Browser-Test
-  `core/frontend/design/knopf-kontrast.browser.mjs` prüft jede Variante von `ui/button` hell und dunkel
+  `core/designs/standard/knopf-kontrast.browser.mjs` prüft jede Variante von `ui/button` hell und dunkel
   für jeden Akzent.
 - **Aufbau.** Die Hülle (`Shell.svelte`) stellt `<main>`; Seiten bringen kein eigenes. Die
   Seitenleiste einer App (`AppSidebarLayout`) ist eine `nav` mit dem Namen der App, die Gruppen

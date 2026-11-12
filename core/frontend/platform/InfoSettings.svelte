@@ -1,19 +1,19 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Alert, AlertDescription } from '#core/design/ui/alert/index.ts';
-  import { Badge } from '#core/design/ui/badge/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
+  import { Alert, AlertDescription } from '#design/ui/alert/index.ts';
+  import { Badge } from '#design/ui/badge/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
   import SettingsSection from '#core/platform/SettingsSection.svelte';
-  import Hint from '#core/design/Hint.svelte';
+  import Hint from '#design/Hint.svelte';
   import { modules as registry } from '#core/shell/registry.svelte.ts';
   import { icon } from '#core/shell/icons.ts';
-  import * as Collapsible from '#core/design/ui/collapsible/index.ts';
+  import * as Collapsible from '#design/ui/collapsible/index.ts';
   import { Puzzle, Box, ChevronDown, ExternalLink } from '@lucide/svelte';
   import { safeWebUrl } from '#core/design/safeHref.ts';
   import { frontendVersions, loadInfo, type PlatformInfo } from '#core/api/info.ts';
   import { t, inLanguage } from '#core/i18n/i18n.svelte.ts';
   import { BRAND, CORE_NAME } from '#core/design/brand/brand.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
   import { Sparkles } from '@lucide/svelte';
   import { showLatest } from './whatsNewState.svelte';
   import { currentUser } from '#core/auth/auth.ts';

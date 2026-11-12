@@ -1,6 +1,6 @@
 <script lang="ts">
   import { toast } from 'svelte-sonner';
-  import { Input } from '#core/design/ui/input/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
   import { language, t } from '#core/i18n/i18n.svelte.ts';
   import { createTask, updateTask } from '../lib/api';
   import { TASK_STATUSES, boardColumns, memberName, moveTask } from '../lib/status';

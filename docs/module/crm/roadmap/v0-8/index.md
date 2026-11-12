@@ -55,7 +55,7 @@ allein auch; Gruppen mit mehr als acht Treffern je Schlüssel (die Zentrale eine
 Nur unter dem, was das Konto sieht (`base_queryset`), ohne Paare in `DuplicateDismissal`.
 Die Schlüssel stehen an Organisation und Kontakt (`keys.py`, indiziert); der Hinweis und die Dubletten
 einer Organisation fragen gezielt, nur die ganze Liste geht alle gespeicherten Schlüssel durch: mit den
-Entwicklungsdaten (3307 Organisationen) 115 Paare.
+Entwicklungsdaten (2480 Organisationen) 92 Paare.
 
 `GET /api/crm/duplicates[?organization_id=]`, `POST …/duplicates/check` (Hinweis beim Anlegen),
 `POST …/duplicates/dismiss`; MCP `crm_find_duplicates`.

@@ -1,5 +1,9 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { collectPages, fillPath, format, normalizePages, parseArgs, placeholders, summarize } from './a11y.mjs';
+
+// In der veröffentlichten Kopie des Core (`websuite-io/modulstack`) gibt es WebSuite und ihre Module nicht.
+const websuite = existsSync('products/websuite/product.json');
 
 describe('Barrierefreiheit prüfen', () => {
   it('liest die Argumente', () => {
@@ -29,7 +33,7 @@ describe('Barrierefreiheit prüfen', () => {
     expect(pages.every((p) => p.path.startsWith('/'))).toBe(true);
   });
 
-  it('ein Portal-Zugang prüft nur die Seiten seines Portals', () => {
+  it.runIf(websuite)('ein Portal-Zugang prüft nur die Seiten seines Portals', () => {
     const pages = collectPages('kundenportal');
     expect(pages.some((p) => p.path === '/kundenportal/konto')).toBe(true);
     expect(pages.every((p) => p.module === 'kundenportal' && p.path.startsWith('/kundenportal'))).toBe(true);

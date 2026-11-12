@@ -2,7 +2,7 @@
   import { page } from '$app/state';
   import { goto } from '$app/navigation';
   import { CircleHelp } from '@lucide/svelte';
-  import * as DropdownMenu from '#core/design/ui/dropdown-menu/index.ts';
+  import * as DropdownMenu from '#design/ui/dropdown-menu/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { modules } from '#core/shell/registry.svelte.ts';
 

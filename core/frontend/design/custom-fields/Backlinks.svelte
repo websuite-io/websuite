@@ -1,6 +1,6 @@
 <script lang="ts">
   import RecordNumber from '#core/design/RecordNumber.svelte';
-  import InfoHint from '#core/design/InfoHint.svelte';
+  import InfoHint from '#design/InfoHint.svelte';
   import { t, language } from '#core/i18n/i18n.svelte.ts';
   import { backlinkTitle, backlinksHidden, loadBacklinks, rowHref, type BacklinkGroup } from '#core/api/customFields.ts';
 

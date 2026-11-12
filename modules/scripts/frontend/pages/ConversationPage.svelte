@@ -1,19 +1,19 @@
 <script lang="ts">
   import { language, t } from '#core/i18n/i18n.svelte.ts';
   import { onMount, onDestroy, tick } from 'svelte';
-  import InfoHint from '#core/design/InfoHint.svelte';
+  import InfoHint from '#design/InfoHint.svelte';
   import { page } from '$app/state';
   import { goto } from '$app/navigation';
   import { db } from '#core/api/db.ts';
   import { currentUser, requireUser } from '#core/auth/auth.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Badge } from '#core/design/ui/badge/index.ts';
-  import { Progress } from '#core/design/ui/progress/index.ts';
-  import { Checkbox } from '#core/design/ui/checkbox/index.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
-  import * as Card from '#core/design/ui/card/index.ts';
-  import * as Collapsible from '#core/design/ui/collapsible/index.ts';
-  import Hint from '#core/design/Hint.svelte';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Badge } from '#design/ui/badge/index.ts';
+  import { Progress } from '#design/ui/progress/index.ts';
+  import { Checkbox } from '#design/ui/checkbox/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
+  import * as Card from '#design/ui/card/index.ts';
+  import * as Collapsible from '#design/ui/collapsible/index.ts';
+  import Hint from '#design/Hint.svelte';
   import {
     MessagesSquare,
     Play,

@@ -80,7 +80,15 @@ def _target(name: str, user):
     check_access(table, user, write=True)
     if table.read_only:
         raise HttpError(403, tr("In diese Tabelle darfst du nicht schreiben."))
+    # Wie `/api/db`: ohne Leserecht an der Tabelle kein Import (403 aus `hidden_columns`).
+    hidden_columns(table, user)
     return target, table
+
+
+def hidden_columns(table, user) -> set[str]:
+    from core.backend.database.db_api import hidden_columns as hidden
+
+    return hidden(table, user)
 
 
 def _custom_fields(target, user) -> list:
@@ -93,9 +101,19 @@ def _custom_fields(target, user) -> list:
 
 
 def _fields(target, user) -> list[dict]:
+    """
+    Die Felder, denen sich eine Spalte zuordnen laesst - ohne die, die das Konto in `/api/db` weder sehen
+    (`Table.read_rights`) noch schreiben duerfte (`Table.write_rights`): ein Import prueft wie jeder andere Weg.
+    """
     from core.backend.database import custom_fields
+    from core.backend.database.db_api import missing_write_rights
+    from core.backend.registry import TABLES
 
-    fields = [{"key": f.key, "label": f.label, "required": f.required} for f in target.fields]
+    table = TABLES.get(target.table)
+    blocked = set()
+    if table is not None:
+        blocked = hidden_columns(table, user) | set(missing_write_rights(table, user, {f.key: "" for f in target.fields}))
+    fields = [{"key": f.key, "label": f.label, "required": f.required} for f in target.fields if f.key not in blocked]
     for field in _custom_fields(target, user):
         fields.append({"key": field.name, "label": custom_fields.label_of(field), "required": False, "custom": True})
     return fields

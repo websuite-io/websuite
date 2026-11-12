@@ -78,11 +78,13 @@ def _stage(value) -> str:
 
 def _channel(key: str, installed: dict) -> tuple[str, bool]:
     """Der Kanal eines Pakets und ob er vom Server abweicht - Erweiterungen folgen ihrem Modul."""
+    from core.backend.platform.channels import stage_for
     from core.backend.platform.update_state import module_channels, preferences
 
     module = (installed.get(key) or {}).get("module") or key.split(".")[0]
     own = module_channels().get(module)
-    return own or preferences()["channel"], bool(own)
+    # Fuer Module ist der Kanal ihre Stufe - der des Servers (`business`) heisst hier `beta`.
+    return own or stage_for(preferences()["channel"]), bool(own)
 
 
 def _builtin_item(name: str, have: dict | None, kern: str) -> dict:
@@ -307,7 +309,7 @@ def set_channel(request, key: str, body: dict = Body(...)):
     if key in settings.PRODUCT.shipped:
         raise HttpError(409, tr("{key} gehört zur WebSuite und kommt mit ihrem Update - ohne eigenen Kanal.", key=key))
     channel = body.get("channel") or None
-    if channel is not None and channel not in channels.CHANNELS:
+    if channel is not None and channels.stage_for(channel) is None:
         raise HttpError(400, tr("Unbekannter Kanal."))
     set_module_channel(key, channel)
     installed = _installed()

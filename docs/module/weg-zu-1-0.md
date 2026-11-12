@@ -19,6 +19,8 @@ lässt, prüft künftig `npm run reife -- <modul>` ([Core 1.3.8](../roadmap/v1-3
 - [ ] **Daten hinein und heraus:** Übernahme aus dem bisherigen Werkzeug (Import oder Abgleich)
   und Export der eigenen Daten.
 - [ ] **Finden:** Suche und Filter in jeder Liste, Treffer in der Suche über alle Module.
+- [ ] **Erste Schritte:** ein [Onboarding](../roadmap/v1-3-8/onboarding.md) mit den Schritten, die ein neuer
+  Mitarbeiter zuerst tut – anlegen lässt sich üben, ohne zu speichern (Zeile „Onboarding“ in der Reife-Prüfung).
 - [ ] **Nachvollziehen:** wer hat was geändert; Gelöschtes kommt zurück, wo Daten wertvoll sind.
 - [ ] **Partner statt Nachbau:** Was Frappe/ERPNext, Nextcloud oder Libre Workspace gut können,
   wird angebunden, nicht nachgebaut — die WebSuite ist der Arbeitsplatz davor.

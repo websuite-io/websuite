@@ -3,13 +3,13 @@
   import { page } from '$app/state';
   import { onMount } from 'svelte';
   import { requireUser } from '#core/auth/auth.ts';
-  import PageShell from '#core/shell/PageShell.svelte';
+  import PageShell from '#design/PageShell.svelte';
   import RecordNumber from '#core/design/RecordNumber.svelte';
   import { formatNumber } from '#core/design/numbers.ts';
   import Contributions from '#core/shell/Contributions.svelte';
   import DataTable from '#core/design/data-table/DataTable.svelte';
   import type { TableConfig, TableState } from '#core/design/data-table/dataTable.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
   import { t, language } from '#core/i18n/i18n.svelte.ts';
   import CustomFieldCell from '#core/design/custom-fields/CustomFieldCell.svelte';
   import {
@@ -20,7 +20,7 @@
     type CustomFieldTable
   } from '#core/api/customFields.ts';
   import { Bell, Plus } from '@lucide/svelte';
-  import Hint from '#core/design/Hint.svelte';
+  import Hint from '#design/Hint.svelte';
   import NotifyDialog from '../components/NotifyDialog.svelte';
   import { toast } from 'svelte-sonner';
   import StatusBadge from '../components/StatusBadge.svelte';
@@ -172,7 +172,7 @@
       <Hint text={t('tickets.notify.title')}>
         <Button variant="ghost" size="icon" aria-label={t('tickets.notify.title')} onclick={() => (notifying = true)}><Bell size={16} /></Button>
       </Hint>
-      <Button onclick={() => (creating = true)}><Plus size={16} class="mr-1" />{t('tickets.create')}</Button>
+      <Button data-onboarding="tickets.neu" onclick={() => (creating = true)}><Plus size={16} class="mr-1" />{t('tickets.create')}</Button>
     {/snippet}
     {#snippet bulk(ids: string[], done: () => Promise<void>)}
       <Button size="sm" variant="outline" onclick={() => bulkChange(ids, { status: 'done' }, done)}>{t('tickets.bulk.close')}</Button>

@@ -123,6 +123,19 @@ def parse_manifest(raw: bytes | str) -> ModuleSpec:
     return spec
 
 
+def missing_python(names) -> list[str]:
+    """Welche dieser Python-Pakete auf dem Server fehlen (Core 1.3.8) - installiert wird nie aus einem Modul heraus."""
+    from importlib.metadata import PackageNotFoundError, distribution
+
+    out = []
+    for name in names:
+        try:
+            distribution(name)
+        except PackageNotFoundError:
+            out.append(name)
+    return sorted(out)
+
+
 def check_installable(
     spec: ModuleSpec,
     *,
@@ -159,6 +172,10 @@ def check_installable(
             + ", ".join(npm_missing)
             + ". Module bringen keine eigenen Pakete mit."
         )
+    python_missing = missing_python(spec.python_dependencies)
+    if python_missing:
+        raise ManifestError(tr("Das Modul braucht Python-Pakete, die dieser Server nicht hat: {missing}. Module bringen "
+                               "keine eigenen Pakete mit.", missing=", ".join(python_missing)))
 
 
 def normalize_version(value: str) -> str:
@@ -351,6 +368,10 @@ def check_extension_installable(
     missing = sorted(set(spec.npm_dependencies) - set(npm_packages))
     if missing:
         raise ManifestError(tr("Dem Core fehlen npm-Pakete: {missing}.", missing=', '.join(missing)))
+    python_missing = missing_python(spec.python_dependencies)
+    if python_missing:
+        raise ManifestError(tr("Das Modul braucht Python-Pakete, die dieser Server nicht hat: {missing}. Module bringen "
+                               "keine eigenen Pakete mit.", missing=", ".join(python_missing)))
 
 
 def check_bundled_extensions(

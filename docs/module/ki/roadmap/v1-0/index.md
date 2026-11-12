@@ -16,7 +16,8 @@ Datenschutz und Qualität der Antworten brauchen Erfahrung aus dem Betrieb.
 |---|---|---|
 | **Grenzen und Verbrauch:** Anfragen und Token (wenn der Dienst sie meldet) je Konto und Tag, gezählt in der Datenbank (`KiUsage`, nicht im Zwischenspeicher je Prozess); Grenze als Vorgabe und je Konto, unter KI → Einstellungen „Verbrauch“ heute und in sieben Tagen. Zählt Chat, jede Runde mit Werkzeugen, Vorschläge, Antworten im Kunden-Portal und Aufgaben im Hintergrund (`backend/limits.py`, Tests `test_limits.py`). **Erledigt:** 30.10.2026 | 1½ Tage | ✅ |
 | **Grenzen je Gruppe und Monat:** Token bzw. Kosten je Gruppe im Monat, Warnung bei 80 %, Bericht für den Administrator | 1 Tag | ○ |
-| **Wissen:** Antworten aus freigegebenen Quellen (Doku, Wissen des Portals, Dateien aus Nextcloud) mit Quellenangabe | 4 Tage | ○ |
+| **Wissen:** Antworten aus freigegebenen Quellen (Doku, Wissen des Portals, Dateien aus Nextcloud) mit Quellenangabe – über [Wissen in Learn](../../../learn/wissen.md) und die eigenen Werkzeuge im Chat (Core 1.3.11) | 4 Tage | ○ |
+| **Eigene Werkzeuge im Chat:** Quelle „WebSuite“ mit den Werkzeugen der Module, Rechte wie `/mcp`, Änderndes nach Bestätigung, danach fremde Werkzeuge nur mit Klick (Core `local_tools.py`) | ½ Tag | ✅ (8.11.2026) |
 | **Dateien und Bilder im Chat** (wenn das Modell es kann) | 1 Tag | ○ |
 | **Vorlagen für Aufträge:** gespeicherte Anweisungen („Antwort freundlich kürzen“), je Konto und für alle | 1 Tag | ○ |
 | **Bewertung:** Daumen hoch/runter an Antworten und Vorschlägen, Auswertung für den Administrator | ½ Tag | ○ |
@@ -26,7 +27,7 @@ Datenschutz und Qualität der Antworten brauchen Erfahrung aus dem Betrieb.
 | Punkt | Aufwand | Status |
 |---|---|---|
 | **`ki.libreworkspace`** (gibt es) | — | ✅ vorhanden |
-| **`ki.wissen`**: das Wissen oben als Erweiterung, weil es einen Index (Vektoren) braucht | in „Wissen“ | ○ |
+| ~~`ki.wissen`~~ – der Index (Volltext, Vektoren) und die Quellen gehören seit 8.11.2026 zu [Learn](../../../learn/wissen.md) (Wissen); die KI fragt ihn über die Werkzeuge `wissen_suchen`/`wissen_lesen` | – | → Learn 0.2/0.3 |
 | **`ki.lokal`**: Ollama auf dem eigenen Server finden und verbinden | 1 Tag | ○ |
 
 ## Qualität (Tests, Sicherheit, Sprachen, Handy, Doku)

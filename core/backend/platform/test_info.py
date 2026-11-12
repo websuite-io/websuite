@@ -53,7 +53,7 @@ def test_erweiterungen_werden_aus_dem_ordner_gelesen(tmp_path):
     found = installed_extensions("crm", root=tmp_path)
     assert {"name": "nocodb", "id": "crm.nocodb", "version": "0.2.0", "label": "NocoDB", "summary": "",
             "label_en": "", "summary_en": "",
-            "depends_on": [], "stage": "release", "tested_core": "", "tested_module": "", "demo_only": False} in found
+            "depends_on": [], "stage": "release", "tested_core": "", "tested_module": "", "demo_only": False, "preview": False} in found
     assert any(e["name"] == "kaputt" and e.get("error") for e in found)
     assert installed_extensions("gibtsnicht", root=tmp_path) == []
 

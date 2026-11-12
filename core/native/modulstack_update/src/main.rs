@@ -3,7 +3,8 @@
 //! Plan: `docs/roadmap/v1-3-10/rust.md`, Stufe 3.
 //!
 //!   modulstack-update-tool version
-//!   modulstack-update-tool channels latest alpha|beta|release < tags     wie `channels.py latest`
+//!   modulstack-update-tool channels latest alpha|beta|business|community < tags   wie `channels.py latest`
+//!                                                                     (der alte Name release gilt weiter)
 //!   modulstack-update-tool channels newer A B                            Ende 0, wenn A neuer ist
 //!   modulstack-update-tool channels stage TAG
 //!   modulstack-update-tool request < update.json                         "kanal auto halt"
@@ -37,7 +38,7 @@ fn stdin(limit: u64) -> Option<Vec<u8>> {
 
 fn usage() -> ExitCode {
     eprintln!(
-        "Aufruf: modulstack-update-tool version | channels latest alpha|beta|release < tags | channels newer A B \
+        "Aufruf: modulstack-update-tool version | channels latest alpha|beta|business|community < tags | channels newer A B \
          | channels stage TAG | request < update.json | status DATEI state message channel running target trigger 0|1 \
          | failed-target DATEI"
     );
@@ -54,7 +55,7 @@ fn print_line(text: &str) -> ExitCode {
 
 fn channels_cmd(args: &[String]) -> ExitCode {
     match args {
-        [cmd, channel] if cmd == "latest" && channels::STAGES.contains(&channel.as_str()) => {
+        [cmd, channel] if cmd == "latest" && channels::channel_name(channel).is_some() => {
             let Some(data) = stdin(MAX_TAGS_INPUT) else {
                 return ExitCode::FAILURE;
             };

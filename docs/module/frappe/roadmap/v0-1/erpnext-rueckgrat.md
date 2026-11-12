@@ -3,7 +3,7 @@
 **Stand:** Plan vom 22. Oktober 2026. Gehört zu [Frappe 0.1](index.md); die Teile stehen in den
 Roadmaps der Module, die sie bauen.
 
-**Gewünscht (Dustin, 22.10.2026):** Projekte, Produktion, Lager, Lieferungen und Buchhaltung laufen
+**Gewünscht (22.10.2026):** Projekte, Produktion, Lager, Lieferungen und Buchhaltung laufen
 in **ERPNext**. Die WebSuite bildet davon das Alltägliche ab — offene Projekte, Bestände,
 Lieferstatus, offene Posten — als Listen und Übersichten; der einzelne Datensatz (ein Projekt mit
 Kanban, ein Fertigungsauftrag, ein Beleg) **öffnet in ERPNext**. Wer ERPNext installiert, hat das

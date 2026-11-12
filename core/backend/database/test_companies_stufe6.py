@@ -120,3 +120,49 @@ def test_kpi_einer_firma_erreicht_keine_fremden_ereignisse_ueber_den_kopf(client
     answer = client.get("/api/companies", HTTP_X_COMPANY=str(zweite.pk))
     assert answer.status_code == 403
     assert json.loads(answer.content)["detail"]
+
+
+def test_eigene_tabelle_zaehlt_je_unternehmen_mit_kurzzeichen(firmen):
+    """Core 1.3.8: mit „Kurzzeichen vor die Nummer“ eigener Kreis (`OM-FZ1`), die anderen zaehlen gemeinsam."""
+    from core.backend.database.custom_tables import update_display_ids
+    from core.backend.platform.models import CustomRecord, CustomTable
+
+    erste, zweite = firmen
+    zweite.number_prefix = True
+    zweite.save()
+    tabelle = CustomTable.objects.create(name="t_fahrzeug", label_de="Fahrzeug", plural_de="Fahrzeuge", prefix="FZ",
+                                         per_company=True)
+
+    def neu(firma):
+        return CustomRecord.objects.create(table=tabelle, company=firma).display_id
+
+    assert [neu(zweite), neu(erste), neu(zweite), neu(erste), neu(erste)] == ["OM-FZ1", "FZ1", "OM-FZ2", "FZ2", "FZ3"]
+    # Die Vorsilbe der Tabelle aendern: das Kurzzeichen bleibt stehen.
+    tabelle.prefix = "KFZ"
+    tabelle.save()
+    update_display_ids(tabelle)
+    assert sorted(CustomRecord.objects.filter(table=tabelle).values_list("display_id", flat=True)) == [
+        "KFZ1", "KFZ2", "KFZ3", "OM-KFZ1", "OM-KFZ2"]
+    # Eine Tabelle fuer alle Unternehmen zaehlt weiter gemeinsam, auch mit Kurzzeichen.
+    gemeinsam = CustomTable.objects.create(name="t_alle", label_de="A", plural_de="As", prefix="A")
+    assert [CustomRecord.objects.create(table=gemeinsam, company=f).display_id for f in (zweite, erste)] == ["A1", "A2"]
+
+
+def test_sicherung_haelt_den_kreis_je_unternehmen(firmen):
+    """Eine eingespielte Nummer setzt den Kreis ihres Unternehmens weiter - die naechste ist frei."""
+    from django.contrib.auth import get_user_model
+
+    from core.backend.platform.backup import CustomTablesBackup
+    from core.backend.platform.models import CustomRecord, CustomTable
+
+    erste, zweite = firmen
+    zweite.number_prefix = True
+    zweite.save()
+    tabelle = CustomTable.objects.create(name="t_kfz", label_de="K", plural_de="Ks", prefix="FZ", per_company=True)
+    chefin = get_user_model().objects.create_user("chefin", password="x", is_staff=True)
+    daten = {"custom_records": [{"table": "t_kfz", "id": "11111111-1111-4111-8111-111111111111", "number": 7,
+                                 "company_id": str(zweite.pk)}]}
+    CustomTablesBackup().restore(chefin, daten, None, [])
+    assert CustomRecord.objects.get(pk="11111111-1111-4111-8111-111111111111").display_id == "OM-FZ7"
+    assert CustomRecord.objects.create(table=tabelle, company=zweite).display_id == "OM-FZ8"
+    assert CustomRecord.objects.create(table=tabelle, company=erste).display_id == "FZ1"

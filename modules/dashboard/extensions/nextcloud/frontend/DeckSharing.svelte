@@ -1,9 +1,9 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { toast } from 'svelte-sonner';
-  import { Checkbox } from '#core/design/ui/checkbox/index.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
+  import { Checkbox } from '#design/ui/checkbox/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
   import SettingsSection from '#core/platform/SettingsSection.svelte';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { loadSharing, saveSharing, type Board } from './sharing';

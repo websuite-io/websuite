@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { toast } from 'svelte-sonner';
-  import { Alert, AlertDescription } from '#core/design/ui/alert/index.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
+  import { Alert, AlertDescription } from '#design/ui/alert/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
   import SettingsSection from '#core/platform/SettingsSection.svelte';
   import ReplaceDataDialog from '#core/platform/ReplaceDataDialog.svelte';
   import { Download, Upload } from '@lucide/svelte';

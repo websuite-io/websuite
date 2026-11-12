@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import PageShell from '#core/shell/PageShell.svelte';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
+  import PageShell from '#design/PageShell.svelte';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { loadQuestionsList, type QuestionsItem } from './api';
   import QuestionsList from './QuestionsList.svelte';

@@ -1,7 +1,7 @@
 # Editionen: Community und Business
 
 **Stand:** Plan vom 6. November 2026. Gehört zu [Core 1.3](index.md), baut auf den
-[Update-Kanälen](kanaele.md) auf. ○ geplant, noch kein Code.
+[Update-Kanälen](kanaele.md) auf. ◐ zum größten Teil gebaut (7.11.2026), offen siehe Punkte-Tabelle.
 
 Die WebSuite gibt es in zwei Editionen. **Community** ist kostenlos. **Business** braucht einen
 **Lizenzschlüssel**, den es in **zwei Lizenzen** gibt: **Business Updates** (Updates zuerst) und
@@ -30,7 +30,7 @@ gesperrten Seiten.
 Die Edition steht an drei Stellen, jeweils ruhig und ohne Erklärabsatz:
 
 - **Kopfzeile:** ein kleines Abzeichen neben dem Logo (wie früher „Beta“): *Community* (Rand, grau),
-  *Business* (Akzentfarbe), *Test* (Business-Schlüssel, Kanal Alpha) und *Alpha* auf Entwicklungsständen. Am Handy nur der Anfangsbuchstabe.
+  *Business* (Akzentfarbe), *Test* (Business-Schlüssel, Rolle Test) und *Alpha* auf Entwicklungsständen. Am Handy nur der Anfangsbuchstabe.
   Der Tooltip nennt Edition, Version und – bei Community – die Frist („Updates 14 Tage nach
   Business“).
 - **Einstellungen → Über → Edition:** eine Karte mit Edition, Version, Kanal und dem Schlüssel
@@ -46,13 +46,44 @@ Texte über `t()`, Deutsch und Englisch; Farben nur über Tokens.
 
 - In der Karte „Edition“ gibt es mit Schlüssel eine Auswahl **Rolle: Produktion | Test**. Die
   Rolle des Servers steht in `DATA_DIR/edition.json` und geht an den Lizenzserver.
-- **Test** läuft im Kanal **Alpha** (dev): jeder Stand von `main`, der die Prüfungen besteht, ohne
-  Frist. Der Kanal Alpha ist **nur mit Business-Schlüssel und der Rolle Test** wählbar; ohne
-  Schlüssel gibt es ihn in der Auswahl nicht.
-- **Produktion** läuft im Kanal **Business** (oder Community ohne Schlüssel).
+- **Test** läuft im Kanal **Beta**: jede Beta, bevor sie die fertige Version für Business wird. Den Kanal
+  Beta gibt es **nur mit Business-Schlüssel**; ohne Schlüssel steht er nicht in der Auswahl. **Alpha** ist rein
+  intern (entschieden 7.11.2026, [vier Stränge](kanaele.md#vier-stränge-entschieden-7112026)).
+- **Produktion** läuft im Kanal **Business** (oder Community ohne Schlüssel). Will ein Kunde Betas schon
+  produktiv nutzen, stellt er auch den Produktivserver auf **Beta** – nach einer Bestätigung (entschieden
+  7.11.2026).
 - Ein Server mit Rolle Test zeigt das Abzeichen *Test* und in der Kopfzeile den Tooltip „Testserver
-  – Stand von dev, nicht für den Betrieb“. Daten des Testservers sind nicht für Produktion bestimmt;
+  – bekommt die Beta, nicht für den Betrieb“. Daten des Testservers sind nicht für Produktion bestimmt;
   das Wechseln der Rolle eines laufenden Servers verlangt eine Bestätigung.
+
+## Vom Testserver in die Produktion (entschieden 7.11.2026)
+
+- **Übernehmen:** Der Lizenzserver sagt dem Produktivserver bei jeder Prüfung, welche Version auf dem
+  Testserver läuft (`test_server` in der Antwort von `/v1/check`). Ist sie neuer, zeigt Einstellungen → Updates
+  „Testserver: v1.3.2-beta.3“ mit **Übernehmen**; der Produktivserver spielt dann genau diese Version ein
+  (`/api/updates/adopt`, Administrator mit frischer Anmeldung, `target` in `update.json`), mit Sicherung wie
+  jedes Update. Alpha nie, älter nie. Danach wartet der Server im Kanal Business, bis Business gleichzieht.
+- **Direkt oder über den Testserver – getrennt für Sicherheits- und Funktionsupdates:** auf dem
+  Business-Produktivserver je ein Schalter **Direkt | Über den Testserver** (`policy` in `update.json`). Direkt:
+  nachts die neueste Version, sobald es sie gibt. Über den Testserver: nachts nur, was der Testserver schon
+  hatte – ist der Testserver weiter, die Version des Kanals; sonst seine Version, wenn sie in den Kanal passt;
+  sonst wartet der Server („wartet auf den Testserver“). Ob ein Update ein Sicherheitsupdate ist, sagt der
+  Lizenzserver (`security`). „Jetzt aktualisieren“ und „Übernehmen“ gelten immer – das entscheidet der Mensch.
+- **Je Server, nicht je Modul:** die Module der WebSuite kommen mit dem Core in einem Paket
+  ([1.3.9](../v1-3-9/index.md)); eine Version gilt für den ganzen Server. Für „einzelne Funktionen schon
+  vorab“ gibt es [Vorab-Funktionen](#vorab-funktionen-entschieden-und-gebaut-7112026).
+
+### Vorab-Funktionen (entschieden und gebaut 7.11.2026)
+
+Neue Funktionen eines Moduls kommen als Erweiterung mit **`"preview": true`** in `extension.json` schon in der
+fertigen Business-Version mit, sind aber aus. Der Administrator schaltet sie im Modul unter Erweiterungen
+bewusst ein (Abzeichen **Vorab**); gemerkt wird das in `modules.json` unter `enabled`. Ohne Business-Edition
+gibt es sie nicht – nicht in der Liste, nicht zu schalten, auch nicht über `modules.json`
+(`state.preview_off`). Community bekommt die Funktion, wenn die Markierung weg ist. So nutzt ein Kunde eine
+neue CRM-Funktion produktiv, ohne den ganzen Server auf Beta zu stellen.
+
+Die Stufe (`"stage": "beta"`) bleibt davon getrennt: die 22 Erweiterungen auf Stufe Beta sind für alle da
+wie bisher – „Vorab“ ist ein eigenes Merkmal (entschieden 7.11.2026).
 
 ## Schlüssel eintragen
 
@@ -134,7 +165,10 @@ die Adresse des Herstellers):
 |---|---|---|
 | `POST /v1/check` mit `key`, `server_id`, `role` (`production` oder `test`), `version`, `channel` | Schlüssel prüfen, nachts und beim Eintragen | `valid`, `edition` (`business`), `plan` (`updates` oder `support`), `customer`, `expires`, `support` (Kontakt, Antwortzeit), `grace_days`, `revoked`, `servers_max` (2) |
 | `GET /v1/channel/business/latest` mit `Authorization: Bearer <key>` | neueste Business-Version | `version`, `released` (Zeitpunkt), `security` (ja/nein) |
-| `POST /v1/download` mit `key`, `version` | Paket holen | `url` (kurzlebig, signiert), `sha256`, `expires_in` |
+| `GET /v1/channel/beta/latest?server_id=…` mit `Authorization: Bearer <key>` | neueste Beta, nur für den gemeldeten Testserver (sonst `403`, `not_test_server`) | wie Business |
+| `GET /v1/channel/business/public` (ohne Schlüssel) | neueste Business-Version für den Hinweis bei Community | `version`, `released`, `security` – kein Paket, kein Code |
+| `POST /v1/release` mit `key`, `server_id` | diesen Server abmelden (Umzug) – auch mit gesperrtem Schlüssel | `released` (ja/nein) |
+| `POST /v1/download` mit `key`, `version`, `kind` (`package` oder `source`) | Paket oder Code holen – `source` ist ein Git-Bundle mit einem Commit je Version (`refs/snapshots/<tag>`) | `url` (kurzlebig, signiert), `sha256`, `expires_in` |
 
 Nur für die Lizenz **Support** (`plan: support`), sonst `403` mit `reason: plan`:
 
@@ -159,8 +193,8 @@ Hersteller die Tickets in seinem eigenen Ticket-System (Modul Tickets) führt, i
 - **Prüfsumme:** jedes Paket wird vor dem Einspielen gegen `sha256` und die Signatur geprüft, wie
   beim Community-Weg.
 - **Ein Schlüssel, zwei Server** (entschieden 6.11.2026): ein Business-Schlüssel gilt für einen
-  **Produktionsserver** und einen **Testserver**. Der Testserver läuft auf dem Stand von **dev**
-  (Kanal Alpha, jeder Stand von `main`), damit der Kunde Neues prüft, bevor es zu ihm in Produktion
+  **Produktionsserver** und einen **Testserver**. Der Testserver läuft im Kanal **Beta**
+  (seit 7.11.2026; vorher Alpha), damit der Kunde Neues prüft, bevor es zu ihm in Produktion
   kommt. Der Lizenzserver zählt die `server_id`s je Schlüssel und **je Rolle**: höchstens einen
   Produktionsserver und einen Testserver; ein dritter Server wird mit `403`
   (`reason: servers_max`) abgelehnt, der Server fällt auf Community zurück und sagt es. Wer den
@@ -172,9 +206,9 @@ Hersteller die Tickets in seinem eigenen Ticket-System (Modul Tickets) führt, i
 
 ### Docker-Images für Business (entschieden 7.11.2026)
 
-Die Business-Images verteilt die **Business-Lizenz**. Sie liegen in der privaten Organisation
-**`websuite-business`** auf Forgejo (`forgejo.bit-tag.com/websuite-business/websuite:<version>`, `beta`);
-dort ist ohne Anmeldung nichts ladbar (geprüft am 7.11.2026: `401`). Community-Images liegen öffentlich
+Die Business-Images verteilt die **Business-Lizenz**. Sie liegen in einer **privaten Organisation**
+auf Forgejo (der privaten Registry; dort liegt auch das Image des Lizenzservers), mit den Tags `<version>`
+und `beta`; dort ist ohne Anmeldung nichts ladbar (geprüft am 7.11.2026: `401`). Community-Images liegen öffentlich
 in `websuite-io` – Pakete sind bei Forgejo so sichtbar wie ihre Organisation, darum zwei
 Organisationen.
 
@@ -188,7 +222,7 @@ docker pull lizenz.websuite.io/websuite:<version>
 | Aufruf (Registry, OCI) | Was der Lizenzserver tut |
 |---|---|
 | `GET /v2/` und `GET /v2/token` mit Basic-Anmeldung `lizenz:<key>` | Schlüssel prüfen wie `/v1/check` (gültig, nicht gesperrt, Plan, Server-Zahl); gibt ein kurzlebiges Token nur zum **Lesen** von `websuite` aus |
-| `GET /v2/websuite/manifests/<tag>`, `GET /v2/websuite/blobs/<digest>` | reicht an `forgejo.bit-tag.com/v2/websuite-business/websuite/…` weiter, mit einem eigenen Token (nur `read:package`), nie an den Kunden |
+| `GET /v2/websuite/manifests/<tag>`, `GET /v2/websuite/blobs/<digest>` | reicht an die private Registry weiter, mit einem eigenen Token nur zum Lesen, nie an den Kunden |
 | alles andere (Push, Löschen, Kataloge) | `403` |
 
 - **Gesperrt heißt sofort gesperrt:** ein gesperrter oder abgelaufener Schlüssel bekommt kein Token
@@ -196,16 +230,16 @@ docker pull lizenz.websuite.io/websuite:<version>
 - **Compose:** `WEBSUITE_IMAGE=lizenz.websuite.io/websuite:<version>` in der `.env` des Kunden; ohne
   Schlüssel bleibt die Vorgabe das Community-Image (`forgejo.bit-tag.com/websuite-io/websuite:latest`).
 - **Freigeben:** `npm run release beta --push` baut das Image aus dem Stand der Beta, prüft es mit
-  Trivy und lädt es nach `websuite-business/websuite:<version>` und `beta`.
+  Trivy und lädt es in die private Registry (`<version>` und `beta`).
 - **Protokoll am Lizenzserver:** welcher Schlüssel welche Version zog – ohne Adressen der Kunden darüber
   hinaus.
 
 ## So kommt der Vorsprung zustande
 
-- Jeder freigegebene Stand erscheint zuerst im Kanal **Business** (privater Bereich, Download nur mit
-  gültigem Schlüssel).
-- Nach **14 Tagen** wird derselbe Stand für **Community** veröffentlicht (öffentliches Release,
-  Tag `vX.Y.Z`). `npm run release stable` verweigert früher; die Frist gilt für **jeden** Stand,
+- Jede fertige Version (`vX.Y.Z`, `npm run release -- business`) erscheint zuerst im Kanal **Business**
+  (privater Bereich, Download nur mit gültigem Schlüssel); vorher lief sie als Beta auf den Testservern.
+- Nach **14 Tagen** wird dieselbe Version für **Community** veröffentlicht (öffentliches Release,
+  `npm run release -- community`), das verweigert früher; die Frist gilt für **jeden** Stand,
   auch mit Sicherheitsfix und **ohne Ausnahme** (6.11.2026) (Entscheidung 6.11.2026: „Sicherheits- und neue Funktionen immer 2 Wochen
   verspätet“).
 - Dass der Code in öffentlichen Repositories unter AGPL liegt, bleibt unberührt: wer will, baut sich
@@ -219,24 +253,29 @@ docker pull lizenz.websuite.io/websuite:<version>
 | Edition und Schlüssel im Core: `edition.py` (Signatur prüfen, `DATA_DIR/edition.json`), `GET /api/edition`, `PUT/DELETE` mit frischer Anmeldung | ✅ |
 | Werkzeug für den Hersteller: `core/tools/edition_token.py` (`gen-key`, `sign`) | ✅ |
 | Anzeige: Abzeichen in der Kopfzeile (`Shell.svelte`), Karte „Edition“ in Einstellungen → Über | ✅ |
-| Anzeige: Fußzeile und Anmeldeseite nennen die Edition | ○ |
+| Anzeige: Fußzeile und Anmeldeseite nennen die Edition („Community Edition“, „Business Edition“); `/api/auth/config` nennt nur die Edition, nie Kunde, Lizenz oder Schlüssel | ✅ (7.11.2026) |
 | Installation: `install.sh --license-key-file` und `--license-key`, `MODULSTACK_LICENSE_KEY`, `WEBSUITE_LICENSE_KEY` in Docker und `.env.example` | ✅ |
 | Schritt „Edition“ in der Einrichtung (`/einrichtung`), freiwillig, ohne Eingabe geht es weiter | ✅ |
-| Update-Dienst: Business-Pakete nur mit gültigem Schlüssel, Kulanz von 30 Tagen, Rückfall auf Community; Kanal Alpha nur für die Rolle Test | ○ |
+| Update-Dienst: Business-Pakete nur mit gültigem Schlüssel, Kulanz von 30 Tagen, Rückfall auf Community; Kanal Alpha nur für die Rolle Test | ✅ (7.11.2026) |
+| Kanal Beta in Einstellungen → Updates nur mit Business-Schlüssel und Rolle Test (`channels` in `/api/updates`, sonst `403`); Rolle Produktion oder Schlüssel weg → die App wählt wieder Business bzw. Community; Alpha nur, wenn bei der Installation gewählt (intern) | ✅ (7.11.2026, Tests: `test_edition.py`) |
+| Betas für Kunden über den Lizenzserver: `/v1/channel/beta/latest?server_id=` und `/v1/download` geben Betas nur einem gemeldeten Server des Schlüssels (Test oder Produktion), Alpha nie; `update.sh` fragt im Kanal Beta mit Schlüssel dort, Alpha immer im Repository | ✅ (7.11.2026, Tests: `test_update_license.py`, Lizenzserver) |
+| [Vom Testserver in die Produktion](#vom-testserver-in-die-produktion-entschieden-7112026): Produktivserver auf Beta mit Bestätigung; `test_server` in `/v1/check`, „Übernehmen“ (`/api/updates/adopt`, `target`); Sicherheits- und Funktionsupdates je **Direkt** oder **Über den Testserver** (`policy`, nachts in `update.sh`, `security` vom Lizenzserver) | ✅ (7.11.2026, Tests: `test_edition.py`, `test_update_license.py`, `test_update_tool.py`, Lizenzserver) |
+| [Vorab-Funktionen](#vorab-funktionen-entschieden-und-gebaut-7112026): `"preview": true` – nur mit Business-Edition, von Haus aus aus, im Modul einzeln einschaltbar (`enabled` in `modules.json`); Abzeichen „Vorab“ | ✅ (7.11.2026, Tests: `test_modules_api.py`) |
 | Rolle Produktion/Test in der Karte „Edition“, Abzeichen *Test* | ✅ |
-| Server abmelden (am Lizenzserver) | ○ |
-| Warnung ohne Schlüssel: Statuspunkt und Zeilen in Einstellungen → Updates, Toast für Administratoren einmal je Woche | ○ |
-| Zwei Lizenzen (`plan`: `updates`, `support`) im Token und in der Karte „Edition“ | ○ |
+| Server abmelden (am Lizenzserver): Knopf in der Karte „Edition“, `/v1/release` mit Schlüssel und `server_id`, danach Community; nicht erreichbar heißt nichts geändert; ein Schlüssel aus der Installation gilt danach hier nicht mehr | ✅ (7.11.2026) |
+| Warnung ohne Schlüssel: Zeile mit Statuspunkt in Einstellungen → Updates („Version … für Business seit … Tagen, für Sie in … Tagen“, Schild bei Sicherheit), Toast für Administratoren höchstens einmal je Woche mit „Schlüssel eintragen“; die Version kommt öffentlich vom Lizenzserver (`/v1/channel/business/public`), `license_url` als Vorgabe im Produkt | ✅ (7.11.2026) |
+| Zwei Lizenzen (`plan`: `updates`, `support`) im Token und in der Karte „Edition“ | ✅ (`plan` im Token, Karte „Edition“ zeigt Updates oder Support) |
 | Support-Tickets (nur Lizenz Support): Dialog in der Support-Karte, „Meine Support-Tickets“, Meldung bei Antwort, Durchreichen an den Lizenzserver | ○ |
-| Business-Support: Kontakt aus der Lizenz in der Support-Karte, „Fehler melden“ mit Kennzeichnung | ○ |
-| Veröffentlichen: Frist von 14 Tagen in `npm run release stable` | ✅ (7.11.2026, [Kanäle](kanaele.md#öffentlich-nur-community-entschieden-7112026)) |
-| [Docker-Images für Business](#docker-images-für-business-entschieden-7112026): private Organisation `websuite-business` | ✅ (7.11.2026) |
-| `npm run release beta --push` baut, prüft und lädt das Business-Image nach `websuite-business` | ○ |
-| Lizenzserver als Registry für Business-Images (`docker login` mit dem Schlüssel, nur Lesen, Weitergabe an `websuite-business`) | ○ braucht Dustin |
-| Kunden-Seite der Schnittstelle: Client, Test mit Ersatz-Server (den Lizenzserver selbst stellt der Auftraggeber) | ○ |
-| Lizenzserver (vom Auftraggeber): `/v1/check`, `/v1/channel/…/latest`, `/v1/download`, Schlüssel ausstellen und sperren | ○ braucht Dustin |
-| Tests: Signatur, Rückfall bei ungültig und abgelaufen, Kulanz, Schlüssel nie im Protokoll, frische Anmeldung, Warnung nur für Administratoren | ○ |
-| Doku: Seite „Editionen“ für Kunden, Beta auf dem Mac ablösen | ○ |
+| Business-Support: Kontakt aus der Lizenz in der Support-Karte, „Fehler melden“ mit Kennzeichnung | ✅ (7.11.2026): Abschnitt „Support des Herstellers“ in der Support-Karte, nur für Administratoren; bei Business Updates ein Hinweis im Tooltip |
+| Veröffentlichen: Frist von 14 Tagen in `npm run release -- community` (vorher `stable`) | ✅ (7.11.2026, [Kanäle](kanaele.md#öffentlich-nur-community-entschieden-7112026)) |
+| [Docker-Images für Business](#docker-images-für-business-entschieden-7112026): private Organisation | ✅ (7.11.2026) |
+| `npm run release beta --push` baut, prüft und lädt das Business-Image in die private Registry (`<version>` und `beta`); Docker ohne Schlüsselbund, fehlende Tags setzt es über die Registry | ✅ (7.11.2026) |
+| Lizenzserver als Registry für Business-Images (`docker login` mit dem Schlüssel, nur Lesen, Weitergabe an die private Registry) | ✅ gebaut (7.11.2026); in Betrieb nehmen ○ (Betreiber) |
+| Kunden-Seite der Schnittstelle: `/v1/check` beim Eintragen, nachts (`core.edition.check`) und mit „Jetzt prüfen“; gesperrt, unbekannt, `servers_max` → Community, nicht erreichbar 30 Tage Kulanz (`MODULSTACK_LICENSE_URL`, Docker `WEBSUITE_LICENSE_URL`); Tests mit Ersatz-Server und ein Durchlauf gegen den echten Lizenzserver | ✅ (7.11.2026) |
+| Update-Dienst: Kanal Business mit Schlüssel und `MODULSTACK_LICENSE_URL` holt neueste Version, Paket und Code (Git-Bundle) über den Lizenzserver – kein Zugang zu Forgejo nötig; ohne Lizenzweg wie bisher aus dem Repository; abgelehnt oder nicht erreichbar: nichts geändert. `npm run release beta` hängt das Bundle (Schnappschuss des Stands) ans Release | ✅ (7.11.2026, Tests: `test_update_license.py`) |
+| Lizenzserver: `/v1/check`, `/v1/channel/…/latest`, `/v1/download`, Schlüssel ausstellen und sperren, Registry – eigenes privates Produkt auf modulstack.app (im privaten Repository des Lizenzservers, Image in der privaten Registry) | ✅ gebaut (7.11.2026); in Betrieb nehmen ○ |
+| Tests: Signatur, Rückfall bei ungültig und abgelaufen, Kulanz, Schlüssel nie im Protokoll, frische Anmeldung, Warnung nur für Administratoren | ✅ (`test_edition.py`, `test_update_license.py`, Tests des Lizenzservers) |
+| Doku: Seite „Editionen“ für Kunden, Beta auf dem Mac ablösen | ✅ (7.11.2026): [Editionen](../../websuite/editionen.md); die Beta auf dem Mac ist nicht mehr im Repository |
 
 **Fertig, wenn** ein Server mit Schlüssel als Business läuft, Business-Updates bekommt und den
 Support-Weg zeigt, und ein Server ohne Schlüssel als Community läuft, seine Administratoren die

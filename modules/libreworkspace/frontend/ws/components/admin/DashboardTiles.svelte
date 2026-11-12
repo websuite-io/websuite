@@ -7,8 +7,8 @@
 	import DataList from '#modules/libreworkspace/frontend/ws/components/admin/DataList.svelte';
 	import TileDeleteDialog from '#modules/libreworkspace/frontend/ws/components/TileDeleteDialog.svelte';
 	import TileDialog from '#modules/libreworkspace/frontend/ws/components/TileDialog.svelte';
-	import { Badge } from '#core/design/ui/badge/index.ts';
-	import { Button } from '#core/design/ui/button/index.ts';
+	import { Badge } from '#design/ui/badge/index.ts';
+	import { Button } from '#design/ui/button/index.ts';
 
 	let cards = $state<Card[]>([]);
 	let canManage = $state(false);

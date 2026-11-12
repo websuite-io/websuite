@@ -114,6 +114,24 @@ class CoreConfig(AppConfig):
 
         register_schedule("core.uploads.cleanup", label="uploads.cleanup.schedule", every=24 * 60,
                           job=cleanup_temp, module="core")
+        # Medien im Core (Core 1.3.11): unbenutzte nach 30 Tagen, nie gespeicherte nach 2 Tagen - eigener Zeitplan,
+        # nicht `register_retention` (dort waere die Frist einstellbar, und fuer `core` loeschte es auch Dateien
+        # abgeschalteter Module).
+        from . import media
+
+        register_schedule("core.media.cleanup", label="media.cleanup.schedule", every=24 * 60,
+                          job=media.cleanup, module="core")
+        # Die Pruefseite des Blockeditors (`/dev/editor`) bekommt eine echte Ablage - nur in der Entwicklung, ein Ort je
+        # Konto (`core.dev:<id>`). Im Betrieb gibt es keinen Zugriff fuer `core` (`register_media_access` lehnt ab).
+        from django.conf import settings as django_settings
+
+        if django_settings.DEBUG:
+            from core.backend.registry import register_media_access
+
+            def own_dev_place(user, place):
+                return place == f"core.dev:{user.pk}"
+
+            register_media_access("core", read=own_dev_place, write=own_dev_place)
 
         # Verlauf je Feld und Papierkorb (Core 1.3.8): erfasst am Modell, fuer jede Tabelle mit
         # `history=True`; aufgeraeumt nach den Fristen unter Einstellungen → Daten → Papierkorb.
@@ -124,3 +142,13 @@ class CoreConfig(AppConfig):
                           job=history.cleanup, module="core")
         register_schedule("core.trash.purge", label="records.trash.schedule", every=24 * 60,
                           job=trash.purge_expired, module="core")
+        # Aufbewahrungsfristen der Module (Core 1.3.8): taeglich loeschen, was aelter ist - mit Protokoll.
+        from . import retention
+
+        register_schedule("core.retention", label="retention.schedule", every=24 * 60, job=retention.cleanup,
+                          module="core")
+        # Die Edition: nachts beim Lizenzserver nachfragen (gesperrt? Kulanz?) - ohne Adresse nichts.
+        from .edition import scheduled_check
+
+        register_schedule("core.edition.check", label="edition.check.schedule", every=24 * 60,
+                          job=scheduled_check, module="core")

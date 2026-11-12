@@ -2,9 +2,9 @@
   import { onMount } from 'svelte';
   import { toast } from 'svelte-sonner';
   import { ArrowDown, ArrowUp, Plus, Trash2 } from '@lucide/svelte';
-  import Hint from '#core/design/Hint.svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
+  import Hint from '#design/Hint.svelte';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
   import SettingsSection from '#core/platform/SettingsSection.svelte';
   import { confirmAction } from '#core/shell/confirmDialog.svelte.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';

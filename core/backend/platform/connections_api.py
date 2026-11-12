@@ -84,6 +84,8 @@ def apply(connection: Connection, body: dict) -> None:
         raise HttpError(400, tr("Der Name fehlt."))
     connection.label = label[:100]
     names = {field["name"] for field in kind.fields}
+    # Wohin das Geheimnis geht - vor dem Aendern gemerkt (Core 1.3.8, Review 30.10.2026).
+    before = _target(connection, names) if connection.pk and connection.secret else None
     if "url" in names:
         try:
             connection.url = check_url(str(body.get("url") or ""))
@@ -99,11 +101,22 @@ def apply(connection: Connection, body: dict) -> None:
     kept = {k: v for k, v in (connection.options or {}).items() if str(k).startswith("_")}
     connection.options = {**kept, **{k: option_value(kind, k, v) for k, v in options.items()
                                      if k in names and k not in ("url", "secret")}}
+    # Ein neues Ziel nur mit neu eingegebenem Geheimnis - sonst leitete, wer die Adresse aendern darf, das
+    # gespeicherte Passwort an einen eigenen Server (Review 30.10.2026).
+    if before is not None and not secret and _target(connection, names) != before:
+        raise HttpError(400, tr("Ein neues Ziel braucht das Geheimnis noch einmal - bitte neu eingeben."))
     if kind.clean:
         try:
             kind.clean(connection)
         except ValueError as error:
             raise HttpError(400, str(error)) from error
+
+
+def _target(connection: Connection, names: set) -> tuple:
+    """Was bestimmt, wohin eine Verbindung spricht: Adresse, Host, Port, Verschluesselung, private Adressen."""
+    options = connection.options or {}
+    keys = sorted(n for n in names if n in ("allow_private",) or n.endswith(("host", "port", "security")))
+    return (connection.url if "url" in names else None, tuple((k, options.get(k)) for k in keys))
 
 
 def option_value(kind, name: str, value):

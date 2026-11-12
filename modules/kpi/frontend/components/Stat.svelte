@@ -1,6 +1,6 @@
 <script lang="ts">
   /** Eine Kennzahl im Kasten - der Baustein des Core (`ui/stat`), damit sie überall gleich aussieht. */
-  import { Stat } from '#core/design/ui/stat/index.ts';
+  import { Stat } from '#design/ui/stat/index.ts';
 
   let { label, value }: { label: string; value: string } = $props();
 </script>

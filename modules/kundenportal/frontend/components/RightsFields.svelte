@@ -5,11 +5,11 @@
 -->
 <script lang="ts">
   import { formatNumber } from '#core/design/numbers.ts';
-  import InfoHint from '#core/design/InfoHint.svelte';
-  import { Checkbox } from '#core/design/ui/checkbox/index.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
-  import { Switch } from '#core/design/ui/switch/index.ts';
-  import { ToggleGroup, type ToggleOption } from '#core/design/ui/toggle-group/index.ts';
+  import InfoHint from '#design/InfoHint.svelte';
+  import { Checkbox } from '#design/ui/checkbox/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
+  import { Switch } from '#design/ui/switch/index.ts';
+  import { ToggleGroup, type ToggleOption } from '#design/ui/toggle-group/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { grantable, INVOICE_LEVELS } from '../lib/rights';
   import type { InvoiceLevel, PortalProjectChoice, PortalRights } from '../types';

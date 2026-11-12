@@ -1,6 +1,7 @@
 """Die Meldungen von crm.nextcloud auf Englisch - der deutsche Satz aus `tr("…")` ist der Schlüssel (`core/backend/i18n/`)."""
 
 en = {
+    "Nur im Ordner der Organisation.": "Only inside the organisation's folder.",
     "Adresse, Benutzer oder App-Passwort fehlt in der Verbindung.": "Address, user or app password is missing in the connection.",
     "Nextcloud nicht erreichbar: {error}": "Nextcloud cannot be reached: {error}",
     "Nextcloud lehnt den Zugang ab – Benutzer oder App-Passwort prüfen.": "Nextcloud rejects the access – check the user or app password.",

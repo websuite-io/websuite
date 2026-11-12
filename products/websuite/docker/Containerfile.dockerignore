@@ -24,6 +24,8 @@ core/native/target
 src/routes/(module)
 products/websuite/docker/.env
 products/websuite/docker/compose.override.yaml
+# Kein Git-Verlauf - auch nicht der eines Moduls mit eigenem Repository.
+**/.git
 **/node_modules
 **/__pycache__
 **/*.pyc

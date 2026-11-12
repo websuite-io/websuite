@@ -154,7 +154,10 @@ def test_nichts_nach_aussen_auf_einer_demo(db, settings, monkeypatch):
 def _mail_settings(env: dict) -> str:
     root = Path(__file__).resolve().parents[3]
     code = ("import django, os; os.environ['DJANGO_SETTINGS_MODULE']='core.backend.config.settings'; "
-            "from django.conf import settings; print(settings.MAILERS['default']['BACKEND'], settings.MAIL_CONFIGURED)")
+            "from django.conf import settings; m = settings.MAILERS['default']; "
+            # Vor jedem Versand steht der Uebungsmodus (Core 1.3.8) - dahinter der eigentliche.
+            "assert m['BACKEND'] == 'core.backend.platform.practice.PracticeMailBackend'; "
+            "print(m['OPTIONS']['backend'], settings.MAIL_CONFIGURED)")
     clean = {k: v for k, v in os.environ.items() if not k.startswith("MODULSTACK_DEMO")}
     out = subprocess.run([sys.executable, "-c", code], cwd=root, env={**clean, "MODULSTACK_SMTP_HOST": "smtp.example.com",
                                                                      **env}, capture_output=True, text=True, check=True)

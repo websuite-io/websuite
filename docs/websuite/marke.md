@@ -13,7 +13,7 @@ Ohne Gewährleistung.“ Wann „WebSuite“ und wann „modulstack.app“: [Nam
 ## Logos
 
 Die Dateien liegen unter `products/websuite/brand/`, genommen aus
-`unterlagen/Logo/WebSuite/02_Export/1x/` — nur dort ist „WebSuite.io“ richtig geschrieben (die
+dem Export „1x“ der internen Logo-Unterlagen — nur dort ist „WebSuite.io“ richtig geschrieben (die
 übrigen Exporte: „WebSuit.io“):
 
 | Datei | Quelle |

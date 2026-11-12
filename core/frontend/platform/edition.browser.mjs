@@ -31,10 +31,11 @@ export const tests = [
     name: 'Edition: Community ohne Schlüssel, Karte, ungültiger Schlüssel wird abgelehnt',
     /** @param {{ page: import('playwright-core').Page, step: (text: string) => void }} ctx */
     async run({ page, step }) {
-      step('Kopfzeile: Abzeichen Community');
+      step('Kopfzeile: Abzeichen Community - mit „Beta“, solange das Produkt Beta ist (product.json)');
       await page.goto('/settings?tab=ueber');
-      const badge = page.getByLabel('Community', { exact: true });
+      const badge = page.getByLabel('Community Beta', { exact: true });
       await badge.first().waitFor();
+      assert.match(await badge.first().innerText(), /Community · Beta/);
 
       step('Karte „Edition“ mit Knopf „Schlüssel eintragen“');
       await page.getByRole('button', { name: 'Schlüssel eintragen' }).waitFor();

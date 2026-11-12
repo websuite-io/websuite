@@ -1,7 +1,7 @@
 <script lang="ts">
   import { LineChart, BarChart } from 'layerchart';
-  import * as Chart from '#core/design/ui/chart/index.ts';
-  import * as Table from '#core/design/ui/table/index.ts';
+  import * as Chart from '#design/ui/chart/index.ts';
+  import * as Table from '#design/ui/table/index.ts';
   import { language, t } from '#core/i18n/i18n.svelte.ts';
   import { companies } from '#core/shell/companies.svelte.ts';
   import type { SeriesResult } from '../api';

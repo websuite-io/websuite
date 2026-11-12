@@ -12,6 +12,12 @@
  *   - `src/` ist die Hülle des Produkts und darf alles.
  *   - Core und Module heißen `#core/…` und `#modules/…` (Subpath-Imports in `package.json`,
  *     mit Dateiendung). Die alten Aliase `$core`/`$modules` hat SvelteKit 3 abgekündigt.
+ *   - Gestaltung kommt nur über `#design/…` (Design-Pakete, Core 1.3.12): niemand nennt ein Design
+ *     (`core/designs/<name>/`, `products/<p>/designs/<name>/`) über seinen Pfad, und die alten Pfade
+ *     (`#core/design/ui/…`, `#core/shell/PageShell.svelte` …) sind nur noch Umleitungen für fremde Module.
+ *     Ein Design importiert aus sich selbst, über `#design/…`, aus npm und aus `DESIGN_MAY_USE` - nicht
+ *     aus `$app/…`, Modulen oder dem übrigen Core. Die Teile zu Lizenz und Edition (`PROTECTED`) laden
+ *     nichts aus `#design/…`, damit kein Design sie ersetzt.
  *   - Ein npm-Paket benutzt ein Modul nur, wenn es in `npm_dependencies` seiner
  *     `module.json` steht, eine Erweiterung auch, wenn es in ihrer `extension.json` steht - der Installer prüft an
  *     dieser Liste, ob der Core alles hat, was ein Paket braucht. Ausgenommen
@@ -69,6 +75,29 @@ function allowedPackages(from) {
   return [...(manifest(from.module).npm_dependencies ?? []), ...own];
 }
 
+/** Was ein Design-Paket vom Core benutzen darf - Dateien, keine Ordner (`docs/roadmap/v1-3-12/design-pakete.md`). */
+const DESIGN_MAY_USE = new Set([
+  'core/frontend/design/utils.ts',
+  'core/frontend/design/color.ts',
+  'core/frontend/design/layoutContext.ts',
+  'core/frontend/i18n/i18n.svelte.ts'
+]);
+
+/** Teile zu Lizenz und Edition, die kein Design ersetzen darf - sie laden nichts aus `#design/…`. */
+const PROTECTED = new Set([
+  'core/frontend/shell/SetupPendingPanel.svelte',
+  'core/frontend/shell/ModuleOffPanel.svelte',
+  'core/frontend/shell/EditionNotice.svelte',
+  'core/frontend/platform/license/LicenseSettings.svelte',
+  'core/frontend/platform/license/LicenseSummary.svelte',
+  'core/frontend/platform/license/protected.ts',
+  'core/frontend/design/sonner/sonner.svelte',
+  'core/frontend/design/sonner/index.ts'
+]);
+
+/** Die alten Pfade der Gestaltung - bis Core 1.3.13 umgeleitet (`core/tools/design.mjs`). */
+const OLD_DESIGN_PATH = /^#core\/(design\/(ui\/(?!sonner\/)|app\.css$|Hint\.svelte$|InfoHint\.svelte$|PillButton\.svelte$|SelectionPill\.svelte$|AppTile\.svelte$)|shell\/PageShell\.svelte$)/;
+
 /** Was kein Modul eigens angeben muss: Svelte selbst, SvelteKit, die Tests. */
 const IMPLICIT_PACKAGES = new Set(['svelte', '@sveltejs/kit', 'vitest']);
 
@@ -86,6 +115,7 @@ function packageOf(spec) {
 
 /** Wohin eine Angabe zeigt, als Pfad relativ zur Wurzel - oder `null` für Pakete. */
 function target(spec, file) {
+  if (spec.startsWith('#design/')) return 'core/designs/standard/' + spec.slice(8);
   if (spec.startsWith('#core/')) return 'core/frontend/' + spec.slice(6);
   if (spec.startsWith('#modules/')) return 'modules/' + spec.slice(9);
   if (spec.startsWith('.')) return relative(ROOT, resolve(dirname(file), spec)).split(sep).join('/');
@@ -95,6 +125,9 @@ function target(spec, file) {
 /** `{kind, module, extension}` für einen Pfad relativ zur Wurzel. */
 function owner(path) {
   const parts = path.split('/');
+  // Ein Design-Paket (`core/designs/<name>/`, `products/<p>/designs/<name>/`) - Gestaltung, kein Core-Code.
+  if (parts[0] === 'core' && parts[1] === 'designs' && parts.length > 2) return { kind: 'design', design: `core/${parts[2]}` };
+  if (parts[0] === 'products' && parts[2] === 'designs' && parts.length > 3) return { kind: 'design', design: `${parts[1]}/${parts[3]}` };
   // Eine Erweiterung des Core (`core/extensions/<name>/`, `core.<name>`) - kein Core-Code.
   if (parts[0] === 'core' && parts[1] === 'extensions' && parts.length > 2) return { kind: 'coreExtension', extension: parts[2] };
   if (parts[0] === 'core') return { kind: 'core' };
@@ -115,6 +148,19 @@ function isPublicOf(to, path, module) {
   // `#modules/x/public` ohne Schrägstrich meint den Ordner selbst - also `index.ts`.
   const base = `modules/${module}/public`;
   return to.kind === 'module' && to.module === module && (path === base || path.startsWith(`${base}/`));
+}
+
+function designViolation(from, to, path, spec, rel) {
+  if (PROTECTED.has(rel) && (to.kind === 'design' || spec.startsWith('#design/'))) {
+    return 'Lizenz und Edition bauen auf keinem Baustein aus #design/… auf - Klassen aus platform/license/protected.ts';
+  }
+  if (from.kind === 'design') {
+    if (to.kind === 'design') return spec.startsWith('#design/') || to.design === from.design ? null : 'ein Design lädt ein anderes nur über #design/…';
+    if (DESIGN_MAY_USE.has(path)) return null;
+    return `ein Design importiert vom Core nur ${[...DESIGN_MAY_USE].join(', ')}`;
+  }
+  if (to.kind === 'design') return spec.startsWith('#design/') ? null : 'Gestaltung nur über #design/… - nie über den Pfad eines Designs';
+  return undefined;
 }
 
 function violation(from, to, path) {
@@ -173,6 +219,16 @@ for (const top of ['core', 'modules', 'products']) {
     const from = owner(rel);
     const text = readFileSync(file, 'utf8');
     for (const match of text.matchAll(SPEC)) {
+      if (OLD_DESIGN_PATH.test(match[2])) {
+        const line = text.slice(0, match.index).split('\n').length;
+        problems.push(`${rel}:${line}  ${match[2]}\n    → alter Pfad - #design/… (bis 1.3.13 nur noch umgeleitet)`);
+        continue;
+      }
+      if (from.kind === 'design' && /^(\$app|#modules)(\/|$)/.test(match[2])) {
+        const line = text.slice(0, match.index).split('\n').length;
+        problems.push(`${rel}:${line}  ${match[2]}\n    → ein Design importiert nie aus $app/… oder Modulen`);
+        continue;
+      }
       if (/^\$(core|modules)(\/|$)/.test(match[2])) {
         const line = text.slice(0, match.index).split('\n').length;
         problems.push(`${rel}:${line}  ${match[2]}\n    → veralteter Alias - #core/… bzw. #modules/… mit Dateiendung`);
@@ -194,7 +250,9 @@ for (const top of ['core', 'modules', 'products']) {
         continue;
       }
       checked++;
-      const reason = violation(from, owner(path), path);
+      const to = owner(path);
+      const designReason = designViolation(from, to, path, match[2], rel);
+      const reason = designReason !== undefined ? designReason : violation(from, to, path);
       if (reason) {
         const line = text.slice(0, match.index).split('\n').length;
         problems.push(`${rel}:${line}  ${match[2]}\n    → ${reason}`);

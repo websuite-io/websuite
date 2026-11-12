@@ -71,7 +71,7 @@ Einstellungen ihres Moduls, Zustand in `DATA_DIR/modules.json`, Tür in `module_
 
 ## Eigene Repositories
 
-Heute liegt alles in einem Repository (`dustin/Modulstack`). Geplant ist die Trennung auf
+Heute liegt alles in einem privaten Repository. Geplant ist die Trennung auf
 Forgejo unter `websuite-io/`:
 
 | Repository | Inhalt |

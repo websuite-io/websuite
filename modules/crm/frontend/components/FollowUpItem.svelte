@@ -1,7 +1,7 @@
 <script lang="ts">
-  import * as Attachment from '#core/design/ui/attachment/index.ts';
-  import { Checkbox } from '#core/design/ui/checkbox/index.ts';
-  import Hint from '#core/design/Hint.svelte';
+  import * as Attachment from '#design/ui/attachment/index.ts';
+  import { Checkbox } from '#design/ui/checkbox/index.ts';
+  import Hint from '#design/Hint.svelte';
   import { t, language } from '#core/i18n/i18n.svelte.ts';
   import { CalendarClock, Mail, Pencil, Phone, SquareCheck, Trash2 } from '@lucide/svelte';
   import { bucketOf } from '../lib/cleanData';

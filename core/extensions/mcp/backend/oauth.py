@@ -108,18 +108,35 @@ def oauth_error(code: str, description: str, status=400):
     return JsonResponse({"error": code, "error_description": description}, status=status)
 
 
+#: Registrieren ist offen (RFC 7591, so verbinden sich Claude & Co.) - darum mit Grenzen: so viele Clients je Adresse
+#: und Stunde, so viele Ruecksprungadressen je Client, und unbenutzte Clients verschwinden nach einem Tag.
+REGISTER_PER_HOUR = 20
+MAX_REDIRECT_URIS = 5
+MAX_REDIRECT_URI_LENGTH = 2000
+UNUSED_CLIENT_LIFETIME = timedelta(days=1)
+
+
 @csrf_exempt
 @preflight
 def register(request):
+    from core.backend.accounts import throttle
+
     if request.method != "POST":
         return oauth_error("invalid_request", "Nur POST.", status=405)
+    if throttle.too_often(f"oauth-register|{throttle.client_ip(request)}", REGISTER_PER_HOUR, timedelta(hours=1)):
+        return oauth_error("invalid_request", "Zu viele Registrierungen - bitte später noch einmal.", status=429)
     try:
         body = json.loads(request.body or b"{}")
     except ValueError:
         return oauth_error("invalid_client_metadata", "Kein gültiges JSON.")
     uris = body.get("redirect_uris")
-    if not isinstance(uris, list) or not uris or not all(isinstance(u, str) and redirect_allowed(u) for u in uris):
-        return oauth_error("invalid_redirect_uri", "redirect_uris muss HTTPS-Adressen enthalten.")
+    if (not isinstance(uris, list) or not uris or len(uris) > MAX_REDIRECT_URIS
+            or not all(isinstance(u, str) and len(u) <= MAX_REDIRECT_URI_LENGTH and redirect_allowed(u) for u in uris)):
+        return oauth_error("invalid_redirect_uri",
+                           f"redirect_uris: 1 bis {MAX_REDIRECT_URIS} HTTPS-Adressen mit höchstens {MAX_REDIRECT_URI_LENGTH} Zeichen.")
+    # Was nie genutzt wurde (kein Code, kein Token), raeumt jede Registrierung mit weg.
+    OAuthClient.objects.filter(created_at__lt=timezone.now() - UNUSED_CLIENT_LIFETIME, tokens__isnull=True,
+                               oauthcode__isnull=True).delete()
     client = OAuthClient.objects.create(
         client_id="msc_" + secrets.token_urlsafe(16),
         name=str(body.get("client_name") or "")[:200],
@@ -229,11 +246,17 @@ def authorize(request):
 
         if throttle.blocked(request, (params.get("username") or "").strip()):
             return render(request, "mcp/authorize.html", {**context, "error": throttle.message()}, status=429)
-        user = authenticate(
-            request,
-            username=(params.get("username") or "").strip(),
-            password=params.get("password") or "",
-        )
+        username = (params.get("username") or "").strip()
+        user = authenticate(request, username=username, password=params.get("password") or "")
+        if user is not None:
+            from core.backend.platform.models import is_service_account
+            from core.backend.platform.portal import portal_account
+
+            # Wie `/api/auth/login`: ein Dienstkonto bekommt nie eine Sitzung, ein Portal-Zugang verbindet keine
+            # Dienste - dieselbe Antwort wie ein falsches Passwort, damit niemand erfaehrt, dass es stimmte.
+            if is_service_account(user) or portal_account(user) is not None:
+                throttle.failed(request, username)
+                user = None
         if user is None:
             return render(request, "mcp/authorize.html", {**context, "error": "Benutzername oder Passwort stimmt nicht."}, status=401)
         # Mit zweitem Faktor (Core 1.3.8) reicht das Passwort hier nicht - erst in der App anmelden,
@@ -244,10 +267,13 @@ def authorize(request):
             return render(request, "mcp/authorize.html",
                           {**context, "error": "Dieses Konto hat einen zweiten Faktor - bitte zuerst in der App anmelden, "
                                                "dann diese Seite neu laden."}, status=403)
-        login(request, user)
+        fresh_login = True
+    else:
+        fresh_login = False
 
     # Ein Zugang fuer einen Dienst liest alles, was das Konto sieht - nur mit dem Recht
-    # „Daten exportieren“ (`core.export`), wie ein Schluessel unter Einstellungen.
+    # „Daten exportieren“ (`core.export`), wie ein Schluessel unter Einstellungen. Geprueft vor dem Anmelden:
+    # ohne das Recht entsteht keine Sitzung.
     from core.backend.platform.exports import can_export, log_export
 
     if not can_export(user):
@@ -255,6 +281,8 @@ def authorize(request):
                       {**context, "user": user, "needs_reauth": False,
                        "error": "Einen Dienst verbinden darf nur, wer das Recht „Daten exportieren“ hat - "
                                 "ein Administrator vergibt es unter Einstellungen → Organisation → Gruppen und Rechte."}, status=403)
+    if fresh_login:
+        login(request, user)
 
     scope = params.get("granted_scope")
     scope = scope if scope in SCOPES else context["scope"]
@@ -340,7 +368,8 @@ def token(request):
 
     if grant == "refresh_token":
         key = ApiKey.objects.select_related("client").filter(
-            refresh_hash=digest(data.get("refresh_token", "")), kind=ApiKey.OAUTH, revoked_at__isnull=True
+            # Feldname refresh_token, kein Wert (gepruefter Fehlalarm von gitleaks, 6.11.2026).
+            refresh_hash=digest(data.get("refresh_token", "")), kind=ApiKey.OAUTH, revoked_at__isnull=True,  # gitleaks:allow
         ).first()
         if key is None or key.client_id != client_id:
             return oauth_error("invalid_grant", "Unbekanntes Refresh-Token.")

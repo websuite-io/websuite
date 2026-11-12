@@ -1,15 +1,12 @@
 /**
  * Was die Bausteine im Browser rechnen - ohne Svelte, damit es Vitest prüft.
  *
- * - `parseMarkdown`: „So erstellst du das“ als Blöcke (Überschrift, Absatz, Liste) mit Text, fett, kursiv,
- *   Code und Links. Gezeichnet wird es in `Markdown.svelte` als Elemente - nie als rohes HTML.
- *   Rohes HTML bleibt Text, Links gehen durch `safeHref`.
+ * - „So erstellst du das“ ist Markdown; gelesen und gezeichnet vom Blockeditor des Core (`Markdown.svelte`).
  * - Stand eines Bausteins (`missing`, `draft`, `stale`, `ready`) mit Punktfarbe aus den Tokens.
  * - Bereiche und Fragen bearbeiten (`withSections`, `moveQuestion`, `emptyQuestion`, `choicesFrom`), offene
  *   Pflichtfragen (`missingRequired`) und Fortschritt (`progress`), Antworten mit Listen (`cleanAnswers`).
  */
 
-import { safeHref } from '#core/design/safeHref.ts';
 import { questionsIn, type Question, type QuestionKind, type Section } from '#modules/projekte/public/index.ts';
 
 // Fragen, Bereiche und Antworten stehen seit 0.4 bei den Projekten (`public/`) - das Kunden-Portal füllt sie
@@ -18,80 +15,6 @@ export {
   DEFAULT_SECTION, answered, cleanAnswers, missingRequired, progress, questionsIn, withSections,
   type Answer, type Question, type QuestionKind, type Section
 } from '#modules/projekte/public/index.ts';
-
-export type Inline =
-  | { type: 'text'; text: string }
-  | { type: 'strong'; text: string }
-  | { type: 'em'; text: string }
-  | { type: 'code'; text: string }
-  | { type: 'link'; text: string; href: string | undefined };
-
-export type Block =
-  | { type: 'heading'; level: 2 | 3 | 4; inline: Inline[] }
-  | { type: 'paragraph'; inline: Inline[] }
-  | { type: 'list'; ordered: boolean; items: Inline[][] };
-
-const INLINE = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)\s]+\)|\*[^*\s][^*]*\*|_[^_\s][^_]*_)/g;
-
-export function parseInline(text: string): Inline[] {
-  const out: Inline[] = [];
-  let last = 0;
-  for (const match of text.matchAll(INLINE)) {
-    const at = match.index ?? 0;
-    if (at > last) out.push({ type: 'text', text: text.slice(last, at) });
-    const token = match[0];
-    if (token.startsWith('**')) out.push({ type: 'strong', text: token.slice(2, -2) });
-    else if (token.startsWith('`')) out.push({ type: 'code', text: token.slice(1, -1) });
-    else if (token.startsWith('[')) {
-      const split = token.indexOf('](');
-      out.push({ type: 'link', text: token.slice(1, split), href: safeHref(token.slice(split + 2, -1)) });
-    } else out.push({ type: 'em', text: token.slice(1, -1) });
-    last = at + token.length;
-  }
-  if (last < text.length) out.push({ type: 'text', text: text.slice(last) });
-  return out;
-}
-
-export function parseMarkdown(source: string): Block[] {
-  const blocks: Block[] = [];
-  let paragraph: string[] = [];
-  let list: { ordered: boolean; items: Inline[][] } | null = null;
-
-  const flush = () => {
-    if (paragraph.length) blocks.push({ type: 'paragraph', inline: parseInline(paragraph.join(' ')) });
-    paragraph = [];
-    if (list) blocks.push({ type: 'list', ...list });
-    list = null;
-  };
-
-  for (const raw of (source ?? '').replace(/\r\n?/g, '\n').split('\n')) {
-    const line = raw.trim();
-    if (!line) {
-      flush();
-      continue;
-    }
-    const heading = /^(#{1,4})\s+(.*)$/.exec(line);
-    if (heading) {
-      flush();
-      const level = Math.min(4, Math.max(2, heading[1].length + 1)) as 2 | 3 | 4;
-      blocks.push({ type: 'heading', level, inline: parseInline(heading[2]) });
-      continue;
-    }
-    const bullet = /^[-*]\s+(.*)$/.exec(line);
-    const numbered = /^\d+[.)]\s+(.*)$/.exec(line);
-    if (bullet || numbered) {
-      const ordered = Boolean(numbered);
-      if (paragraph.length || (list && list.ordered !== ordered)) flush();
-      list ??= { ordered, items: [] };
-      list.items.push(parseInline((bullet ?? numbered)![1]));
-      continue;
-    }
-    if (list) flush();
-    paragraph.push(line);
-  }
-  flush();
-  return blocks;
-}
 
 export type AssetState = 'missing' | 'draft' | 'stale' | 'ready';
 

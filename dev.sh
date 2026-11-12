@@ -22,7 +22,7 @@ VITE_PORT=5173
 if [ ! -x "$VENV" ]; then
   echo "Kein Python-venv gefunden. Einmalig einrichten:" >&2
   echo "  python3 -m venv .venv" >&2
-  echo "  .venv/bin/pip install -r core/backend/requirements.txt" >&2
+  echo "  .venv/bin/pip install -r core/backend/requirements.txt -r core/backend/requirements-dev.txt" >&2
   exit 1
 fi
 
@@ -43,7 +43,7 @@ done
 # äußert sich als "Invalid declaration" mitten im Bildschirm und kostet
 # leicht eine halbe Stunde Suche.
 if [ -d node_modules/.vite ]; then
-  for config in vite.config.ts package.json core/frontend/design/app.css; do
+  for config in vite.config.ts package.json core/designs/standard/app.css; do
     if [ "$config" -nt node_modules/.vite ]; then
       echo "→ $config ist neuer als der Vite-Cache, leere ihn"
       rm -rf node_modules/.vite

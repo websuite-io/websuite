@@ -83,6 +83,11 @@ describe('Quellcode des Produkts (AGPL § 13)', () => {
   it('nur https', () => {
     expect(() => readBrand(withLegal({ source_url: 'javascript:alert(1)' }))).toThrow(/source_url/);
   });
+
+  it('nennt die Rechtstexte des Produkts - ohne Angabe (Starter) keine', () => {
+    expect(readBrand(withLegal({ terms: 'licenses/a.md', trademarks: 'licenses/b.md' })).legal).toBe('terms,trademarks');
+    expect(readBrand(withLegal({ source_url: 'https://example.org' })).legal).toBe('');
+  });
 });
 
 describe('Markenfarbe lesbar (Core 1.3.8)', () => {

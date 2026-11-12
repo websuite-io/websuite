@@ -6,7 +6,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { db } from '#core/api/db.ts';
-  import { Stat, change } from '#core/design/ui/stat/index.ts';
+  import { Stat, change } from '#design/ui/stat/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import type { WidgetProps } from '#core/shell/widgets.ts';
   import { OPEN_STATUSES } from '../lib/status';

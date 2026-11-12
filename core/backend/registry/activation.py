@@ -60,6 +60,9 @@ class ModuleSpec:
     #: npm-Pakete, die das Modul benutzt. Mitgebracht werden sie nicht - der
     #: Core muss sie in `package.json` schon haben (wie Python-Pakete auch).
     npm_dependencies: tuple[str, ...] = ()
+    #: Python-Pakete, die das Modul benutzt (Core 1.3.8) - wie die npm-Pakete nicht mitgebracht: der Server muss
+    #: sie haben (`core/backend/requirements.txt`), sonst lehnt der Installer das Modul ab.
+    python_dependencies: tuple[str, ...] = ()
     #: `app` erscheint im App-Menue; `system` ist ein Teil der Huelle (etwa das
     #: Dashboard im Steckplatz `home`) und erscheint dort nicht.
     kind: str = "app"
@@ -138,6 +141,7 @@ class ExtensionSpec:
     label: str = ""
     permissions: tuple[str, ...] = ()
     npm_dependencies: tuple[str, ...] = ()
+    python_dependencies: tuple[str, ...] = ()
     #: Hat sie eine Django-App (`backend/apps.py`)? Sonst nur Frontend.
     has_backend: bool = False
     #: Getestet mit Core bzw. Modul in dieser Version - wie `ModuleSpec.tested_core`.
@@ -149,6 +153,10 @@ class ExtensionSpec:
     #: den Einstellungen unsichtbar (`state.is_enabled`, `state.listed_extensions`) - etwa
     #: Beispiel-Widgets mit erfundenen Zahlen (Core 1.3.8).
     demo_only: bool = False
+    #: Vorab-Funktion (`"preview": true`, entschieden 7.11.2026): nur mit Business-Edition sichtbar und von Haus
+    #: aus aus - ein Administrator schaltet sie im Modul ein (`state.preview_off`). Community bekommt sie, wenn die
+    #: Markierung weg ist.
+    preview: bool = False
 
     @property
     def id(self) -> str:
@@ -191,6 +199,9 @@ class Product:
     #: die Pfade zu `terms`, `trademarks`, `commercial` (relativ zur Wurzel). Ohne Angabe: nur die
     #: AGPL und `COPYRIGHT.md` des Core.
     legal: dict = field(default_factory=dict)
+    #: Der Lizenzserver des Herstellers (`license_url`, nur `https://`, etwa `https://…/api/lizenzen`) - die
+    #: Vorgabe fuer `MODULSTACK_LICENSE_URL`. Leer: Schluessel werden nur offline geprueft.
+    license_url: str = ""
     #: Beim Start abgeschaltet (aus `modules.json`). Zur Laufzeit fragt man
     #: `state.is_enabled()` - das hier ist nur der Stand beim Start.
     disabled: frozenset[str] = frozenset()
@@ -222,20 +233,21 @@ class Product:
 
 # --- Versionen -------------------------------------------------------------
 
-#: `1.2.3`, auch `1.2` - und mit Stufe `1.2.3-beta.4` (Einzel-Updates, Core 1.3.2).
-VERSION = re.compile(r"(\d+(?:\.\d+){0,2})(?:-(alpha|beta)\.(\d+))?")
+#: `1.2.3`, auch `1.2` - und mit Stufe `1.2.3-beta.4` (Einzel-Updates, Core 1.3.2). Der Core hat fuer
+#: Sicherheitsupdates eine vierte Stelle (`1.3.2.1`, Wartungslinien): `>=1.3,<1.4` gilt auch dafuer.
+VERSION = re.compile(r"(\d+(?:\.\d+){0,3})(?:-(alpha|beta)\.(\d+))?")
 
 
 def parse_version(text: str) -> tuple[int, ...]:
     """
-    `0.7.0` -> `(0, 7, 0)`. Fehlende Stellen zaehlen als 0. Eine Stufe (`0.7.0-beta.2`) ist
+    `0.7.0` -> `(0, 7, 0, 0)`, `1.3.2.1` -> `(1, 3, 2, 1)`. Fehlende Stellen zaehlen als 0. Eine Stufe (`0.7.0-beta.2`) ist
     erlaubt und zaehlt hier nicht: fuer `requires_core` ist eine Beta von 0.7.0 schon 0.7.0.
     """
     match = VERSION.fullmatch(text.strip())
     if not match:
         raise ActivationError(f"{text!r} ist keine Version der Form 1.2.3 (oder 1.2.3-beta.4).")
     parts = [int(p) for p in match.group(1).split(".")]
-    return tuple(parts + [0] * (3 - len(parts)))
+    return tuple(parts + [0] * (4 - len(parts)))
 
 
 def version_key(text: str) -> tuple[int, ...]:
@@ -393,6 +405,7 @@ def parse_module(data: dict, where: str, name: str | None = None) -> ModuleSpec:
         label=str(data.get("label", "")),
         label_en=str(data.get("label_en", "")),
         npm_dependencies=_names(data, "npm_dependencies", where),
+        python_dependencies=_names(data, "python_dependencies", where),
         kind=kind,
         stage=stage,
         access=access,
@@ -565,7 +578,15 @@ def load_product(
         shipped=frozenset(_names(data, "modules", f"products/{name}/product.json")),
         version=_product_version(data, where), stage=_product_stage(data, where),
         homepage=_homepage(data, where), oidc=_oidc(data, where), legal=_legal(data, where, root),
+        license_url=_https(data, "license_url", where),
     )
+
+
+def _https(data: dict, key: str, where: str) -> str:
+    value = data.get(key, "")
+    if value and not (isinstance(value, str) and value.startswith("https://") and len(value) <= 300):
+        raise ActivationError(f"{where}: '{key}' muss mit https:// beginnen.")
+    return (value or "").rstrip("/")
 
 
 def _homepage(data: dict, where: str) -> str:
@@ -654,6 +675,9 @@ def parse_extension(data: dict, where: str, module: str, name: str | None = None
     demo_only = data.get("demo_only", False)
     if not isinstance(demo_only, bool):
         raise ActivationError(f"{where}: 'demo_only' muss true oder false sein.")
+    preview = data.get("preview", False)
+    if not isinstance(preview, bool):
+        raise ActivationError(f"{where}: 'preview' muss true oder false sein.")
     depends_on = _names(data, "depends_on", where)
     if module in depends_on:
         raise ActivationError(f"{where}: 'depends_on' nennt das eigene Modul {module!r} - das braucht sie ohnehin.")
@@ -662,8 +686,9 @@ def parse_extension(data: dict, where: str, module: str, name: str | None = None
         requires_module=requires_module, depends_on=depends_on, label=str(data.get("label", "")),
         permissions=_names(data, "permissions", where),
         npm_dependencies=_names(data, "npm_dependencies", where),
+        python_dependencies=_names(data, "python_dependencies", where),
         tested_core=_tested(data, "tested_core", where), tested_module=_tested(data, "tested_module", where),
-        demo_only=demo_only,
+        demo_only=demo_only, preview=preview,
     )
 
 
@@ -737,7 +762,9 @@ def installed_extensions(module: str, root: Path = REPO_ROOT) -> list[dict]:
                           "tested_core": str(data.get("tested_core") or ""),
                           "tested_module": str(data.get("tested_module") or ""),
                           # Nur auf einer Demo-Instanz - `state.listed_extensions` blendet sie sonst aus.
-                          "demo_only": data.get("demo_only") is True})
+                          "demo_only": data.get("demo_only") is True,
+                          # Vorab-Funktion - nur mit Business-Edition, von Haus aus aus (`state.preview_off`).
+                          "preview": data.get("preview") is True})
         except (OSError, ValueError):
             found.append({"name": path.parent.name, "version": "?", "label": "", "error": True})
     return found

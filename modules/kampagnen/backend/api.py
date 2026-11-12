@@ -34,6 +34,11 @@ router = Router(auth=django_auth)
 hook_router = Router(auth=None)
 
 MAX_BODY = 512 * 1024
+#: Einsendungen je Formular in der Stunde - auch signiert, denn OpnForm signiert, was jeder Besucher einsendet. Ein
+#: oeffentliches Formular loest sonst beliebig viele Leads aus (und Mails, die Regeln der Automationen daran haengen).
+HOOK_LIMIT_PER_FORM = 300
+#: Ohne Geheimnis zusaetzlich je Formular und Adresse (wie die Formulare der Tickets).
+HOOK_LIMIT_PER_ADDRESS = 30
 
 
 def first_touch(found: dict) -> dict:
@@ -187,9 +192,17 @@ def receive(form: FormHook, payload: dict) -> dict:
 
 @hook_router.post("/{token}")
 def hook(request, token: str):
+    from datetime import timedelta
+
+    from core.backend.accounts import throttle
+
     form = FormHook.objects.filter(token=token).first()
     if form is None:
         raise HttpError(404, tr("Unbekannte Adresse."))
+    if (throttle.too_often(f"kampagnen-hook:{form.pk}", HOOK_LIMIT_PER_FORM, timedelta(hours=1))
+            or (not form.secret and throttle.too_often(f"kampagnen-hook:{form.pk}:{throttle.client_ip(request)}",
+                                                       HOOK_LIMIT_PER_ADDRESS, timedelta(hours=1)))):
+        raise HttpError(429, tr("Zu viele Einsendungen - bitte später noch einmal."))
     body = request.body
     if len(body) > MAX_BODY:
         failed(form, 413, tr("Die Einsendung ist zu gross."))
@@ -202,6 +215,8 @@ def hook(request, token: str):
     if not isinstance(payload, dict):
         failed(form, 400, tr("Die Einsendung ist kein JSON-Objekt."))
     try:
-        return receive(form, payload)
+        receive(form, payload)
     except ValueError as error:
         failed(form, 400, str(error))
+    # Keine Kennungen in der Antwort: wer die Adresse kennt, erfuehre sonst, ob eine Adresse schon Kunde ist.
+    return {"ok": True}

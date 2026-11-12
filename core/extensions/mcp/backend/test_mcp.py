@@ -389,3 +389,67 @@ def test_fehler_ohne_datenbank_und_pfad(signed_in):
     for arguments in ({"datenbank": 1}, {}):
         said = text(arguments)
         assert "geheime_tabelle" not in said and "UNIQUE" not in said and "/opt/" not in said, said
+
+
+@pytest.mark.parametrize("wer", ["dienstkonto", "portal", "ohne_export"])
+def test_freigeben_meldet_nur_an_wen_auch_der_login_anmeldete(client, db, wer):
+    """
+    Die Freigabe ist ein zweiter Weg zur Sitzung - sie prueft wie `/api/auth/login` (Dienstkonto, Portal-Zugang) und
+    meldet erst an, wenn das Konto Dienste verbinden darf. Sonst entsteht keine Sitzung.
+    """
+    from core.backend.platform.exports import grant_export
+
+    passwort = "ein-langes-Passwort-17"
+    if wer == "dienstkonto":
+        from core.backend.accounts import service_accounts
+
+        user = service_accounts.create("n8n")
+        user.set_password(passwort)
+        user.save()
+    elif wer == "portal":
+        from core.backend.platform.portal import create_portal_user
+
+        user = create_portal_user(username="kunde", email="k@example.org", password=passwort, module="kundenportal",
+                                  subject="org-1")
+        grant_export("kunde")
+    else:
+        user = get_user_model().objects.create_user("ohne", password=passwort)
+    client_id = register(client)
+    _, challenge = pkce()
+    response = authorize(client, client_id, challenge, username=user.get_username(), password=passwort)
+    assert response.status_code in (401, 403) and "Location" not in response
+    assert "_auth_user_id" not in client.session
+
+
+def test_registrieren_hat_grenzen(client, db, monkeypatch):
+    """Offen, aber begrenzt: Zahl je Adresse und Stunde, Zahl und Laenge der Ruecksprungadressen, Aufraeumen."""
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from core.backend.platform.models import OAuthClient
+
+    from . import oauth
+
+    zu_viele = {"client_name": "x", "redirect_uris": [f"https://a.example/{i}" for i in range(6)]}
+    assert client.post("/oauth/register", data=json.dumps(zu_viele), content_type="application/json").status_code == 400
+    zu_lang = {"client_name": "x", "redirect_uris": ["https://a.example/" + "x" * 2100]}
+    assert client.post("/oauth/register", data=json.dumps(zu_lang), content_type="application/json").status_code == 400
+
+    alt = register(client)
+    benutzt = register(client)
+    OAuthClient.objects.filter(client_id__in=[alt, benutzt]).update(created_at=timezone.now() - timedelta(days=2))
+    _, challenge = pkce()
+    from core.backend.platform.models import OAuthCode
+
+    OAuthCode.objects.create(code_hash="h", client=OAuthClient.objects.get(client_id=benutzt),
+                             user=get_user_model().objects.create_user("x"), redirect_uri=REDIRECT,
+                             code_challenge=challenge, scope="read", resource="", expires_at=timezone.now())
+    register(client)
+    assert not OAuthClient.objects.filter(client_id=alt).exists()
+    assert OAuthClient.objects.filter(client_id=benutzt).exists()
+
+    monkeypatch.setattr(oauth, "REGISTER_PER_HOUR", 3)
+    statuses = [client.post("/oauth/register", data=json.dumps({"redirect_uris": [REDIRECT]}),
+                            content_type="application/json").status_code for _ in range(3)]
+    assert statuses[-1] == 429

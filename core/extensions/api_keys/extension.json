@@ -3,7 +3,7 @@
   "module": "core",
   "label": "API-Schlüssel",
   "label_en": "API keys",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "requires_core": ">=1.3,<2.0",
   "summary": "Eigene Skripte, Claude Code und andere Programme greifen mit einem Schlüssel auf die API zu",
   "summary_en": "Your own scripts, Claude Code and other programs use a key to reach the API",

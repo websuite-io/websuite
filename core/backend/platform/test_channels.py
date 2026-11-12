@@ -25,6 +25,19 @@ def test_fremde_tags_zaehlen_nicht():
     assert channels.latest(["scripts-v0.8.1", "v1.3", "v1.3.0-rc.1", "latest"], "alpha") is None
 
 
+def test_sicherheitsupdate_mit_vierter_stelle():
+    # Wartungslinien (Core 1.3.13): v1.3.2.1 ist neuer als v1.3.2 und aelter als v1.3.3.
+    assert channels.newer("v1.3.2.1", "v1.3.2")
+    assert channels.newer("v1.3.2.2", "v1.3.2.1")
+    assert channels.newer("v1.3.3", "v1.3.2.9")
+    assert channels.newer("v1.3.2.1", "v1.3.2.1-beta.3")
+    assert channels.parse("v1.3.2.0") == channels.parse("v1.3.2")
+    assert channels.stage_of("v1.3.2.1") == "release"
+    assert channels.latest(["v1.3.2", "v1.3.2.1", "v1.3.2.1-beta.1"], "business") == "v1.3.2.1"
+    for tag in ["v1.3.2.1.1", "v1.3.2.", "v1.3.2.x"]:
+        assert channels.parse(tag) is None, tag
+
+
 def test_nach_unten_wartet():
     # Laeuft eine Beta und der Kanal ist Release, ist die neueste Release-Version aelter: kein Update.
     assert not channels.newer(channels.latest(TAGS, "release"), "v1.3.0-beta.10")

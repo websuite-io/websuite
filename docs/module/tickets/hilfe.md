@@ -15,7 +15,7 @@ Die Liste filtert nach Status, Priorität, Zuständigem, Warteschlange und Kateg
 Kombinationen speichern Sie unter **Ansichten**.
 
 Die **Nummer** eines Tickets steht klein unter dem Titel, neben der Organisation, mit Strichen zwischen
-den Teilen (`O13398-P1002-PR8-T3`: Organisation, Produkt, Projekt, Ticket). Ein Klick darauf kopiert
+den Teilen (`O20417-P1202-PR8-T3`: Organisation, Produkt, Projekt, Ticket). Ein Klick darauf kopiert
 sie (ohne Striche, wie in Mails); suchen können Sie mit und ohne Striche.
 
 ## Antworten mit Textbausteinen

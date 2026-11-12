@@ -1,9 +1,9 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { Plus } from '@lucide/svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Checkbox } from '#core/design/ui/checkbox/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Checkbox } from '#design/ui/checkbox/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { accessModeOf, groupsFor, type AccessMode, ADMINS, EVERYONE } from '#core/api/customTables.ts';
 

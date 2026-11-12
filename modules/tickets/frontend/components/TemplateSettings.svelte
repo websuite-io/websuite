@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { toast } from 'svelte-sonner';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
   import SettingsSection from '#core/platform/SettingsSection.svelte';
   import CompanyScope from '#core/shell/CompanyScope.svelte';
   import { companies } from '#core/shell/companies.svelte.ts';

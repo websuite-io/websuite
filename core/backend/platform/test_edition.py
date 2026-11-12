@@ -256,6 +256,55 @@ def test_entfernen_macht_community_und_behaelt_die_kennung(client, settings, che
     assert edition.read_record(settings.DATA_DIR)["server_id"] == kennung
 
 
+def test_beta_nur_mit_business_schluessel(client, settings, chefin, herstellerschluessel):
+    """Den Kanal Beta waehlt nur ein Business-Server (Test oder auf Wunsch Produktion); ohne Schluessel Community."""
+    settings.CHANNEL, settings.UPDATE_CHANNEL = "", "community"
+    update_json = settings.DATA_DIR / "update.json"
+    update_json.unlink(missing_ok=True)
+    client.login(username="chefin", password="geheim123")
+    frisch(client)
+
+    def waehle(kanal):
+        return client.put("/api/updates", data=json.dumps({"channel": kanal, "auto": True}),
+                          content_type="application/json")
+
+    try:
+        assert waehle("beta").status_code == 403
+        assert client.get("/api/updates").json()["channels"] == ["business", "community"]
+        client.put("/api/edition", data=json.dumps({"key": schluessel(herstellerschluessel)}),
+                   content_type="application/json")
+        assert client.get("/api/updates").json()["channels"] == ["beta", "business", "community"]
+        assert waehle("beta").json()["channel"] == "beta"
+        # Alpha ist rein intern - auch mit Schluessel nicht.
+        assert waehle("alpha").status_code == 403
+        # Schluessel entfernt: Community.
+        client.delete("/api/edition")
+        assert json.loads(update_json.read_text())["channel"] == "community"
+        assert waehle("beta").status_code == 403
+    finally:
+        update_json.unlink(missing_ok=True)
+
+
+def test_alpha_nur_intern(client, settings, chefin):
+    """Alpha bei der Installation gewaehlt (Entwicklung des Herstellers): die App sperrt ihn nicht aus."""
+    settings.CHANNEL, settings.UPDATE_CHANNEL = "", "alpha"
+    (settings.DATA_DIR / "update.json").unlink(missing_ok=True)
+    client.login(username="chefin", password="geheim123")
+    frisch(client)
+    try:
+        antwort = client.put("/api/updates", data=json.dumps({"channel": "alpha", "auto": True}),
+                             content_type="application/json")
+        assert antwort.status_code == 200 and antwort.json()["channels"] == ["alpha", "business", "community"]
+        # Einmal weg von Alpha, kommt die App nicht mehr zurueck.
+        client.put("/api/updates", data=json.dumps({"channel": "business", "auto": True}),
+                   content_type="application/json")
+        settings.UPDATE_CHANNEL = "business"
+        assert client.put("/api/updates", data=json.dumps({"channel": "alpha", "auto": True}),
+                          content_type="application/json").status_code == 403
+    finally:
+        (settings.DATA_DIR / "update.json").unlink(missing_ok=True)
+
+
 def test_nichts_zu_speichern(client, chefin):
     client.login(username="chefin", password="geheim123")
     frisch(client)
@@ -283,3 +332,233 @@ def test_werkzeug_stellt_schluessel_aus_die_der_server_prueft(settings):
     assert daten["support"]["reply"] == "1 Werktag"
     with pytest.raises(ValueError):
         werkzeug.sign(privat, plan="gratis", customer="x")
+
+
+# --- Der Lizenzserver (Vertrag: docs/roadmap/v1-3/editionen.md) ---------------------------------------
+
+LIZENZ = "https://lizenz.example/api/lizenzen"
+
+
+@pytest.fixture
+def lizenzserver(settings, monkeypatch):
+    """Ein Lizenzserver als Attrappe: antwortet, was `antwort` sagt, und merkt sich die Anfragen."""
+    import httpx
+
+    from core.backend.outbound import client as outbound
+
+    settings.LICENSE_URL = LIZENZ
+    zustand = {"antwort": (200, {"valid": True, "plan": "updates"}), "anfragen": []}
+
+    def handler(request):
+        zustand["anfragen"].append(request)
+        status, body = zustand["antwort"]
+        if status is None:
+            raise httpx.ConnectError("weg")
+        return httpx.Response(status, json=body)
+
+    monkeypatch.setattr(outbound, "_transport", httpx.MockTransport(handler))
+    return zustand
+
+
+def eintragen(settings, token):
+    edition.write_record(settings.DATA_DIR, {"key": token})
+
+
+def test_ohne_adresse_wird_nicht_gefragt(settings, herstellerschluessel):
+    settings.LICENSE_URL = ""
+    eintragen(settings, schluessel(herstellerschluessel))
+    assert edition.check_online(settings.DATA_DIR) is None
+    assert edition.edition_status(settings.DATA_DIR)["edition"] == "business"
+
+
+def test_bestaetigt_bleibt_business_und_sendet_nur_das_noetige(settings, herstellerschluessel, lizenzserver):
+    token = schluessel(herstellerschluessel)
+    eintragen(settings, token)
+    assert edition.check_online(settings.DATA_DIR)["state"] == "ok"
+    anfrage = lizenzserver["anfragen"][0]
+    assert str(anfrage.url) == f"{LIZENZ}/v1/check"
+    body = json.loads(anfrage.content)
+    assert set(body) == {"key", "server_id", "role", "version", "channel"} and body["key"] == token
+    status = edition.edition_status(settings.DATA_DIR)
+    assert status["edition"] == "business" and status["online"]["state"] == "ok" and status["reason"] is None
+
+
+@pytest.mark.parametrize("antwort,grund", [
+    ((401, {"valid": False}), "unknown"),
+    ((403, {"valid": False, "reason": "revoked"}), "revoked"),
+    ((403, {"valid": False, "reason": "servers_max"}), "servers_max"),
+    ((403, {"valid": False, "reason": "irgendwas"}), "revoked"),
+])
+def test_abgelehnt_heisst_community(settings, herstellerschluessel, lizenzserver, antwort, grund):
+    eintragen(settings, schluessel(herstellerschluessel))
+    lizenzserver["antwort"] = antwort
+    edition.check_online(settings.DATA_DIR)
+    status = edition.edition_status(settings.DATA_DIR)
+    assert (status["edition"], status["reason"]) == ("community", grund)
+
+
+@pytest.mark.parametrize("ausfall", [(None, None), (503, {}), (429, {"reason": "throttled"})])
+def test_nicht_erreichbar_ist_kulanz(settings, herstellerschluessel, lizenzserver, ausfall):
+    from datetime import datetime, timezone
+
+    eintragen(settings, schluessel(herstellerschluessel))
+    jetzt = datetime.now(timezone.utc)
+    edition.check_online(settings.DATA_DIR, now=jetzt - timedelta(days=10))
+    lizenzserver["antwort"] = ausfall
+    edition.check_online(settings.DATA_DIR, now=jetzt)
+    status = edition.edition_status(settings.DATA_DIR)
+    assert status["edition"] == "business" and status["online"]["state"] == "unreachable"
+
+
+def test_nach_30_tagen_ohne_antwort_community(settings, herstellerschluessel, lizenzserver):
+    from datetime import datetime, timezone
+
+    eintragen(settings, schluessel(herstellerschluessel))
+    jetzt = datetime.now(timezone.utc)
+    edition.check_online(settings.DATA_DIR, now=jetzt - timedelta(days=31))
+    lizenzserver["antwort"] = (None, None)
+    edition.check_online(settings.DATA_DIR, now=jetzt - timedelta(days=1))
+    status = edition.edition_status(settings.DATA_DIR)
+    assert (status["edition"], status["reason"]) == ("community", "grace_over")
+    # Antwortet er wieder, ist alles gut.
+    lizenzserver["antwort"] = (200, {"valid": True})
+    edition.check_online(settings.DATA_DIR)
+    assert edition.edition_status(settings.DATA_DIR)["edition"] == "business"
+
+
+def test_ein_neuer_schluessel_faengt_von_vorn_an(settings, herstellerschluessel, lizenzserver):
+    eintragen(settings, schluessel(herstellerschluessel))
+    lizenzserver["antwort"] = (403, {"reason": "revoked"})
+    edition.check_online(settings.DATA_DIR)
+    record = edition.read_record(settings.DATA_DIR)
+    record["key"] = schluessel(herstellerschluessel, customer="Neu GmbH")
+    edition.write_record(settings.DATA_DIR, record)
+    assert edition.edition_status(settings.DATA_DIR)["edition"] == "business"
+
+
+def test_der_schluessel_steht_nie_in_der_antwort(settings, herstellerschluessel, lizenzserver, client, chefin):
+    token = schluessel(herstellerschluessel)
+    client.force_login(chefin, backend="django.contrib.auth.backends.ModelBackend")
+    frisch(client)
+    eintragen(settings, token)
+    response = client.post("/api/edition/check")
+    assert response.status_code == 200 and token not in response.content.decode()
+    assert response.json()["online"]["state"] == "ok"
+
+
+def test_jetzt_pruefen_nur_fuer_administratoren(client, anna):
+    client.force_login(anna, backend="django.contrib.auth.backends.ModelBackend")
+    assert client.post("/api/edition/check").status_code == 403
+
+
+def test_der_zeitplan_ist_angemeldet():
+    from core.backend.registry import SCHEDULES
+
+    assert "core.edition.check" in SCHEDULES
+
+
+def test_server_abmelden_meldet_beim_lizenzserver_ab_und_wird_community(settings, herstellerschluessel, lizenzserver, client, chefin):
+    token = schluessel(herstellerschluessel)
+    edition.write_record(settings.DATA_DIR, {"key": token, "server_id": "a1b2c3d4-0000-4000-8000-000000000001"})
+    client.force_login(chefin, backend="django.contrib.auth.backends.ModelBackend")
+    frisch(client)
+    lizenzserver["antwort"] = (200, {"released": True})
+    response = client.post("/api/edition/release")
+    assert response.status_code == 200 and response.json()["edition"] == "community"
+    body = json.loads(lizenzserver["anfragen"][-1].content)
+    assert str(lizenzserver["anfragen"][-1].url).endswith("/v1/release") and body["server_id"].startswith("a1b2")
+    assert "key" not in edition.read_record(settings.DATA_DIR)
+
+
+def test_server_abmelden_ohne_antwort_aendert_nichts(settings, herstellerschluessel, lizenzserver, client, chefin):
+    token = schluessel(herstellerschluessel)
+    edition.write_record(settings.DATA_DIR, {"key": token, "server_id": "a1b2c3d4-0000-4000-8000-000000000001"})
+    client.force_login(chefin, backend="django.contrib.auth.backends.ModelBackend")
+    frisch(client)
+    lizenzserver["antwort"] = (None, None)
+    assert client.post("/api/edition/release").status_code == 502
+    assert edition.read_record(settings.DATA_DIR)["key"] == token
+
+
+def test_server_abmelden_mit_schluessel_aus_der_installation(settings, herstellerschluessel, lizenzserver, client, chefin):
+    settings.LICENSE_KEY = schluessel(herstellerschluessel)
+    edition.write_record(settings.DATA_DIR, {"server_id": "a1b2c3d4-0000-4000-8000-000000000001"})
+    client.force_login(chefin, backend="django.contrib.auth.backends.ModelBackend")
+    frisch(client)
+    lizenzserver["antwort"] = (200, {"released": True})
+    assert client.post("/api/edition/release").json()["edition"] == "community"
+    assert edition.current_key(settings.DATA_DIR) == ("", None)
+
+
+def test_server_abmelden_braucht_frische_anmeldung(settings, herstellerschluessel, lizenzserver, client, chefin):
+    edition.write_record(settings.DATA_DIR, {"key": schluessel(herstellerschluessel), "server_id": "x" * 36})
+    client.force_login(chefin, backend="django.contrib.auth.backends.ModelBackend")
+    frisch(client, alt=True)
+    assert client.post("/api/edition/release").status_code in (401, 403)
+
+
+# --- Hinweis bei Community: welche Version Business schon hat -------------------------------------------
+
+def test_community_erfaehrt_die_neueste_business_version(settings, lizenzserver, monkeypatch):
+    from datetime import datetime, timezone
+
+    from core.backend.registry import activation
+
+    monkeypatch.setattr(activation, "core_version", lambda *a, **k: "1.3.1")
+    jetzt = datetime(2026, 11, 10, 12, tzinfo=timezone.utc)
+    lizenzserver["antwort"] = (200, {"version": "1.3.2-beta.1", "released": "2026-11-05T12:00:00Z", "security": True})
+    latest = edition.fetch_business_latest(settings.DATA_DIR, now=jetzt)
+    assert latest["version"] == "1.3.2-beta.1"
+    assert str(lizenzserver["anfragen"][-1].url).endswith("/v1/channel/business/public")
+    assert "Authorization" not in lizenzserver["anfragen"][-1].headers
+    ahead = edition.business_ahead(settings.DATA_DIR, now=jetzt)
+    assert ahead == {"version": "1.3.2-beta.1", "security": True, "business_since_days": 5, "community_in_days": 9,
+                     "community_at": "2026-11-19T12:00:00+00:00"}
+    assert edition.edition_status(settings.DATA_DIR)["business_ahead"]["version"] == "1.3.2-beta.1"
+
+
+def test_kein_hinweis_wenn_community_schon_so_neu_ist(settings, lizenzserver, monkeypatch):
+    from core.backend.registry import activation
+
+    monkeypatch.setattr(activation, "core_version", lambda *a, **k: "1.3.2")
+    lizenzserver["antwort"] = (200, {"version": "1.3.2-beta.1", "released": "2026-11-05T12:00:00Z", "security": False})
+    edition.fetch_business_latest(settings.DATA_DIR)
+    assert edition.business_ahead(settings.DATA_DIR) is None
+
+
+@pytest.mark.parametrize("antwort", [(200, {"version": "kaputt", "released": "2026-11-05"}), (503, {}), (None, None),
+                                     (200, {"version": "1.3.2", "released": "nie"})])
+def test_eine_schlechte_antwort_aendert_nichts(settings, lizenzserver, antwort):
+    lizenzserver["antwort"] = antwort
+    assert edition.fetch_business_latest(settings.DATA_DIR) is None
+    assert "business_latest" not in edition.read_record(settings.DATA_DIR)
+
+
+def test_produkt_bringt_die_lizenzadresse_mit(tmp_path):
+    from core.backend.registry.activation import ActivationError, _https
+
+    assert _https({"license_url": "https://lizenz.example/api/lizenzen/"}, "license_url", "x") == "https://lizenz.example/api/lizenzen"
+    with pytest.raises(ActivationError):
+        _https({"license_url": "http://lizenz.example"}, "license_url", "x")
+
+
+
+def test_anmeldeseite_erfaehrt_nur_die_edition(settings, herstellerschluessel, client, db):
+    token = schluessel(herstellerschluessel, customer="Geheim GmbH")
+    edition.write_record(settings.DATA_DIR, {"key": token})
+    antwort = client.get("/api/auth/config")
+    assert antwort.json()["edition"] == "business"
+    text = antwort.content.decode()
+    assert token not in text and "Geheim GmbH" not in text and token[-4:] not in text
+
+
+# --- Version vom Testserver uebernehmen ---
+
+@pytest.mark.parametrize("test_server", [
+    {"version": "kaputt; rm -rf /"}, {"version": "1.3.2-rc.1"}, {"version": "1" * 60}, "1.3.2", None,
+])
+def test_testserver_aus_der_antwort_wird_geprueft(settings, herstellerschluessel, lizenzserver, test_server):
+    eintragen(settings, schluessel(herstellerschluessel))
+    lizenzserver["antwort"] = (200, {"valid": True, "plan": "updates", "test_server": test_server})
+    edition.check_online(settings.DATA_DIR)
+    assert edition.read_record(settings.DATA_DIR).get("test_server") is None

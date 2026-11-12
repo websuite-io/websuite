@@ -2,14 +2,14 @@
   import { onMount } from 'svelte';
   import { toast } from 'svelte-sonner';
   import { currentUser, requireUser } from '#core/auth/auth.ts';
-  import InfoHint from '#core/design/InfoHint.svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
+  import InfoHint from '#design/InfoHint.svelte';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
   import ModuleExtensions from '#core/platform/ModuleExtensions.svelte';
   import SettingsSection from '#core/platform/SettingsSection.svelte';
   import Contributions from '#core/shell/Contributions.svelte';
-  import PageShell from '#core/shell/PageShell.svelte';
+  import PageShell from '#design/PageShell.svelte';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { loadMailSettings, saveMailSettings } from '../api';
 

@@ -328,3 +328,37 @@ def test_mit_api_schluessel_abgewiesen(chef, welt):
     ApiKey.objects.create(user=get_user_model().objects.get(username="chef"), name="Skript", scope=ApiKey.WRITE,
                           kind=ApiKey.KEY, prefix=secret[:10], key_hash=digest(secret))
     assert ApiKeyAuth().authenticate(RequestFactory().get(url(welt["org"])), secret) is None
+
+
+def test_werkzeug_listet_den_ordner_der_organisation(welt, monkeypatch):
+    """`crm_nextcloud_files` fuer KI-Chat und MCP: nur Namen, nur im Ordner der Organisation, nie darueber."""
+    from core.backend.platform import local_tools
+    from core.backend.registry import MCP_TOOLS
+
+    gesehen = []
+
+    def handler(request: httpx.Request):
+        target = unquote(request.url.path)[len(DAV):].rstrip("/")
+        gesehen.append((request.method, request.headers.get("Depth"), target))
+        base = f"{DAV}/Kunden/Bäckerei Sonnenschein"
+        eintraege = "".join(
+            f'<d:response><d:href>{href}</d:href><d:propstat><d:prop>{typ}<d:getcontentlength>{groesse}'
+            '</d:getcontentlength></d:prop></d:propstat></d:response>'
+            for href, typ, groesse in ((base + "/", "<d:resourcetype><d:collection/></d:resourcetype>", 0),
+                                       (base + "/Vertrag.pdf", "<d:resourcetype/>", 1234),
+                                       (base + "/Fotos/", "<d:resourcetype><d:collection/></d:resourcetype>", 0)))
+        return httpx.Response(207, content=f'<d:multistatus xmlns:d="DAV:">{eintraege}</d:multistatus>'.encode())
+
+    monkeypatch.setattr(outbound, "_transport", httpx.MockTransport(handler))
+    OrganizationFolder.objects.create(organization=welt["org"], path="/Kunden/Bäckerei Sonnenschein")
+    tool = MCP_TOOLS["crm_nextcloud_files"]
+    answer = local_tools.run(welt["anna"], tool, {"organization_id": str(welt["org"].pk)}, via="mcp")
+    assert not answer["isError"], answer
+    namen = {e["name"]: e for e in answer["structuredContent"]["entries"]}
+    assert set(namen) == {"Vertrag.pdf", "Fotos"} and namen["Fotos"]["folder"] and namen["Vertrag.pdf"]["size"] == 1234
+    assert gesehen[-1][:2] == ("PROPFIND", "1")
+
+    # Nie ueber den Ordner hinaus, auch nicht mit ..
+    for boese in ("..", "../Andere", "/etc"):
+        answer = local_tools.run(welt["anna"], tool, {"organization_id": str(welt["org"].pk), "subfolder": boese}, via="mcp")
+        assert answer["isError"] or answer["structuredContent"]["folder"].startswith("/Kunden/Bäckerei Sonnenschein")

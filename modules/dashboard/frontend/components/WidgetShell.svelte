@@ -12,13 +12,13 @@
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
-  import * as Card from '#core/design/ui/card/index.ts';
-  import * as DropdownMenu from '#core/design/ui/dropdown-menu/index.ts';
-  import * as Dialog from '#core/design/ui/dialog/index.ts';
-  import Hint from '#core/design/Hint.svelte';
-  import { Badge } from '#core/design/ui/badge/index.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
+  import * as Card from '#design/ui/card/index.ts';
+  import * as DropdownMenu from '#design/ui/dropdown-menu/index.ts';
+  import * as Dialog from '#design/ui/dialog/index.ts';
+  import Hint from '#design/Hint.svelte';
+  import { Badge } from '#design/ui/badge/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
   import { icon } from '#core/shell/icons.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { WIDGET_SIZES, widgetConfig, widgetHref, type RegisteredWidget, type WidgetSizeName, type WidgetStatus } from '#core/shell/widgets.ts';

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { t } from '#core/i18n/i18n.svelte.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Textarea } from '#core/design/ui/textarea/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Textarea } from '#design/ui/textarea/index.ts';
 
   /**
    * Die eine Notiz zu einem Abschnitt, in einem Fenster über der Übung.

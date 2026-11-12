@@ -29,7 +29,7 @@ export const de = {
   'frappe.apps.missing': '{app}: fehlt',
   'frappe.apps.unknown': '{app}: unbekannt – keine Verbindung',
   'frappe.apps.off': 'Erweiterung aus',
-  'frappe.apps.install': 'So kommt {app} auf die Site: im Container von Frappe „bench --site <site> install-app {app}“. Bei modulstack-frappe: {app} in INSTALL_APPS (.env) ergänzen und neu starten – fehlende Apps werden beim Start installiert. Ist die App nicht im Image, braucht es ein neues Image.'
+  'frappe.apps.install': 'So kommt {app} auf die Site: im Container von Frappe „bench --site <site> install-app {app}“. Bei websuite-frappe: {app} in INSTALL_APPS (.env) ergänzen und neu starten – fehlende Apps werden beim Start installiert. Ist die App nicht im Image, braucht es ein neues Image.'
 };
 
 export const en: Record<keyof typeof de, string> = {
@@ -62,5 +62,5 @@ export const en: Record<keyof typeof de, string> = {
   'frappe.apps.missing': '{app}: missing',
   'frappe.apps.unknown': '{app}: unknown – no connection',
   'frappe.apps.off': 'Extension off',
-  'frappe.apps.install': 'How {app} gets onto the site: in the Frappe container run “bench --site <site> install-app {app}”. With modulstack-frappe: add {app} to INSTALL_APPS (.env) and restart – missing apps are installed on start. If the app is not in the image, a new image is needed.'
+  'frappe.apps.install': 'How {app} gets onto the site: in the Frappe container run “bench --site <site> install-app {app}”. With websuite-frappe: add {app} to INSTALL_APPS (.env) and restart – missing apps are installed on start. If the app is not in the image, a new image is needed.'
 };

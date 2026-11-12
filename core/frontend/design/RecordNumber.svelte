@@ -1,7 +1,7 @@
 <script lang="ts">
   import { toast } from 'svelte-sonner';
-  import Hint from '#core/design/Hint.svelte';
-  import * as ContextMenu from '#core/design/ui/context-menu/index.ts';
+  import Hint from '#design/Hint.svelte';
+  import * as ContextMenu from '#design/ui/context-menu/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { cn } from '#core/design/utils.ts';
   import { formatNumber } from '#core/design/numbers.ts';

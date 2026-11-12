@@ -20,7 +20,7 @@ from core.backend.accounts.auth_api import auth_router
 from core.backend.accounts.avatar_api import router as avatar_router
 from core.backend.accounts.two_factor_api import router as two_factor_router
 from core.backend.accounts.groups_api import groups_router
-from core.backend.accounts.reauth import ReauthRequired
+from core.backend.accounts.reauth import ReauthRequired, TwoFactorRequired
 from core.backend.database.db_api import db
 from core.backend.registry import ROUTERS, RegistryError
 from core.backend.registry.activation import core_version
@@ -31,6 +31,8 @@ from core.backend.platform.brand_api import router as brand_router
 from core.backend.platform.apps_api import router as apps_router
 from core.backend.platform.looks_api import router as looks_router
 from core.backend.platform.bugreport_api import router as bugreport_router
+from core.backend.platform.retention import router as retention_router
+from core.backend.platform.media import router as media_router
 from core.backend.platform.connections_api import router as connections_router
 from core.backend.platform.mcp_connections_api import router as mcp_connections_router
 from core.backend.platform.custom_fields_api import router as custom_fields_router
@@ -147,6 +149,9 @@ api.add_router("/i18n", terms_router)
 # Verlauf je Feld und Papierkorb (Core 1.3.8): lesen mit Recht auf Zeile und Spalte; der Papierkorb nur mit Sitzung.
 api.add_router("/history", history_router)
 api.add_router("/trash", trash_router)
+api.add_router("/retention", retention_router)
+# Medien im Core (Core 1.3.11) - `/api/media` gehoert dem Skript-Modul, bis es umzieht.
+api.add_router("/core-media", media_router)
 
 # Und was die Module angemeldet haben. Eine Schleife statt einer handgeschriebenen
 # Liste - das ist der Unterschied zwischen „ein zweites Modul geht" und „ein
@@ -196,6 +201,12 @@ for entry in ROUTERS:
 def on_reauth_required(request, exc):
     """Noch einmal anmelden (`accounts/reauth.py`) - mit Code, damit die Seite den Dialog zeigt."""
     return api.create_response(request, {"detail": exc.message, "code": "reauth_required"}, status=403)
+
+
+@api.exception_handler(TwoFactorRequired)
+def on_two_factor_required(request, exc):
+    """Frisch anmelden: das Passwort stimmt, der Code fehlt - der Dialog zeigt dann sein Feld."""
+    return api.create_response(request, {"detail": exc.message, "code": "two_factor_required"}, status=403)
 
 
 @api.exception_handler(IntegrityError)

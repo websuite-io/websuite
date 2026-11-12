@@ -7,9 +7,9 @@
   import type { WidgetProps } from '#core/shell/widgets.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { safeWebUrl } from '#core/design/safeHref.ts';
-  import Hint from '#core/design/Hint.svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { ScrollArea } from '#core/design/ui/scroll-area/index.ts';
+  import Hint from '#design/Hint.svelte';
+  import { Button } from '#design/ui/button/index.ts';
+  import { ScrollArea } from '#design/ui/scroll-area/index.ts';
   import { Pencil, Plus } from '@lucide/svelte';
   import BookmarksDialog from './BookmarksDialog.svelte';
   import { linkLabel, normalizeGroups, type BookmarksConfig } from './bookmarks';

@@ -3,8 +3,8 @@
   import { toast } from 'svelte-sonner';
   import { csrfToken } from '#core/api/csrf.ts';
   import { apiFetch, failureMessage, readJson } from '#core/api/http.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
-  import { Switch } from '#core/design/ui/switch/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
+  import { Switch } from '#design/ui/switch/index.ts';
   import SettingsSection from '#core/platform/SettingsSection.svelte';
   import { t } from '#core/i18n/i18n.svelte.ts';
 

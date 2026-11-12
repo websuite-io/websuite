@@ -24,7 +24,7 @@
     }
   });
   import { SOURCE_URL } from '#core/platform/license/source.ts';
-  import '#core/design/app.css';
+  import '#design/app.css';
   import { onMount, onDestroy } from 'svelte';
   import { authResolved, currentUser, signOut } from '#core/auth/auth.ts';
   import { brightness, nextBrightness, theme } from '#core/design/theme.ts';
@@ -34,33 +34,37 @@
   import { initTheme } from '#core/design/designTheme.svelte.ts';
   import { db } from '#core/api/db.ts';
   import { afterNavigate, goto } from '$app/navigation';
-  import * as DropdownMenu from '#core/design/ui/dropdown-menu/index.ts';
+  import * as DropdownMenu from '#design/ui/dropdown-menu/index.ts';
   import UserAvatar from '#core/auth/UserAvatar.svelte';
   import { page } from '$app/state';
-  import { ConfirmDialog } from '#core/design/ui/dialog/index.ts';
+  import ConfirmDialog from '#core/shell/ConfirmDialog.svelte';
   import AppLauncher from '#core/shell/AppLauncher.svelte';
   import CurrentAppTab from '#core/shell/CurrentAppTab.svelte';
   import FullscreenButton from '#core/shell/FullscreenButton.svelte';
   import NotificationBell from '#core/shell/NotificationBell.svelte';
   import HelpButton from '#core/shell/HelpButton.svelte';
   import SlotOutlet from '#core/shell/SlotOutlet.svelte';
+  import Contributions from '#core/shell/Contributions.svelte';
   import { sidebar } from '#core/shell/sidebarState.svelte.ts';
   import { isEmbedded, windowManager } from '#core/shell/windowManager.svelte.ts';
   import { modules } from '#core/shell/registry.svelte.ts';
   import { portalAllows } from '#core/shell/registry.ts';
-  import { Toaster } from '#core/design/ui/sonner/index.ts';
+  import { Toaster } from '#core/design/sonner/index.ts';
   import ConnectionBanner from '#core/shell/ConnectionBanner.svelte';
   import CompanySwitcher from '#core/shell/CompanySwitcher.svelte';
   import { companies } from '#core/shell/companies.svelte.ts';
   import { companyColor } from '#core/api/companies.ts';
   import UpdateNotice from '#core/shell/UpdateNotice.svelte';
+  import EditionNotice from '#core/shell/EditionNotice.svelte';
   import ErrorPanel from '#core/shell/ErrorPanel.svelte';
   import ModuleOffPanel from '#core/shell/ModuleOffPanel.svelte';
   import SetupPendingPanel from '#core/shell/SetupPendingPanel.svelte';
   import { licenseGate } from '#core/platform/license/licenseGate.svelte.ts';
   import { loadInfo } from '#core/api/info.ts';
   import { loadEdition } from '#core/api/edition.ts';
-  import { Badge } from '#core/design/ui/badge/index.ts';
+  import { safeWebUrl } from '#core/design/safeHref.ts';
+  // Abzeichen der Edition: geschützt, kein Baustein aus `#design/…` (`platform/license/protected.ts`).
+  import { badge } from '#core/platform/license/protected.ts';
   import { followModuleSignals, refreshAvailableModules, refreshPortalModules } from '#core/shell/moduleAvailability.ts';
   import { Bug, Sun, Moon, LogOut, Settings } from '@lucide/svelte';
 
@@ -180,6 +184,10 @@
   let kanal = $state('');
   /** Die Edition (Community oder Business, `platform/edition.py`): das Abzeichen, wenn kein Kanal gesetzt ist. */
   let edition = $state<'community' | 'business' | 'test' | ''>('');
+  /** Die Webseite des Produkts (`homepage` in product.json) - dorthin führt das Abzeichen „Community“. */
+  let productSite = $state<string | undefined>(undefined);
+  /** Ist das Produkt selbst noch Beta/Alpha (`stage` in product.json)? Dann sagt es das Abzeichen der Edition mit. */
+  let productStage = $state<'beta' | 'alpha' | ''>('');
   /** Bekannte Kanäle übersetzt, andere so, wie sie gesetzt sind. */
   const kanalName = $derived.by(() => {
     const key = `shell.channel.${kanal}`;
@@ -189,7 +197,11 @@
   $effect(() => {
     if (!$currentUser || portalStart) return;
     loadInfo().then(
-      (info) => (kanal = info.channel ?? ''),
+      (info) => {
+        kanal = info.channel ?? '';
+        productSite = safeWebUrl(info.product.homepage);
+        productStage = info.product.stage === 'beta' || info.product.stage === 'alpha' ? info.product.stage : '';
+      },
       () => {}
     );
     loadEdition().then(
@@ -358,6 +370,9 @@
   >
     <!-- Die Einstellungen erreicht ein Portal-Konto nicht; die Lizenz steht dann beim Quellcode. -->
     <a href={portalStart ? SOURCE_URL : '/settings?tab=ueber'} class="hover:text-foreground hover:underline">{t('license.footer')}</a>
+    {#if edition}
+      · <span>{t(edition === 'community' ? 'edition.footer.community' : 'edition.footer.business')}</span>
+    {/if}
     ·
     <a href={SOURCE_URL} target="_blank" rel="noopener noreferrer" class="hover:text-foreground hover:underline">{t('license.source.footer')}</a>
   </footer>
@@ -529,26 +544,29 @@
       {#if !kanal && edition}
         <!-- Die Edition statt des Kanals: Business in der Akzentfarbe, Community ruhig mit Rand. Am Handy nur der
              Anfangsbuchstabe - die Kopfzeile ist dort knapp. -->
-        <Badge
-          variant="outline"
-          class="shrink-0 px-1.5 sm:px-2 {edition === 'community' ? 'text-muted-foreground' : 'border-primary/50 text-primary'}"
-          title={t(`edition.hint.${edition}`)}
-          aria-label={t(`edition.${edition}`)}
+        <svelte:element
+          this={edition === 'community' && productSite ? 'a' : 'span'}
+          data-slot="edition-badge"
+          href={edition === 'community' ? productSite : undefined}
+          target={edition === 'community' && productSite ? '_blank' : undefined}
+          rel={edition === 'community' && productSite ? 'noopener noreferrer' : undefined}
+          class={badge(`shrink-0 px-1.5 sm:px-2 ${edition === 'community' ? 'text-muted-foreground hover:text-foreground' : 'border-primary/50 text-primary'}`)}
+          title={productStage ? `${t(`edition.hint.${edition}`)} – ${t(`edition.stage.hint.${productStage}`)}` : t(`edition.hint.${edition}`)}
+          aria-label={productStage ? `${t(`edition.${edition}`)} ${t(`edition.stage.${productStage}`)}` : t(`edition.${edition}`)}
         >
-          <span class="sm:hidden">{t(`edition.${edition}`).slice(0, 1)}</span>
-          <span class="hidden sm:inline">{t(`edition.${edition}`)}</span>
-        </Badge>
+          <span class="sm:hidden">{t(`edition.${edition}`).slice(0, 1)}{productStage === 'beta' ? ' β' : productStage === 'alpha' ? ' α' : ''}</span>
+          <span class="hidden sm:inline">{t(`edition.${edition}`)}{productStage ? ` · ${t(`edition.stage.${productStage}`)}` : ''}</span>
+        </svelte:element>
       {:else if kanal}
         <!-- Am Handy nur der Anfangsbuchstabe - die Kopfzeile ist dort knapp. -->
-        <Badge
-          variant="outline"
-          class="shrink-0 border-primary/50 px-1.5 text-primary sm:px-2"
+        <span
+          class={badge('shrink-0 border-primary/50 px-1.5 text-primary sm:px-2')}
           title={`${kanalName} – ${t('shell.channel.hint')}`}
           aria-label={kanalName}
         >
           <span class="sm:hidden">{kanal === 'beta' ? 'β' : kanalName.slice(0, 1)}</span>
           <span class="hidden sm:inline">{kanalName}</span>
-        </Badge>
+        </span>
       {/if}
       <!-- Während der Einrichtung keine Apps: es gibt nur die Einrichtung. -->
       {#if !einrichten}
@@ -584,6 +602,8 @@
   {/if}
   <!-- Inhalt oben, der Lizenzhinweis immer am unteren Rand. -->
   <div class="relative z-10 flex min-h-[calc(100dvh-3rem)] flex-col">
+    <!-- Streifen über dem Inhalt, etwa „Übungsmodus – nichts wird gespeichert“ (`core.onboarding`). -->
+    <Contributions name="core.shell.banner" />
     <!-- `main`: Bildschirmleser springen zum Inhalt (axe: landmark-one-main, region). -->
     <main class="flex-1">
       <svelte:boundary onerror={onPageError}>
@@ -626,10 +646,12 @@
       Unten rechts, über den Fenstern (`z-[45]`) und unter Kopfzeile und Dialogen: was ein Modul dort
       zeigt (`floating`), etwa der Knopf des Chats. Die Ebene fängt keine Klicks, nur ihre Teile.
     -->
-    {#if modules.slots('floating').length}
+    {#if modules.slots('floating').length || modules.contributions('core.shell.floating').length}
       <div
         class="pointer-events-none fixed right-4 bottom-4 z-[46] flex flex-col items-end gap-2 pb-[env(safe-area-inset-bottom)] *:pointer-events-auto sm:right-6 sm:bottom-6"
       >
+        <!-- Neben dem Steckplatz (ein Modul) die Beiträge mehrerer, etwa „Erste Schritte“ (`core.onboarding`). -->
+        <Contributions name="core.shell.floating" />
         <SlotOutlet name="floating" />
       </div>
     {/if}
@@ -689,3 +711,4 @@
      auch auf der Anmeldeseite. -->
 <ConnectionBanner />
 <UpdateNotice />
+<EditionNotice />

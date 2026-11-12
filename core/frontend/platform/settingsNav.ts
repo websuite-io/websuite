@@ -46,7 +46,9 @@ export const SETTINGS_AREAS: SettingsArea[] = [
       {
         id: 'darstellung', labelKey: 'settings.tab.appearance', lineKey: 'settings.sub.appearance.line',
         keywordsKeys: ['settings.tab.appearance.keywords', 'settings.tab.devices.keywords'], sections: ['brightness', 'accent', 'design']
-      }
+      },
+      // Nur mit der Erweiterung `core.onboarding` (Core 1.3.8) - sonst `hidden`.
+      { id: 'onboarding', labelKey: 'settings.sub.onboarding', lineKey: 'settings.sub.onboarding.line', keywordsKeys: ['settings.sub.onboarding.keywords'] }
     ]
   },
   {
@@ -79,7 +81,9 @@ export const SETTINGS_AREAS: SettingsArea[] = [
     subs: [
       { id: 'sicherung', labelKey: 'settings.sub.backup', lineKey: 'settings.sub.backup.line', keywordsKeys: ['settings.tab.data.keywords'] },
       { id: 'import', labelKey: 'settings.sub.import', lineKey: 'settings.sub.import.line', keywordsKeys: ['settings.sub.import.keywords'] },
-      { id: 'papierkorb', labelKey: 'settings.sub.trash', lineKey: 'settings.sub.trash.line', keywordsKeys: ['settings.sub.trash.keywords'] }
+      { id: 'papierkorb', labelKey: 'settings.sub.trash', lineKey: 'settings.sub.trash.line', keywordsKeys: ['settings.sub.trash.keywords'] },
+      // Aufbewahrungsfristen der Module (Core 1.3.8) - nur für Administratoren.
+      { id: 'aufbewahrung', labelKey: 'settings.sub.retention', lineKey: 'settings.sub.retention.line', keywordsKeys: ['settings.sub.retention.keywords'], staffOnly: true }
     ]
   },
   {

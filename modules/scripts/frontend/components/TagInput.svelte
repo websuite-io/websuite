@@ -1,7 +1,7 @@
 <script lang="ts">
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { X } from '@lucide/svelte';
-  import { Input } from '#core/design/ui/input/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
   import { addTag, removeTag, MAX_TAGS, MAX_TAG_LENGTH } from '#modules/scripts/frontend/lib/tags.ts';
 
   interface Props {

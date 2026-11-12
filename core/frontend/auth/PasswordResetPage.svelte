@@ -5,13 +5,13 @@
   import { page } from '$app/state';
   import { csrfToken } from '#core/api/csrf.ts';
   import { apiFetch, failureMessage, readJson } from '#core/api/http.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
-  import { Card, CardContent, CardHeader, CardTitle } from '#core/design/ui/card/index.ts';
-  import { Alert, AlertDescription } from '#core/design/ui/alert/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
+  import { Card, CardContent, CardHeader, CardTitle } from '#design/ui/card/index.ts';
+  import { Alert, AlertDescription } from '#design/ui/alert/index.ts';
   import { CircleAlert } from '@lucide/svelte';
-  import PageShell from '#core/shell/PageShell.svelte';
+  import PageShell from '#design/PageShell.svelte';
   import { t } from '#core/i18n/i18n.svelte.ts';
   void refreshBrand();
 

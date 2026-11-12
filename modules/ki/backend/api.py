@@ -14,6 +14,10 @@ ungestarteter Generator laeuft sein `finally` nicht.
 
 Ein Modell aus dem Rumpf gilt nur, wenn der Dienst es anbietet (`list_models`) - sonst koennte ein
 Konto ein Modell waehlen, das der Admin nicht vorgesehen hat.
+
+Neben den Modellen (KI 1.1): Antwortwege einer Erweiterung (`engines.py`, etwa die Agenten von
+`ki.n8n`). Ihre Kennungen werden **vor** der Verbindung `ki` geprueft (`_engine`) - ein Agent
+braucht keinen KI-Dienst, und ein abgeschalteter faellt nie still auf ein Modell zurueck.
 """
 
 import logging
@@ -31,7 +35,7 @@ from ninja.security import django_auth
 from core.backend.i18n import tr
 from core.backend.registry.rights import has_right, require_right
 
-from . import limits, suggest, tools, ui_stream
+from . import engines, limits, suggest, tools, ui_stream
 from .gateway import GatewayError, list_models, stream_chat, too_slow
 from .models import Conversation, KiSettings, Message, ToolCall
 from .providers import access_for, resolve_for
@@ -81,6 +85,21 @@ def title_from(text: str) -> str:
     """Der Titel aus der ersten Nachricht: eine Zeile, hoechstens 60 Zeichen."""
     line = re.sub(r"\s+", " ", text).strip()
     return line if len(line) <= TITLE_LENGTH else line[: TITLE_LENGTH - 1].rstrip() + "…"
+
+
+def _engine(request, model_id: str):
+    """
+    Der Antwortweg dieser Kennung, geprueft (KI 1.1) - oder `None`: dann ist es ein Modell.
+    Abgeschaltet 409, fuer dieses Konto nicht vorgesehen 403 - beides, ohne den Dienst zu fragen.
+    """
+    engine = engines.find(model_id)
+    if engine is None:
+        return None
+    if not engines.active(engine):
+        raise HttpError(409, tr("Dieser Agent ist abgeschaltet."))
+    if engines.choice_for(engine, request.user, model_id) is None:
+        raise HttpError(403, tr("Diesen Agenten darfst du nicht nutzen."))
+    return engine
 
 
 def _access_or_error(request):
@@ -176,8 +195,8 @@ def _end(user) -> None:
 def status(request):
     """Ob der Chat fuer dieses Konto geht - der Knopf unten rechts erscheint nur dann. Ohne Daten."""
     allowed = has_right(request.user, RIGHT)
-    return {"allowed": allowed, "ready": allowed and access_for(request.user) is not None,
-            "admin": bool(request.user.is_staff)}
+    ready = allowed and (access_for(request.user) is not None or bool(engines.choices_for(request.user)))
+    return {"allowed": allowed, "ready": ready, "admin": bool(request.user.is_staff)}
 
 
 @router.get("/conversations")
@@ -231,14 +250,27 @@ def delete_conversation(request, conversation_id: str):
 
 @router.get("/models")
 def models(request):
-    """Die Modelle des Dienstes (`/v1/models`) und die Vorgabe der Verbindung."""
+    """
+    Die Modelle des Dienstes (`/v1/models`) und die Vorgabe der Verbindung - dazu die Agenten
+    (`agents`, KI 1.1), wenn es fuer dieses Konto welche gibt. Mit Agenten geht es auch ohne
+    KI-Dienst oder wenn er nicht antwortet: dann ist nur die Liste der Modelle leer.
+    """
     require_right(request.user, RIGHT)
-    access = _access_or_error(request)
+    agents = [choice.public() for choice in engines.choices_for(request.user)]
+    extra = {"agents": agents} if agents else {}
+    access = access_for(request.user)
+    if access is None:
+        if not agents:
+            _access_or_error(request)
+        return {"models": [], "default": "", **extra}
     try:
         found = list_models(access)
     except GatewayError as error:
-        raise _gateway_error(error) from error
-    return {"models": found, "default": access.model or (found[0] if found else "")}
+        if not agents:
+            raise _gateway_error(error) from error
+        log.warning("KI: Modelle nicht abrufbar, nur Agenten: %s", error)
+        found = []
+    return {"models": found, "default": access.model or (found[0] if found else ""), **extra}
 
 
 @router.post("/chat")
@@ -255,11 +287,16 @@ def chat(request, body: dict = Body(...)):
     if len(text) > MAX_TEXT:
         raise HttpError(400, tr("Die Nachricht ist zu lang (höchstens {max} Zeichen).", max=MAX_TEXT))
     found = _own(request, body["conversation_id"]) if body.get("conversation_id") else None
-    access = _access_or_error(request)
+    asked = str(body.get("model") or "").strip()[:200]
+    target = asked or (found.model if found else "")
+    engine = _engine(request, target) if target else None
+    access = None if engine else _access_or_error(request)
     _throttle(request.user)
     _daily(request.user)
     _begin(request.user)
     try:
+        if engine is not None:
+            return _answer_engine(request, text, found, engine, target, body)
         return _answer(request, text, found, access, body)
     except BaseException:
         _end(request.user)
@@ -278,6 +315,8 @@ def _offered(request, wanted: str) -> str:
     wanted = wanted.strip()[:200]
     if not wanted:
         return ""
+    if _engine(request, wanted) is not None:
+        return wanted
     access = _access_or_error(request)
     if wanted != access.model and wanted not in _available(access):
         raise HttpError(400, tr("Dieses Modell kennt der KI-Dienst nicht."))
@@ -339,6 +378,18 @@ def _history(conversation: Conversation, box) -> list[dict]:
     if box or any(m.get("role") == "tool" for m in messages):
         messages.insert(0, {"role": "system", "content": tools.system_prompt()})
     return messages
+
+
+def _plain_history(conversation: Conversation, reserved: int) -> list[dict]:
+    """
+    Der Verlauf fuer einen Antwortweg (KI 1.1): nur Fragen und Antworten als Text, in der Grenze
+    von `history_chars` abzueglich der aktuellen Frage (`reserved`). Nie der System-Prompt, nie
+    Aufrufe oder Ergebnisse von Werkzeugen - auch nicht aus der Zeit, als ein Modell antwortete.
+    """
+    rows = list(reversed(conversation.messages.filter(role__in=(Message.USER, Message.ASSISTANT))
+                         .order_by("-created_at")[:HISTORY]))
+    rows = fit(rows, max(0, limits.history_chars() - reserved))
+    return [{"role": row.role, "content": row.content} for row in rows if row.content]
 
 
 def _save(conversation, user, message_id, text: str) -> Message:
@@ -440,6 +491,38 @@ def _answer(request, text: str, found, access, body: dict):
         message_id=answer_id, holder=holder, deadline=deadline), {"pieces": pieces})
 
 
+def _answer_engine(request, text: str, found, engine, choice: str, body: dict):
+    """
+    Wie `_answer`, aber ueber einen Antwortweg (KI 1.1): ohne Werkzeuge der WebSuite, mit dem
+    Verlauf als Text. Antwortet der Dienst nicht, bleibt weder die Frage noch eine neue Unterhaltung.
+    """
+    deadline = limits.deadline()
+    created = found is None
+    conversation = found or Conversation.objects.create(user=request.user, title=title_from(text), model=choice)
+    if not conversation.title:
+        conversation.title = title_from(text)
+    conversation.model = choice
+    conversation.save()
+    tools.expire_pending(conversation)
+    earlier = _plain_history(conversation, len(text))
+    question = Message.objects.create(conversation=conversation, user=request.user, role=Message.USER, content=text)
+    ask = engines.Ask(user=request.user, choice=choice, conversation_id=str(conversation.id), question=text,
+                      history=earlier, deadline=deadline, request_id=str(uuid.uuid4()))
+    try:
+        pieces = engine.stream(ask)
+    except GatewayError as error:
+        question.delete()
+        if created:
+            conversation.delete()
+        raise _gateway_error(error) from error
+
+    answer_id = uuid.uuid4()
+    meta = {"conversation": str(conversation.id), "title": conversation.title, "model": choice}
+    return _stream(request.user, meta, str(answer_id), lambda holder: _rounds(
+        user=request.user, conversation=conversation, access=None, model=choice, box=None, pieces=pieces,
+        message_id=answer_id, holder=holder, deadline=deadline), {"pieces": pieces})
+
+
 def _stream(user, meta: dict, message_id: str | None, body, holder: dict, *, counted: bool = True):
     """
     Der Strom einer Antwort: `start`, was `body(holder)` liefert, `finish`. Dienst zu und Platz des
@@ -502,6 +585,9 @@ def confirm(request, body: dict = Body(...)):
     action = str(body.get("action") or "")
     if action not in ("run", "cancel"):
         raise HttpError(400, tr("Das gibt es nicht."))
+    if action == "run" and engines.find(conversation.model) is not None:
+        # Ein Agent antwortet ohne Werkzeuge der WebSuite - eine alte Bestaetigung laeuft nicht mehr.
+        raise HttpError(409, tr("Diese Bestätigung gilt nicht mehr."))
     try:
         pk = uuid.UUID(str(body.get("call")))
     except ValueError:

@@ -21,6 +21,38 @@ Die Regel, was ans Konto gehört und was aufs Gerät: ans Konto, wenn der Wert �
 dasselbe bedeutet (dunkel, orange); aufs Gerät, wenn er nur hier etwas benennt (die
 Kennung eines Mikrofons).
 
+## Design-Pakete
+
+Seit [Core 1.3.12](../roadmap/v1-3-12/design-pakete.md). Die Gestaltung ist eine Erweiterung des Core: ein
+**Design-Paket** mit `design.json`, `app.css`, den Bausteinen in `ui/` und `Hint`, `InfoHint`, `PillButton`,
+`SelectionPill`, `AppTile`, `PageShell`. Mitgeliefert wird `core/designs/standard/`. Core und Module importieren
+Gestaltung nur über `#design/…` (`#design/ui/button/index.ts`, `#design/PageShell.svelte`). Welches Paket gilt,
+entscheidet beim Bauen `core/tools/design.mjs`.
+
+**Ein eigenes Design** für ein Produkt, ohne den Core zu ändern:
+
+1. In `products/<produkt>/product.json` `"design": "<name>"` eintragen.
+2. `products/<produkt>/designs/<name>/design.json` anlegen: `{ "name": "<name>", "label": "…" }`, auf Wunsch
+   `"extends": "<anderes Design>"` (ohne Angabe `standard`).
+3. Nur liefern, was anders aussehen soll. Alles Fehlende kommt aus dem Design darunter.
+   - **Tokens ändern:** eine kurze `app.css`, die die von `standard` relativ lädt
+     (`@import '../../../../core/designs/standard/app.css';`) und danach Tokens in `:root` und `.dark` setzt.
+   - **Einen Baustein ersetzen:** den ganzen Ordner `ui/<name>/` kopieren und ändern. Ersetzt wird immer ein
+     ganzer Ordner, weil seine Dateien einander relativ laden.
+   - Hilfsdateien unter `_intern/`. In CSS nie `#design/…`.
+
+Was ein Design nicht ändern kann:
+- die Namen der Tokens und die Akzente, denn Einstellungen → Darstellung schreibt sie;
+- `ConfirmDialog`, den Toaster und die Teile zu Lizenz und Edition (Sperre, gesperrtes Modul, Abzeichen,
+  Fußzeile, Einstellungen → Über). Diese zeichnet der Core mit eigenem Markup (`platform/license/protected.ts`).
+
+Ein Design importiert nur aus sich selbst, über `#design/…`, aus npm und aus `utils.ts`, `color.ts`,
+`layoutContext.ts` und `i18n.svelte.ts` des Core. Das prüft `check-layers.mjs`. Den Vertrag prüft
+`core/frontend/design/designContract.test.ts` für jedes Design.
+
+Die alten Pfade (`#core/design/ui/…`, `#core/shell/PageShell.svelte` …) leiten bis Core 1.3.13 noch um, für Module,
+die nicht im Repository liegen.
+
 ## Meldungen
 
 Seit [Core 1.0](../roadmap/v1-0/index.md). Vier Wege, je nach dem, was gemeldet wird:

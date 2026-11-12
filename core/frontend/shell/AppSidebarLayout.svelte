@@ -1,7 +1,7 @@
 <script lang="ts">
   import { setContext, type Snippet } from 'svelte';
   import { mergeProps } from 'bits-ui';
-  import SelectionPill from '#core/design/SelectionPill.svelte';
+  import SelectionPill from '#design/SelectionPill.svelte';
   import { ChevronLeft } from '@lucide/svelte';
   import EdgeSidebar from './EdgeSidebar.svelte';
   import SideList from './SideList.svelte';
@@ -11,7 +11,7 @@
   import { focusSideItem, moveSideItem, sideAnnouncement } from './sideActions.svelte.ts';
   import SideItemMenu from './SideItemMenu.svelte';
   import SideRename from './SideRename.svelte';
-  import { IN_APP_LAYOUT } from './PageShell.svelte';
+  import { IN_APP_LAYOUT } from '#core/design/layoutContext.ts';
 
   /**
    * Der Rahmen einer App mit mehreren Seiten - aufgebaut wie die Einstellungen:
@@ -104,7 +104,7 @@
       </div>
       <!-- Eine Navigation für alle Gruppen, die Gruppen darin benannt (axe: landmark-unique). -->
       <nav aria-label={title} class="space-y-4">
-        {#each groups as group, i (group.label ?? i)}
+        {#each groups as group, i (group.id ?? `${i}:${group.label ?? ''}`)}
           <div class="space-y-1">
             {#if group.label}
               <p class="px-2 pt-2 text-xs font-medium whitespace-nowrap text-muted-foreground {fade}">{group.label}</p>

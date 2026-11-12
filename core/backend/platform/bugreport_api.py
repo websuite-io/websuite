@@ -187,4 +187,5 @@ def screenshot_file(request, report_id: str):
         raise Http404
     response = FileResponse(report.screenshot.open("rb"))
     response["X-Content-Type-Options"] = "nosniff"
+    response["Content-Security-Policy"] = "sandbox"
     return response

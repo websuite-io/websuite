@@ -14,3 +14,8 @@ paths = [
   '''\.test\.ts$''',
   '''\.browser\.mjs$''',
 ]
+
+[[allowlists]]
+description = "CRM-Import: Spaltennamen wie linkedinurl sind keine LinkedIn-Client-ID (geprueft 6.11.2026). Als Regel, nicht als Fingerabdruck: jeder Schnappschuss eines Release ist ein neuer Commit"
+targetRules = ["linkedin-client-id"]
+paths = ['''^modules/crm/backend/importing\.py$''']

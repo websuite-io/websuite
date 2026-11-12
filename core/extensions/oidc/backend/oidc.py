@@ -98,10 +98,17 @@ def discovery(cfg: dict) -> dict:
 
 
 def safe_next(value: str | None) -> str:
-    """Nur ein Pfad dieser App - nie eine fremde Adresse (offene Weiterleitung)."""
-    if value and value.startswith("/") and not value.startswith("//") and "\\" not in value:
-        return value
-    return "/dashboard"
+    """
+    Nur ein Pfad dieser App - nie eine fremde Adresse (offene Weiterleitung). Ohne Steuer- und Leerzeichen: Tab und
+    Zeilenumbruch entfernt der Browser aus einer Adresse, aus `/<Tab>/boese.example` wuerde `//boese.example`.
+    """
+    from django.utils.http import url_has_allowed_host_and_scheme
+
+    if (not value or not value.startswith("/") or value.startswith("//") or "\\" in value
+            or any(ord(c) <= 0x20 or ord(c) == 0x7F for c in value)
+            or not url_has_allowed_host_and_scheme(value, allowed_hosts=set(), require_https=False)):
+        return "/dashboard"
+    return value
 
 
 def _b64url(data: bytes) -> str:
@@ -222,6 +229,11 @@ def oidc_callback(request, code: str = "", state: str = "", error: str = "", err
     from core.backend.platform.portal_brand import host_allows
 
     if not host_allows(request, user):
+        return _fail_for(pending, "konto", tr("Dieses Konto meldet sich hier nicht an."))
+    # Ein Dienstkonto (Core 1.3.8) meldet sich nie im Browser an - auch nicht ueber den Anmeldedienst.
+    from core.backend.platform.models import is_service_account
+
+    if is_service_account(user):
         return _fail_for(pending, "konto", tr("Dieses Konto meldet sich hier nicht an."))
 
     # Anmelden: eine stille Anmeldung beim Anmeldedienst (SSO) ist keine erneute Anmeldung - frisch

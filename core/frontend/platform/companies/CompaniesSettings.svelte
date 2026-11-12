@@ -2,11 +2,11 @@
   import { onMount } from 'svelte';
   import { toast } from 'svelte-sonner';
   import { Pencil, Plus, Trash2 } from '@lucide/svelte';
-  import { Alert, AlertDescription } from '#core/design/ui/alert/index.ts';
-  import { Badge } from '#core/design/ui/badge/index.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
-  import Hint from '#core/design/Hint.svelte';
+  import { Alert, AlertDescription } from '#design/ui/alert/index.ts';
+  import { Badge } from '#design/ui/badge/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
+  import Hint from '#design/Hint.svelte';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { confirmAction } from '#core/shell/confirmDialog.svelte.ts';
   import { companies as companiesState } from '#core/shell/companies.svelte.ts';

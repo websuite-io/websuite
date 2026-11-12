@@ -1,0 +1,11 @@
+# Was der Bau der Doku braucht - eine Positivliste (BuildKit liest `<Containerfile>.dockerignore`).
+*
+!docs
+!core/mkdocs.yml
+!core/core.json
+!core/tools/mkdocs_hooks.py
+!products/websuite/mkdocs.yml
+!products/websuite/product.json
+!products/websuite/docs-site/Caddyfile
+!modules/*/module.json
+!modules/*/extensions/*/extension.json

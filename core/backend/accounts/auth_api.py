@@ -63,6 +63,11 @@ def finish_login(request, user, backend: str = ""):
     from core.backend.accounts import two_factor
     from core.backend.accounts.reauth import mark_fresh
 
+    from core.backend.platform.models import is_service_account
+
+    # Ein Dienstkonto (Core 1.3.8) spricht nur mit API-Schluessel - nie eine Sitzung im Browser.
+    if is_service_account(user):
+        raise HttpError(401, tr("Benutzername oder Passwort stimmt nicht."))
     backend = backend or getattr(user, "backend", "") or "django.contrib.auth.backends.ModelBackend"
     if two_factor.enabled(user):
         two_factor.hold(request, user, backend)
@@ -200,8 +205,11 @@ def config_view(request):
 
     # `portal`: die Seite läuft unter der Portal-Adresse eines Unternehmens - dann meldet sie in zwei
     # Schritten an (E-Mail, dann Passwort oder Code; `portal_login.py`), wie unter `/login?portal`.
+    from core.backend.platform.edition import edition_status
+
+    # Nur die Edition (Community oder Business) - kein Kunde, keine Lizenz, kein Schluessel.
     return {"local": True, "oidc": active_config("oidc"), "password_reset": enabled(), "channel": settings.CHANNEL,
-            "portal": company_for_host(request) is not None}
+            "portal": company_for_host(request) is not None, "edition": edition_status(settings.DATA_DIR)["edition"]}
 
 
 @auth_router.post("/password-reset")
@@ -299,6 +307,16 @@ def reauth_view(request, body: dict = Body(...)):
     if not user.check_password(body.get("password") or ""):
         throttle.failed(request, user.get_username())
         raise HttpError(403, tr("Das Passwort stimmt nicht."))
+    # Mit zweitem Faktor auch hier der Code - sonst reichte einer uebernommenen Sitzung das Passwort fuer Heikles.
+    from core.backend.accounts import two_factor
+
+    if two_factor.enabled(user):
+        code = str(body.get("code") or "").strip()
+        if not code:
+            raise reauth.TwoFactorRequired()
+        if two_factor.check(user, code) is None:
+            throttle.failed(request, user.get_username())
+            raise HttpError(403, tr("Der Code stimmt nicht."))
     throttle.succeeded(request, user.get_username())
     reauth.mark_fresh(request)
     return {"fresh_until": reauth.fresh_until(request)}

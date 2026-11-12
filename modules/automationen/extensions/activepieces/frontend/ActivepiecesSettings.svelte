@@ -2,10 +2,10 @@
   import { onMount } from 'svelte';
   import { toast } from 'svelte-sonner';
   import { ExternalLink, Plug, Wand } from '@lucide/svelte';
-  import InfoHint from '#core/design/InfoHint.svelte';
+  import InfoHint from '#design/InfoHint.svelte';
   import { safeWebUrl } from '#core/design/safeHref.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
   import { loadConnections, type ConnectionKind } from '#core/api/connections.ts';
   import AppAccountDialog from '#core/platform/apps/AppAccountDialog.svelte';
   import AppTemplateInstall from '#core/platform/apps/AppTemplateInstall.svelte';

@@ -1,10 +1,10 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
   import { toast } from 'svelte-sonner';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '#core/design/ui/dialog/index.ts';
-  import InfoHint from '#core/design/InfoHint.svelte';
-  import * as Select from '#core/design/ui/select/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '#design/ui/dialog/index.ts';
+  import InfoHint from '#design/InfoHint.svelte';
+  import * as Select from '#design/ui/select/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { loadShares, saveShares, type ShareEntry, type ShareLevel } from '#core/api/shares.ts';
 

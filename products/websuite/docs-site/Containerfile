@@ -1,0 +1,29 @@
+# syntax=docker/dockerfile:1
+#
+# Die öffentliche Doku als Webseite (8.11.2026): docs.websuite.io (WebSuite, products/websuite/mkdocs.yml) und
+# docs.modulstack.app (der Core, core/mkdocs.yml) aus genau dem Stand einer Community-Version - gebaut mit
+# `npm run release -- community --push` (Image `websuite-io/docs:<version>` und `latest`), auf dem Server per
+# `docker compose pull && docker compose up -d` (compose.yaml daneben). Statische Dateien, ausgeliefert von Caddy
+# ohne Rechte (Benutzer 65534), nur lesend; HTTPS macht der Proxy davor.
+#
+#   docker build -f products/websuite/docs-site/Containerfile -t websuite-docs .
+
+ARG PYTHON_VERSION=3.14
+ARG CADDY_VERSION=2.11
+
+FROM python:${PYTHON_VERSION}-slim AS bau
+WORKDIR /src
+COPY docs/requirements.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir --require-hashes -r /tmp/requirements.txt
+COPY . .
+# --strict wie `npm run docs:build`: ein kaputter Link baut keine Seite.
+RUN mkdocs build --strict -q -f products/websuite/mkdocs.yml -d /site/websuite \
+ && mkdocs build --strict -q -f core/mkdocs.yml -d /site/core \
+ && test -f /site/websuite/index.html && test -f /site/core/index.html
+
+FROM caddy:${CADDY_VERSION}
+COPY products/websuite/docs-site/Caddyfile /etc/caddy/Caddyfile
+COPY --from=bau /site /srv
+USER 65534:65534
+EXPOSE 8080
+CMD ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]

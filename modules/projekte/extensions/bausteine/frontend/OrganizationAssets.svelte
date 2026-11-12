@@ -1,6 +1,6 @@
 <script lang="ts">
   import { page } from '$app/state';
-  import InfoHint from '#core/design/InfoHint.svelte';
+  import InfoHint from '#design/InfoHint.svelte';
   import Contributions from '#core/shell/Contributions.svelte';
   import { t, language } from '#core/i18n/i18n.svelte.ts';
   import { loadOrganization, type OrganizationType } from './api.svelte';

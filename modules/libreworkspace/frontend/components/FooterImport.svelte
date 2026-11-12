@@ -2,8 +2,8 @@
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { toast } from 'svelte-sonner';
   import { onMount } from 'svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Alert, AlertDescription } from '#core/design/ui/alert/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Alert, AlertDescription } from '#design/ui/alert/index.ts';
   import { apiFetch, failureMessage, readJson } from '#core/api/http.ts';
   import { csrfToken } from '#core/api/csrf.ts';
   import { getFooter, type FooterSettings } from '#modules/libreworkspace/frontend/ws/api/client.ts';

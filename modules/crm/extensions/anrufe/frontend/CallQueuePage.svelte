@@ -4,11 +4,11 @@
   import { page } from '$app/state';
   import { goto } from '$app/navigation';
   import { requireUser } from '#core/auth/auth.ts';
-  import PageShell from '#core/shell/PageShell.svelte';
+  import PageShell from '#design/PageShell.svelte';
   import { fromSearchParams } from '#core/design/data-table/dataTable.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
-  import { Textarea } from '#core/design/ui/textarea/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
+  import { Textarea } from '#design/ui/textarea/index.ts';
   import { toast } from 'svelte-sonner';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { ArrowLeft, Check, PhoneOff, RotateCcw, SkipForward, Timer, Undo2 } from '@lucide/svelte';

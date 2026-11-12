@@ -102,6 +102,15 @@ class CrmBackup:
         users = set(User.objects.values_list("pk", flat=True))
         own_scripts = set(Script.objects.filter(user=user).values_list("pk", flat=True)) if Script else set()
         known = {model: set(model.objects.values_list("pk", flat=True)) for _, model, _ in ORDER}
+        # Worauf eine Zeile verweisen darf: nur, was das Konto aendern duerfte - wie `check_reference` in `/api/db`
+        # (getrennte Kartei: keine Organisation eines fremden Unternehmens), dazu was diese Sicherung anlegt.
+        # `known` bleibt fuer „gibt es schon“.
+        from core.backend.database.db_api import base_queryset
+        from core.backend.registry import TABLES
+
+        targets = {model: set(known[model]) for model in known}
+        for model, table in ((Organization, "crm_organizations"), (Contact, "crm_contacts")):
+            targets[model] = set(base_queryset(TABLES[table], user, write=True).values_list("pk", flat=True))
         #: Organisation -> ihr Unternehmen (Eigentuemer), fuer Kontakte und den Stand je Unternehmen.
         owners = {pk: str(company) for pk, company in Organization.objects.values_list("pk", "company_id")}
         states = set(OrganizationState.objects.values_list("organization_id", "company_id"))
@@ -124,7 +133,7 @@ class CrmBackup:
         for name, model, label in ORDER:
             if model is Activity:
                 # Vor der Chronik: ihre alten Verweise auf Leads zeigen dann auf die Organisation.
-                lead_rows = self._leads(data.get("crm_leads") or [], known, person, user)
+                lead_rows = self._leads(data.get("crm_leads") or [], targets, person, user)
             new = []
             for row in data.get(name) or []:
                 pk = as_uuid(row.get("id"))
@@ -139,7 +148,7 @@ class CrmBackup:
                         external_id=row.get("external_id") or "",
                         synced_at=as_time(row.get("synced_at")),
                     )
-                if not self._link(model, row, fields, known, person, own_scripts):
+                if not self._link(model, row, fields, targets, person, own_scripts):
                     skipped += 1
                     continue
                 if model is Organization:
@@ -165,6 +174,7 @@ class CrmBackup:
                         contact_of[pk] = as_uuid(row.get("contact_id"))
                 new.append(model(**fields))
                 known[model].add(pk)
+                targets[model].add(pk)
             model.objects.bulk_create(new)
             written[label] = len(new)
 

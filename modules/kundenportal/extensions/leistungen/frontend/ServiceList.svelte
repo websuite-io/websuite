@@ -17,8 +17,8 @@
 <script lang="ts">
   import RecordNumber from '#core/design/RecordNumber.svelte';
   import { onMount } from 'svelte';
-  import { Badge } from '#core/design/ui/badge/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
+  import { Badge } from '#design/ui/badge/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
   import { language, t } from '#core/i18n/i18n.svelte.ts';
   import { modules } from '#core/shell/registry.svelte.ts';
   import { ChevronRight } from '@lucide/svelte';

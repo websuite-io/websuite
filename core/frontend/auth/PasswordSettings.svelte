@@ -1,8 +1,8 @@
 <script lang="ts">
   import { toast } from 'svelte-sonner';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Field, FieldDescription, FieldError, FieldLabel } from '#core/design/ui/field/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Field, FieldDescription, FieldError, FieldLabel } from '#design/ui/field/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
   import SettingsSection from '#core/platform/SettingsSection.svelte';
   import { changePassword } from '#core/api/account.ts';
   import { currentUser } from '#core/auth/auth.ts';

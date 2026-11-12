@@ -28,6 +28,16 @@ class CrmMailConfig(AppConfig):
         module = "crm.mail"
         register_router("/crm/mail", router, module=module, session_only=True)
         connect_receiver(mail_received, assign.on_received, module=module, dispatch_uid="crm_mail_received")
+        # Onboarding (Core 1.3.8): erledigt, sobald es ein Postfach gibt - dann kommen Mails an die Organisationen.
+        from core.backend.registry import register_onboarding_check
+        from modules.mail.public import Mailbox
+
+        from django.contrib.auth import get_user_model
+
+        # Ein Postfach gilt fuer alle - gibt es eins, ist der Schritt fuer jedes Konto erledigt.
+        register_onboarding_check(
+            "crm.mail.postfach", lambda user: Mailbox.objects.exists(), module=module,
+            who=lambda: get_user_model().objects.values_list("pk", flat=True) if Mailbox.objects.exists() else [])
         register_link_target("crm.organization", label="crm.mail.target.organization", module=module,
                              search=assign.search, describe=assign.describe, allowed=assign.allowed,
                              visible=assign.visible)

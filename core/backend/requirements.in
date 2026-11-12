@@ -1,0 +1,13 @@
+# Was der Server braucht - nur die direkten Pakete. Die festgelegten Fassungen aller Pakete mit Hashes stehen in
+# requirements.txt daneben, erzeugt mit `npm run pip:lock` (pip-compile --generate-hashes); installiert wird mit
+# Hashes (ein geaendertes Paket auf PyPI faellt auf). Nur hier aendern, dann neu erzeugen.
+Django==6.1.2
+django-ninja==1.7.1
+gunicorn==26.2.0
+httpx==0.28.1
+cryptography==50.0.2
+psycopg[binary]==3.3.6
+# Mail (python_dependencies): HTML-Ansicht der Mails bereinigen
+nh3==0.3.7
+# Die Doku baut der Server mit (MkDocs) - eine Aufloesung fuer alles, was in die venv kommt.
+-r ../../docs/requirements.in

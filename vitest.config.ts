@@ -2,6 +2,7 @@ import { defineConfig } from 'vitest/config';
 import { fileURLToPath } from 'node:url';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { brandPlugin } from './core/tools/brand.mjs';
+import { designPlugin } from './core/tools/design.mjs';
 
 /**
  * Deliberately without the SvelteKit plugin: what is tested here are the plain
@@ -13,7 +14,8 @@ export default defineConfig({
   // `virtual:brand` - Name und Logo aus dem Produkt, wie beim Bauen.
   // `svelte()` übersetzt Komponenten und `.svelte.ts`, damit Tests sie mit `svelte/server`
   // zeichnen können (etwa, dass Markdown der KI nie ein Bild lädt).
-  plugins: [brandPlugin(), svelte({ compilerOptions: { runes: true } })],
+  // `#design/…` immer aus `standard`: die Tests des Core prüfen den Core, die Designs prüft `designContract.test.ts`.
+  plugins: [brandPlugin(), designPlugin({ design: 'standard' }), svelte({ compilerOptions: { runes: true } })],
   resolve: {
     alias: {
       // SvelteKit erzeugt dieses Modul beim Bauen; ohne das Plugin muss es

@@ -41,17 +41,18 @@ def test_das_echte_produkt_laesst_sich_laden():
     produkt = load_product("websuite")
     # Das CRM haengt von `scripts` ab und kommt deshalb danach, die Tickets nach dem CRM; die
     # Buchhaltung (`erpnext`) nach Frappe, auf dem sie laeuft.
-    assert [m.name for m in produkt.modules] == ["dashboard", "desktop", "scripts", "crm", "tickets", "projekte", "leistungen", "frappe", "erpnext", "webseiten", "kampagnen", "kundenportal", "libreworkspace", "store", "doku", "automationen", "kpi", "zugaenge", "ki", "demo", "mail"]
+    assert [m.name for m in produkt.modules] == ["dashboard", "desktop", "scripts", "crm", "tickets", "projekte", "leistungen", "frappe", "erpnext", "webseiten", "kampagnen", "kundenportal", "libreworkspace", "store", "doku", "automationen", "kpi", "zugaenge", "ki", "demo", "mail", "learn"]
     assert produkt.apps == [
         "core.extensions.api_keys.backend",
         "core.extensions.mcp.backend",
         "core.extensions.oidc.backend",
+        "core.extensions.onboarding.backend",
         "core.extensions.updates.backend",
         "core.extensions.webhooks.backend",
         "modules.dashboard.backend", "modules.desktop.backend", "modules.scripts.backend", "modules.crm.backend",
         "modules.tickets.backend", "modules.projekte.backend", "modules.leistungen.backend", "modules.frappe.backend", "modules.erpnext.backend", "modules.webseiten.backend", "modules.kampagnen.backend", "modules.kundenportal.backend",
         "modules.libreworkspace.backend", "modules.store.backend", "modules.doku.backend",
-        "modules.automationen.backend", "modules.kpi.backend", "modules.zugaenge.backend", "modules.ki.backend", "modules.demo.backend", "modules.mail.backend",
+        "modules.automationen.backend", "modules.kpi.backend", "modules.zugaenge.backend", "modules.ki.backend", "modules.demo.backend", "modules.mail.backend", "modules.learn.backend",
         # Erweiterungen mit Backend kommen nach den Modulen.
         "modules.dashboard.extensions.calendar.backend",
         "modules.dashboard.extensions.nextcloud.backend",
@@ -97,12 +98,13 @@ def test_das_echte_produkt_laesst_sich_laden():
         "modules.kpi.extensions.insights.backend",
         "modules.zugaenge.extensions.vaultwarden.backend",
         "modules.ki.extensions.libreworkspace.backend",
+        "modules.ki.extensions.n8n.backend",
     ]
-    assert [e.id for e in produkt.extensions] == ["core.api_keys", "core.mcp", "core.oidc", "core.updates", "core.webhooks", "dashboard.beispiele", "dashboard.calendar", "dashboard.links", "dashboard.nextcloud", "dashboard.system", "dashboard.web", "dashboard.zahlen", "dashboard.zitat", "desktop.support", "scripts.coach", "scripts.video", "scripts.whisper", "scripts.word", "crm.anrufe", "crm.frappe_crm", "crm.gespraeche", "crm.handy", "crm.ki", "crm.mail", "crm.nextcloud", "crm.nocodb", "tickets.helpdesk", "tickets.ki", "tickets.mail", "tickets.nextcloud_deck",
+    assert [e.id for e in produkt.extensions] == ["core.api_keys", "core.mcp", "core.oidc", "core.onboarding", "core.updates", "core.webhooks", "dashboard.beispiele", "dashboard.calendar", "dashboard.links", "dashboard.nextcloud", "dashboard.system", "dashboard.web", "dashboard.zahlen", "dashboard.zitat", "desktop.support", "scripts.coach", "scripts.video", "scripts.whisper", "scripts.word", "crm.anrufe", "crm.frappe_crm", "crm.gespraeche", "crm.handy", "crm.ki", "crm.mail", "crm.nextcloud", "crm.nocodb", "tickets.helpdesk", "tickets.ki", "tickets.mail", "tickets.nextcloud_deck",
                                                   "tickets.nocodb", "tickets.zufriedenheit", "projekte.bausteine", "projekte.deck", "projekte.gantt", "projekte.leistungen", "projekte.nocodb", "projekte.tickets",
                                                   "leistungen.nocodb", "kampagnen.umami", "kundenportal.bausteine", "kundenportal.dokumente", "kundenportal.ki", "kundenportal.leistungen", "kundenportal.projekte", "kundenportal.rechnungen", "libreworkspace.cockpit", "libreworkspace.protokoll", "libreworkspace.uptimekuma", "libreworkspace.wazuh", "automationen.activepieces", "automationen.frappe",
                                                   "automationen.n8n", "kpi.insights",
-                                                  "zugaenge.vaultwarden", "ki.libreworkspace"]
+                                                  "zugaenge.vaultwarden", "ki.libreworkspace", "ki.n8n"]
     assert produkt.required == frozenset({"dashboard", "desktop", "store"})
     arten = {m.name: m.kind for m in produkt.modules}
     assert arten["dashboard"] == arten["desktop"] == "system"

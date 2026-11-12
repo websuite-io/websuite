@@ -1,6 +1,6 @@
 <script lang="ts">
   import { formatNumber } from '#core/design/numbers.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { toast } from 'svelte-sonner';
   import { linkTicket, loadOrganizationProjects, loadTicketLink, unlinkTicket, type ProjectChoice } from './links';

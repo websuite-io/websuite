@@ -1,9 +1,9 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { ArrowDown, ArrowUp, Ellipsis, Pencil } from '@lucide/svelte';
-  import * as ContextMenu from '#core/design/ui/context-menu/index.ts';
-  import * as DropdownMenu from '#core/design/ui/dropdown-menu/index.ts';
-  import { buttonVariants } from '#core/design/ui/button/index.ts';
+  import * as ContextMenu from '#design/ui/context-menu/index.ts';
+  import * as DropdownMenu from '#design/ui/dropdown-menu/index.ts';
+  import { buttonVariants } from '#design/ui/button/index.ts';
   import { cn } from '#core/design/utils.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { hasMenu, type SideItem, type SideMenuEntry } from './sideList.ts';

@@ -2,10 +2,10 @@
   import { goto } from '$app/navigation';
   import { onMount } from 'svelte';
   import { requireUser } from '#core/auth/auth.ts';
-  import PageShell from '#core/shell/PageShell.svelte';
-  import InfoHint from '#core/design/InfoHint.svelte';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
-  import * as Table from '#core/design/ui/table/index.ts';
+  import PageShell from '#design/PageShell.svelte';
+  import InfoHint from '#design/InfoHint.svelte';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
+  import * as Table from '#design/ui/table/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { loadOverview } from '../lib/api';
   import { canAnalyze } from '../lib/rights';

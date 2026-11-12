@@ -2,10 +2,10 @@
   import { onMount } from 'svelte';
   import { toast } from 'svelte-sonner';
   import { RotateCcw, Trash2, Upload } from '@lucide/svelte';
-  import Hint from '#core/design/Hint.svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
-  import * as Popover from '#core/design/ui/popover/index.ts';
+  import Hint from '#design/Hint.svelte';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
+  import * as Popover from '#design/ui/popover/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { confirmAction } from '#core/shell/confirmDialog.svelte.ts';
   import { icon } from '#core/shell/icons.ts';

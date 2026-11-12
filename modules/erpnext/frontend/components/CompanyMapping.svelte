@@ -6,12 +6,12 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import * as Dialog from '#core/design/ui/dialog/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
-  import Hint from '#core/design/Hint.svelte';
+  import { Button } from '#design/ui/button/index.ts';
+  import * as Dialog from '#design/ui/dialog/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
+  import Hint from '#design/Hint.svelte';
   import SettingsSection from '#core/platform/SettingsSection.svelte';
   import { companyColor } from '#core/api/companies.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';

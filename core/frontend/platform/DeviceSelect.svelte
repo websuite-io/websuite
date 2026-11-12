@@ -1,8 +1,8 @@
 <script lang="ts">
   import { mediaDevices, type DeviceKind } from '#core/platform/mediaDevices.svelte.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Field, FieldDescription, FieldLabel } from '#core/design/ui/field/index.ts';
-  import * as Select from '#core/design/ui/select/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Field, FieldDescription, FieldLabel } from '#design/ui/field/index.ts';
+  import * as Select from '#design/ui/select/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
 
   interface Props {

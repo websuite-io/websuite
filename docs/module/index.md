@@ -49,7 +49,7 @@ Module liegen im Repository der WebSuite und kommen mit ihrem Update
 | [Newsletter](newsletter/index.md) | Newsletter an Kontakte aus dem CRM: Listen, Double-Opt-In, Kampagnen und Zahlen; verschickt in Listmonk | — | ○ geplant |
 | [Mail](mail/index.md) | Postfächer abholen, Unterhaltungen lesen, Kunden zuordnen, antworten; Mail-Verlauf im CRM (`crm.mail`), Tickets per Mail (`tickets.mail`) | v0.1.0 (Beta) | 🚧 in Arbeit |
 | [VPN](vpn/index.md) | Geräte ins VPN bringen, Zugang über Rechte, Split-DNS; Anbieter NetBird (installiert über Libre Workspace) | — | ○ geplant |
-| [Learn](learn/index.md) | Lerninhalte in Bereichen, Kursen, Kapiteln und Lektionen; Editor aus Blöcken, Lektion mit Fortschritt | — | ○ geplant |
+| [Learn](learn/index.md) | Lerninhalte in Akademien, Kursen, Modulen und Lektionen; Editor aus Blöcken, Lektion mit Fortschritt | v0.1.0 (Beta) | 🚧 im Bau |
 | [Automationen](automationen/index.md) | Fertige Automationen für die Module hinzufügen, ein- und ausschalten; ausgeführt und bearbeitet in n8n oder Activepieces beim Kunden; eigene Regeln als Formular; Frappe als Auslöser und Ziel | v0.5.0 (Beta) | 🚧 in Arbeit |
 | [Software-Dokumentation](software-doku/index.md) | Dokumentation mit AFFiNE und LearningSuite | — | ○ geplant |
 

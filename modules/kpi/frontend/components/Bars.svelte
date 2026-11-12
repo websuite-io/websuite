@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Hint from '#core/design/Hint.svelte';
+  import Hint from '#design/Hint.svelte';
 
   /** Waagerechte Balken mit Beschriftung und Wert - für Trichter, Verteilungen, Ranglisten. */
   let { items, color = 'var(--series-1)' }: { items: { label: string; value: number; text: string; hint?: string }[]; color?: string } = $props();

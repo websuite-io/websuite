@@ -4,9 +4,9 @@
   import { db } from '#core/api/db.ts';
   import { currentUser } from '#core/auth/auth.ts';
   import { confirmAction } from '#core/shell/confirmDialog.svelte.ts';
-  import { Card, CardContent } from '#core/design/ui/card/index.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Badge } from '#core/design/ui/badge/index.ts';
+  import { Card, CardContent } from '#design/ui/card/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Badge } from '#design/ui/badge/index.ts';
   import { Mic, Video, Trash2 } from '@lucide/svelte';
   import type { RecordingKind } from '#modules/scripts/frontend/types.ts';
 

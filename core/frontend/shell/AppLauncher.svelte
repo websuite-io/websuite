@@ -2,10 +2,10 @@
   import { tick } from 'svelte';
   import { goto } from '$app/navigation';
   import { safeWebUrl } from '#core/design/safeHref.ts';
-  import * as Dialog from '#core/design/ui/dialog/index.ts';
-  import * as DropdownMenu from '#core/design/ui/dropdown-menu/index.ts';
+  import * as Dialog from '#design/ui/dialog/index.ts';
+  import * as DropdownMenu from '#design/ui/dropdown-menu/index.ts';
   import LinkAppDialog from '#core/platform/looks/LinkAppDialog.svelte';
-  import * as Popover from '#core/design/ui/popover/index.ts';
+  import * as Popover from '#design/ui/popover/index.ts';
   import { modules } from '#core/shell/registry.svelte.ts';
   import { icon } from '#core/shell/icons.ts';
   import type { ModuleEntry } from '#core/shell/registry.ts';

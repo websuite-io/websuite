@@ -55,7 +55,7 @@ export function summarize(sites: Site[], now = new Date()) {
 }
 
 /** Veränderung in Prozent - seit Core 1.3.2 aus dem Baustein Kennzahl, hier für die alten Aufrufer. */
-export { change } from '#core/design/ui/stat/stat.ts';
+export { change } from '#design/ui/stat/stat.ts';
 
 /** Sekunden als „3 Min. 20 s“ - die Verweildauer je Besuch. */
 export function duration(seconds: number): string {

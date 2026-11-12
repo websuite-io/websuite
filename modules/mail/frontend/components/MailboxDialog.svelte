@@ -1,13 +1,13 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { toast } from 'svelte-sonner';
-  import InfoHint from '#core/design/InfoHint.svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '#core/design/ui/dialog/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
-  import * as Select from '#core/design/ui/select/index.ts';
-  import { Switch } from '#core/design/ui/switch/index.ts';
+  import InfoHint from '#design/InfoHint.svelte';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '#design/ui/dialog/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
+  import * as Select from '#design/ui/select/index.ts';
+  import { Switch } from '#design/ui/switch/index.ts';
   import ConnectionPicker from '#core/platform/connections/ConnectionPicker.svelte';
   import CompanyField from '#core/shell/CompanyField.svelte';
   import { t } from '#core/i18n/i18n.svelte.ts';

@@ -42,6 +42,7 @@ nav:
           - Design und Einstellungen: frontend/design.md
           - Designrichtlinie: frontend/designrichtlinie.md
           - Datentabelle: frontend/datentabelle.md
+          - Blockeditor: frontend/blockeditor.md
           - Marke: frontend/marke.md
           - Sprachen: frontend/sprachen.md
           - Barrierefreiheit: frontend/barrierefreiheit.md
@@ -57,6 +58,7 @@ nav:
           - Portal-Konten: backend/portal-konten.md
           - Fehler melden: backend/fehler-melden.md
           - Datenmodell: backend/datenmodell.md
+          - Medien: backend/medien.md
           - Einstellungen und Sicherung: backend/einstellungen-und-sicherung.md
           - Verlauf und Papierkorb: backend/verlauf-und-papierkorb.md
           - Schnittstellen – API und MCP: backend/schnittstellen.md
@@ -69,6 +71,7 @@ nav:
   - WebSuite:
       - websuite/index.md
       - WebSuite installieren: websuite/installation.md
+      - Editionen: websuite/editionen.md
       - Anmeldung über Libre Workspace: websuite/anmeldung-libre-workspace.md
       - Marke WebSuite: websuite/marke.md
       - Kunden-Portal live schalten: websuite/kundenportal-live.md
@@ -326,8 +329,12 @@ nav:
       - KI:
           - module/ki/index.md
           - So geht’s: module/ki/hilfe.md
+          - Agenten über n8n: module/ki/n8n.md
           - Roadmap:
               - module/ki/roadmap/index.md
+              - v1.1:
+                  - module/ki/roadmap/v1-1/index.md
+                  - Agenten über n8n: module/ki/roadmap/v1-1/n8n.md
               - v1.0: module/ki/roadmap/v1-0/index.md
               - v0.4: module/ki/roadmap/v0-4/index.md
               - v0.3: module/ki/roadmap/v0-3/index.md
@@ -340,10 +347,16 @@ nav:
               - v0.1: module/vpn/roadmap/v0-1/index.md
       - Learn:
           - module/learn/index.md
+          - So geht’s: module/learn/hilfe.md
+          - Wissen: module/learn/wissen.md
           - Roadmap:
               - module/learn/roadmap/index.md
               - Frappe Learning als Vorlage: module/learn/roadmap/frappe-learning.md
-              - v0.1: module/learn/roadmap/v0-1/index.md
+              - v0.3: module/learn/roadmap/v0-3/index.md
+              - v0.2: module/learn/roadmap/v0-2/index.md
+              - v0.1:
+                  - module/learn/roadmap/v0-1/index.md
+                  - Bauplan: module/learn/roadmap/v0-1/bauplan.md
       - Automationen:
           - module/automationen/index.md
           - So geht’s: module/automationen/hilfe.md
@@ -391,16 +404,29 @@ nav:
                   - ERPNext als Rückgrat: module/frappe/roadmap/v0-1/erpnext-rueckgrat.md
   - Roadmap:
       - roadmap/index.md
+      - v1.3.13:
+          - roadmap/v1-3-13/index.md
+          - Wartungslinien: roadmap/v1-3-13/wartung.md
+      - v1.3.12:
+          - roadmap/v1-3-12/index.md
+          - Design-Pakete: roadmap/v1-3-12/design-pakete.md
+      - v1.3.11:
+          - roadmap/v1-3-11/index.md
+          - Volltext als Baustein: roadmap/v1-3-11/volltext.md
+          - Medien im Core: roadmap/v1-3-11/medien.md
       - v1.3.10:
           - roadmap/v1-3-10/index.md
           - Rust im Core: roadmap/v1-3-10/rust.md
       - v1.3.9: roadmap/v1-3-9/index.md
-      - v1.3.8: roadmap/v1-3-8/index.md
+      - v1.3.8:
+          - roadmap/v1-3-8/index.md
+          - Onboarding je Modul: roadmap/v1-3-8/onboarding.md
       - v1.3.7: roadmap/v1-3-7/index.md
       - v1.3.6: roadmap/v1-3-6/index.md
       - v1.3.5: roadmap/v1-3-5/index.md
       - v1.3.4: roadmap/v1-3-4/index.md
       - v1.3.3: roadmap/v1-3-3/index.md
+      - v1.3.2.1: roadmap/v1-3-2-1/index.md
       - v1.3.2:
           - roadmap/v1-3-2/index.md
           - Core und WebSuite trennen: roadmap/v1-3-2/core-und-websuite.md

@@ -19,6 +19,10 @@ export function register(): void {
     contributions: {
       'crm.organization': () => import('./OrganizationMails.svelte')
     },
+    // Erste Schritte im CRM (Core 1.3.8): nur mit dieser Erweiterung, nur für Administratoren.
+    onboarding: [
+      { id: 'crm.mail.postfach', title: 'crm.mail.onboarding.mailbox', hint: 'crm.mail.onboarding.mailbox.hint', href: '/mail/einstellungen', admin: true, order: 35 }
+    ],
     messages: { de, en }
   });
 }

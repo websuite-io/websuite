@@ -1,6 +1,6 @@
 # modulstack.app White Paper
 
-Oct 11, 2026 · @Dustin Ludwig
+Oct 11, 2026 · BIT-TAG e.K.
 
 <div class="grid cards" markdown>
 

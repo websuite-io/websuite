@@ -8,12 +8,12 @@
   import { onMount } from 'svelte';
   import { toast } from 'svelte-sonner';
   import { Share2 } from '@lucide/svelte';
-  import InfoHint from '#core/design/InfoHint.svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Checkbox } from '#core/design/ui/checkbox/index.ts';
-  import * as Dialog from '#core/design/ui/dialog/index.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
-  import { RadioGroup, RadioGroupItem } from '#core/design/ui/radio-group/index.ts';
+  import InfoHint from '#design/InfoHint.svelte';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Checkbox } from '#design/ui/checkbox/index.ts';
+  import * as Dialog from '#design/ui/dialog/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
+  import { RadioGroup, RadioGroupItem } from '#design/ui/radio-group/index.ts';
   import { confirmAction } from '#core/shell/confirmDialog.svelte.ts';
   import { language, t } from '#core/i18n/i18n.svelte.ts';
   import { questionsIn, type Question, type Section } from '#modules/projekte/public/index.ts';

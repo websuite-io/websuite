@@ -1,8 +1,8 @@
 <script lang="ts">
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { X, ChevronUp, ChevronDown, Plus } from '@lucide/svelte';
-  import { Input } from '#core/design/ui/input/index.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
   import {
     addKeyPoint,
     setKeyPoint,

@@ -3,8 +3,8 @@
   import { toast } from 'svelte-sonner';
   import { Sparkles } from '@lucide/svelte';
   import { t } from '#core/i18n/i18n.svelte.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import InfoHint from '#core/design/InfoHint.svelte';
+  import { Button } from '#design/ui/button/index.ts';
+  import InfoHint from '#design/InfoHint.svelte';
   import { Markdown } from '#modules/ki/public/index.ts';
   import type { RunFeedbackProps } from '#modules/scripts/public/index.ts';
   import { askCoach, loadStatus, wasSpoken } from './api';

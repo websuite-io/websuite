@@ -446,3 +446,22 @@ def test_migration_alles_gehoert_dem_ersten_unternehmen():
     assert Contact.objects.filter(company=erste).count() == 50
     assert OrganizationState.objects.count() == 0
     assert Organization.objects.filter(status="lead").count() == 50
+
+
+def test_getrennt_sicherung_haengt_nichts_an_eine_fremde_organisation(welt):
+    """
+    Eine Sicherung prueft ihre Verweise wie `/api/db`: ein Kontakt oder eine Wiedervorlage an einer Organisation, die
+    das Konto nicht aendern darf (getrennte Kartei, fremdes Unternehmen), kommt nicht hinein - auch mit ihrer Kennung.
+    """
+    from .models import FollowUp
+
+    states.set_mode("separate")
+    moto = welt["moto"]
+    datei = {
+        "crm_contacts": [{"id": str(uuid.uuid4()), "organization_id": str(moto.pk), "last_name": "Untergeschoben"}],
+        "crm_followups": [{"id": str(uuid.uuid4()), "organization_id": str(moto.pk), "title": "Anrufen",
+                           "due_at": "2026-11-09T09:00:00+00:00"}],
+    }
+    restore_atomically(welt["anna"], datei, lambda path: None)
+    assert not Contact.objects.filter(organization=moto).exists()
+    assert not FollowUp.objects.filter(organization=moto).exists()

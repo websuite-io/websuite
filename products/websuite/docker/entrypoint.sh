@@ -37,7 +37,7 @@ fi
 # Jede WEBSUITE_-Variable mit Wert gilt auch als MODULSTACK_-Variable desselben Namens, etwa
 # WEBSUITE_SMTP_HOST -> MODULSTACK_SMTP_HOST. Leere Werte zaehlen nicht (sonst ueberdeckte ein
 # leeres Feld aus compose.yaml die Vorgabe des Produkts). Was nur den Container betrifft, bleibt.
-CONTAINER_ONLY=" IMAGE PORT BIND DOMAIN URL WORKERS THREADS TIMEOUT TIMEZONE LANG TRUSTED_PROXIES HTTP_PORT HTTPS_PORT MEMORY CPUS SCHEDULER DB_IMAGE FRAPPE_URL FRAPPE_PUBLIC_URL FRAPPE_DOMAIN FRAPPE_PORT FRAPPE_KEY_FILE "
+CONTAINER_ONLY=" IMAGE PORT BIND DOMAIN URL WORKERS THREADS TIMEOUT TIMEZONE LANG TRUSTED_PROXIES FRAME_ANCESTORS HTTP_PORT HTTPS_PORT MEMORY CPUS SCHEDULER DB_IMAGE FRAPPE_URL FRAPPE_PUBLIC_URL FRAPPE_DOMAIN FRAPPE_PORT FRAPPE_KEY_FILE "
 # Was der Container selbst festlegt, kann die Umgebung nicht umbiegen.
 FIXED=" CONTAINER ENV ROOT DATA_DIR DOCS_DIR STATIC_ROOT PRODUCT RESTART_FILE RESTART_CMD BUILD_CMD BUILD_DIR API_PORT USE_X_ACCEL UPDATE_STATE "
 while IFS='=' read -r name _; do
@@ -48,7 +48,8 @@ while IFS='=' read -r name _; do
 done < <(env | grep -E '^WEBSUITE_[A-Z0-9_]+=' || true)
 
 export MODULSTACK_ENV=prod
-export MODULSTACK_ROOT="$APP" MODULSTACK_DATA_DIR="$DATA" MODULSTACK_PRODUCT=websuite
+# Das Produkt legt das Image fest (`--build-arg PRODUCT=…`, Vorgabe websuite) - nicht die Umgebung (FIXED).
+export MODULSTACK_ROOT="$APP" MODULSTACK_DATA_DIR="$DATA" MODULSTACK_PRODUCT="${MODULSTACK_PRODUCT:-websuite}"
 export MODULSTACK_DOCS_DIR="$APP/build/docs" MODULSTACK_STATIC_ROOT="$APP/build/static"
 export MODULSTACK_LANG="$LANG_UI"
 # Die App weiss so, dass sie im Container laeuft (Texte unter Einstellungen -> Ueber und MCP): der
@@ -76,7 +77,17 @@ case "$PUBLIC_URL" in
   http://*) export MODULSTACK_INSECURE_HTTP=1 WEBSUITE_HSTS=off ;;
   *) fail "$(m "WEBSUITE_URL muss mit https:// oder http:// beginnen." "WEBSUITE_URL must start with https:// or http://.")" ;;
 esac
-export WEBSUITE_TRUSTED_PROXIES="${WEBSUITE_TRUSTED_PROXIES:-private_ranges}"
+export WEBSUITE_TRUSTED_PROXIES="${WEBSUITE_TRUSTED_PROXIES:-127.0.0.0/8 172.16.0.0/12}"
+# Wer die App einrahmen darf: sie selbst und die genannten https-Adressen - jede gegen eine enge Regel, nichts
+# davon wird zu Caddy-Syntax.
+frame="'self'"
+set -f  # `https://*.example.org` ist eine Adresse, kein Muster fuer Dateien
+for origin in ${WEBSUITE_FRAME_ANCESTORS:-}; do
+  if printf '%s' "$origin" | grep -Eq '^https://(\*\.)?[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?(:[0-9]{1,5})?$'; then frame="$frame $origin"
+  else echo "WEBSUITE_FRAME_ANCESTORS: uebergangen (keine https-Adresse): $origin" >&2; fi
+done
+set +f
+export WEBSUITE_FRAME_ANCESTORS="$frame"
 
 # Datenbank: PostgreSQL, wenn ein Name gesetzt ist (compose.yaml setzt websuite-db), sonst SQLite in /data.
 [ -n "${MODULSTACK_DB_NAME:-}" ] && export MODULSTACK_DB_HOST="${MODULSTACK_DB_HOST:-websuite-db}"

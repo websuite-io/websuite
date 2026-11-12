@@ -1,10 +1,10 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { KeyRound, Settings } from '@lucide/svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import InfoHint from '#core/design/InfoHint.svelte';
+  import { Button } from '#design/ui/button/index.ts';
+  import InfoHint from '#design/InfoHint.svelte';
   import { currentUser, requireUser } from '#core/auth/auth.ts';
-  import PageShell from '#core/shell/PageShell.svelte';
+  import PageShell from '#design/PageShell.svelte';
   import Contributions from '#core/shell/Contributions.svelte';
   import { modules } from '#core/shell/registry.svelte.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';

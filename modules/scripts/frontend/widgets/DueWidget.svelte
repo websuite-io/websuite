@@ -9,7 +9,7 @@
   import { db } from '#core/api/db.ts';
   import { currentUser } from '#core/auth/auth.ts';
   import type { WidgetProps } from '#core/shell/widgets.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
   import { loadProgressMap } from '../lib/progressStore';
   import { isDue } from '../lib/review';
   import type { ScriptSection } from '../types';

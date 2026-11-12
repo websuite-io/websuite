@@ -28,6 +28,26 @@ class CrmConfig(AppConfig):
         register_tables(TABLES, module="crm")
         register_backup(CrmBackup(), module="crm")
 
+        # Onboarding (Core 1.3.8): erledigt, sobald das Konto selbst etwas angelegt hat - auch vor dem Onboarding.
+        from core.backend.registry import register_onboarding_check, register_practice
+
+        # Diese Wege schreiben nur in die Datenbank - im Uebungsmodus laufen sie und werden verworfen
+        # (Person mit Firma anlegen, Dubletten pruefen, Stand je Unternehmen); Tabellen gehen ueber `/api/db/`.
+        for path in ("/api/crm/people", "/api/crm/duplicates/", "/api/crm/organizations/"):
+            register_practice(path, module="crm")
+
+        from .models import Contact, FollowUp, Organization
+
+        register_onboarding_check("crm.organisation-anlegen",
+                                  lambda user: Organization.objects.filter(user=user).exists(), module="crm",
+                                  who=lambda: Organization.objects.values_list("user_id", flat=True).distinct())
+        register_onboarding_check("crm.kontakt-anlegen",
+                                  lambda user: Contact.objects.filter(user=user).exists(), module="crm",
+                                  who=lambda: Contact.objects.values_list("user_id", flat=True).distinct())
+        register_onboarding_check("crm.wiedervorlage-anlegen",
+                                  lambda user: FollowUp.objects.filter(user=user).exists(), module="crm",
+                                  who=lambda: FollowUp.objects.values_list("user_id", flat=True).distinct())
+
         # Was eine KI ueber MCP mit dem CRM tun kann (Einstellungen -> Schnittstellen).
         from .mcp_tools import TOOLS
 

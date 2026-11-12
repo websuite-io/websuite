@@ -1,5 +1,6 @@
 /** Die Texte des Moduls KI. */
 export const de = {
+  'ki.retention.conversations': 'Unterhaltungen mit der KI (nach der letzten Nachricht)',
   'ki.module.label': 'KI',
   'ki.demo.data': 'KI: Unterhaltungen',
   'ki.search.conversation': 'Unterhaltung',
@@ -24,6 +25,8 @@ export const de = {
   'ki.input.stop': 'Stopp',
   'ki.models.label': 'Modell',
   'ki.models.failed': 'Modelle nicht geladen',
+  'ki.models.group': 'Modelle',
+  'ki.agents.group': 'Agenten',
   'ki.rename.label': 'Umbenennen',
   'ki.rename.save': 'Speichern',
   'ki.rename.cancel': 'Abbrechen',
@@ -126,6 +129,7 @@ export const de = {
 };
 
 export const en: typeof de = {
+  'ki.retention.conversations': 'Conversations with the AI (after the last message)',
   'ki.module.label': 'AI',
   'ki.demo.data': 'AI: conversations',
   'ki.search.conversation': 'Conversation',
@@ -150,6 +154,8 @@ export const en: typeof de = {
   'ki.input.stop': 'Stop',
   'ki.models.label': 'Model',
   'ki.models.failed': 'Models not loaded',
+  'ki.models.group': 'Models',
+  'ki.agents.group': 'Agents',
   'ki.rename.label': 'Rename',
   'ki.rename.save': 'Save',
   'ki.rename.cancel': 'Cancel',

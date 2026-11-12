@@ -7,13 +7,13 @@
   import { confirmAction } from '#core/shell/confirmDialog.svelte.ts';
   import { goto } from '$app/navigation';
   import type { Script } from '#modules/scripts/frontend/types.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '#core/design/ui/card/index.ts';
-  import { Badge } from '#core/design/ui/badge/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
-  import * as DropdownMenu from '#core/design/ui/dropdown-menu/index.ts';
-  import { ToggleGroup, type ToggleOption } from '#core/design/ui/toggle-group/index.ts';
-  import Hint from '#core/design/Hint.svelte';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '#design/ui/card/index.ts';
+  import { Badge } from '#design/ui/badge/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
+  import * as DropdownMenu from '#design/ui/dropdown-menu/index.ts';
+  import { ToggleGroup, type ToggleOption } from '#design/ui/toggle-group/index.ts';
+  import Hint from '#design/Hint.svelte';
   import ScriptProgressMeter from '#modules/scripts/frontend/components/ScriptProgressMeter.svelte';
   import TemplateDialog from '#modules/scripts/frontend/components/TemplateDialog.svelte';
   import ShareDialog from '#core/platform/sharing/ShareDialog.svelte';
@@ -28,7 +28,7 @@
     Archive, ArchiveRestore, Clock, Copy, FileText, LayoutTemplate, MoreHorizontal, Pencil, Plus,
     Search, Share2, Trash2, Upload, Users
   } from '@lucide/svelte';
-  import PageShell from '#core/shell/PageShell.svelte';
+  import PageShell from '#design/PageShell.svelte';
 
   interface ScriptWithProgress extends Script {
     scores: SectionScores[];
@@ -222,7 +222,7 @@
       <DropdownMenu.Root>
         <DropdownMenu.Trigger>
           {#snippet child({ props })}
-            <Button variant={dueNow > 0 ? 'outline' : 'default'} size="sm" disabled={creating} {...props}>
+            <Button variant={dueNow > 0 ? 'outline' : 'default'} size="sm" disabled={creating} data-onboarding="scripts.neu" {...props}>
               <Plus size={16} />
               {creating ? t('scripts.ui.wirdAngelegt') : t('scripts.ui.neuesSkript')}
             </Button>

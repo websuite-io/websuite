@@ -2,8 +2,8 @@
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
   import { Bell } from '@lucide/svelte';
-  import * as Popover from '#core/design/ui/popover/index.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
+  import * as Popover from '#design/ui/popover/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
   import { t, language } from '#core/i18n/i18n.svelte.ts';
   import { loadNotifications, markRead, type NotificationItem } from '#core/api/notifications.ts';
   import { formatParams } from '#core/design/numbers.ts';

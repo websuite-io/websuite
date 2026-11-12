@@ -69,9 +69,7 @@ Darum: **Begriffe, Aufbau und Funktionsumfang als Vorlage**, eigene Tabellen und
 
 ## Offen
 
-- **Namen der Stufen:** mit dem Bereich als vierter Stufe passt **Bereich → Kurs → Kapitel →
-  Lektion** am besten zu Frappe (Kategorie → Kurs → Kapitel → Lektion) und zu den Wörtern der WebSuite
-  (kein „App“, kein „Modul“). Das Konzept spricht von App → Modul → Sektion → Lektion; die Namen
-  klären sich vor den Tabellen, siehe [Offen](../index.md#offen).
+- ~~Namen der Stufen~~ – entschieden am 11.11.2026: **Akademie → Kurs → Modul → Lektion** (Frappe: Kategorie →
+  Kurs → Kapitel → Lektion); „Modul“ heißt im Code nur `learn_module`, siehe [Gliederung](../index.md#gliederung).
 - **Vollständige Doctype-Liste von Frappe:** noch nicht gelesen (`lms/lms/doctype` im Repository).
   Vor 0.2 nachholen, damit nichts Wichtiges fehlt (Lehrende, Bewertung, Kommentare, Notizen).

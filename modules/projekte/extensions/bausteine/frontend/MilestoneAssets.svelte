@@ -1,8 +1,8 @@
 <script lang="ts">
   import { page } from '$app/state';
   import { CircleCheck, PencilLine } from '@lucide/svelte';
-  import Hint from '#core/design/Hint.svelte';
-  import { buttonVariants } from '#core/design/ui/button/index.ts';
+  import Hint from '#design/Hint.svelte';
+  import { buttonVariants } from '#design/ui/button/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { ensureProject, projectAssets } from './api.svelte';
   import { STATES, assetHref } from './logic';

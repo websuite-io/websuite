@@ -1,16 +1,16 @@
 <script lang="ts">
   import { t } from '#core/i18n/i18n.svelte.ts';
-  import PillButton from '#core/design/PillButton.svelte';
-  import SelectionPill from '#core/design/SelectionPill.svelte';
+  import PillButton from '#design/PillButton.svelte';
+  import SelectionPill from '#design/SelectionPill.svelte';
 	import { AppWindow, Link2 } from '@lucide/svelte';
 	import { untrack } from 'svelte';
 
 	import { ApiError, createCardWithIcon, updateCardWithIcon, type Card } from '#modules/libreworkspace/frontend/ws/api/client.ts';
 	import AppList from '#modules/libreworkspace/frontend/ws/components/admin/AppList.svelte';
 	import CustomAppDialog from '#modules/libreworkspace/frontend/ws/components/app/CustomAppDialog.svelte';
-	import { Alert, AlertDescription } from '#core/design/ui/alert/index.ts';
-	import { Button } from '#core/design/ui/button/index.ts';
-	import { Checkbox } from '#core/design/ui/checkbox/index.ts';
+	import { Alert, AlertDescription } from '#design/ui/alert/index.ts';
+	import { Button } from '#design/ui/button/index.ts';
+	import { Checkbox } from '#design/ui/checkbox/index.ts';
 	import {
 		Dialog,
 		DialogContent,
@@ -18,9 +18,9 @@
 		DialogFooter,
 		DialogHeader,
 		DialogTitle
-	} from '#core/design/ui/dialog/index.ts';
-	import { Input } from '#core/design/ui/input/index.ts';
-	import { Label } from '#core/design/ui/label/index.ts';
+	} from '#design/ui/dialog/index.ts';
+	import { Input } from '#design/ui/input/index.ts';
+	import { Label } from '#design/ui/label/index.ts';
 	import { openApp } from '#modules/libreworkspace/frontend/ws/tasks.svelte.ts';
 
 	interface Props {

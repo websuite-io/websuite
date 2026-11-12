@@ -1,6 +1,6 @@
 <script lang="ts">
   import { AppWindow, ChevronDown, Keyboard, X } from '@lucide/svelte';
-  import * as Popover from '#core/design/ui/popover/index.ts';
+  import * as Popover from '#design/ui/popover/index.ts';
   import { icon } from '#core/shell/icons.ts';
   import { windowManager } from '#core/shell/windowManager.svelte.ts';
   import type { ManagedWindow } from '#core/shell/windows.ts';

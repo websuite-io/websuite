@@ -1,9 +1,9 @@
 <script lang="ts">
-  import * as Sheet from '#core/design/ui/sheet/index.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Badge } from '#core/design/ui/badge/index.ts';
-  import { Switch } from '#core/design/ui/switch/index.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
+  import * as Sheet from '#design/ui/sheet/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Badge } from '#design/ui/badge/index.ts';
+  import { Switch } from '#design/ui/switch/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
   import { BRAND } from '#core/design/brand/brand.ts';
   import { ExternalLink, Lock, ShieldCheck, Sparkles, Trash2 } from '@lucide/svelte';
   import { STORE_KINDS, type SourcedItem } from '#core/shell/store.ts';

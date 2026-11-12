@@ -1,8 +1,8 @@
 <script lang="ts">
   import { Send } from '@lucide/svelte';
   import { apiFetch, readJson } from '#core/api/http.ts';
-  import Hint from '#core/design/Hint.svelte';
-  import { Card, CardContent, CardHeader, CardTitle } from '#core/design/ui/card/index.ts';
+  import Hint from '#design/Hint.svelte';
+  import { Card, CardContent, CardHeader, CardTitle } from '#design/ui/card/index.ts';
   import { language, t } from '#core/i18n/i18n.svelte.ts';
 
   /**

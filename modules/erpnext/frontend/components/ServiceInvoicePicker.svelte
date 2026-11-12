@@ -9,10 +9,10 @@
   1.3.5 Stufe 5); ohne Angabe die des gewählten Unternehmens, unter „Alle“ das Haupt-Unternehmen.
 -->
 <script lang="ts">
-  import { Badge } from '#core/design/ui/badge/index.ts';
-  import { Checkbox } from '#core/design/ui/checkbox/index.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
-  import InfoHint from '#core/design/InfoHint.svelte';
+  import { Badge } from '#design/ui/badge/index.ts';
+  import { Checkbox } from '#design/ui/checkbox/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
+  import InfoHint from '#design/InfoHint.svelte';
   import { currentUser } from '#core/auth/auth.ts';
   import { companies } from '#core/shell/companies.svelte.ts';
   import { t, language } from '#core/i18n/i18n.svelte.ts';

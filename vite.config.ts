@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { sep } from 'node:path';
 import { syncRoutes } from './core/tools/sync-routes.mjs';
 import { brandPlugin } from './core/tools/brand.mjs';
+import { designPlugin } from './core/tools/design.mjs';
 
 /** Die Version eines installierten Pakets - für die Info-Seite in den Einstellungen. */
 function versionOf(pkg: string): string {
@@ -75,6 +76,8 @@ export default defineConfig({
   plugins: [
     moduleRoutes(),
     brandPlugin(),
+    // `#design/…` - die Gestaltung, die das Produkt gewählt hat (`core/tools/design.mjs`, Core 1.3.12).
+    designPlugin(),
     tailwindcss(),
     /**
      * modulstack.app wird als Einzelseiten-Anwendung ausgeliefert.

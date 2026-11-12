@@ -1,10 +1,10 @@
 <!--
   Statt der Seite eines abgeschalteten Moduls. Die Daten sind nicht weg - das
   sagt dieser Hinweis ausdrücklich, weil „Modul aus“ sonst wie „gelöscht“ wirkt.
+  Geschützt: kein Baustein aus `#design/…` (`platform/license/protected.ts`).
 -->
 <script lang="ts">
-  import { Alert, AlertDescription, AlertTitle } from '#core/design/ui/alert/index.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
+  import { action, NOTICE, NOTICE_TEXT, NOTICE_TITLE } from '#core/platform/license/protected.ts';
   import { Lock, PowerOff } from '@lucide/svelte';
   import { t } from '#core/i18n/i18n.svelte.ts';
 
@@ -14,25 +14,23 @@
 
 <div class="mx-auto w-full max-w-xl px-4 py-12">
   {#if forbidden}
-    <Alert variant="warning">
+    <div role="alert" data-slot="module-off" class={NOTICE}>
       <Lock />
-      <AlertTitle>{t('shell.moduleOff.forbidden.title', { name: label })}</AlertTitle>
-      <AlertDescription>{t('shell.moduleOff.forbidden.text')}</AlertDescription>
-    </Alert>
+      <div class={NOTICE_TITLE}>{t('shell.moduleOff.forbidden.title', { name: label })}</div>
+      <div class={NOTICE_TEXT}>{t('shell.moduleOff.forbidden.text')}</div>
+    </div>
     <div class="mt-4 flex flex-wrap gap-2">
-      <Button variant="outline" href="/dashboard">{t('shell.toDashboard')}</Button>
+      <a class={action('outline')} href="/dashboard">{t('shell.toDashboard')}</a>
     </div>
   {:else}
-    <Alert variant="warning">
+    <div role="alert" data-slot="module-off" class={NOTICE}>
       <PowerOff />
-      <AlertTitle>{t('shell.moduleOff.title', { name: label })}</AlertTitle>
-      <AlertDescription>
-        {t('shell.moduleOff.text')}
-      </AlertDescription>
-    </Alert>
+      <div class={NOTICE_TITLE}>{t('shell.moduleOff.title', { name: label })}</div>
+      <div class={NOTICE_TEXT}>{t('shell.moduleOff.text')}</div>
+    </div>
     <div class="mt-4 flex flex-wrap gap-2">
-      <Button href="/settings?tab=module">{t('shell.moduleOff.toModules')}</Button>
-      <Button variant="outline" href="/dashboard">{t('shell.toDashboard')}</Button>
+      <a class={action()} href="/settings?tab=module">{t('shell.moduleOff.toModules')}</a>
+      <a class={action('outline')} href="/dashboard">{t('shell.toDashboard')}</a>
     </div>
   {/if}
 </div>

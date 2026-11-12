@@ -1,11 +1,11 @@
 <script lang="ts">
   import { t } from '#core/i18n/i18n.svelte.ts';
-  import { Field, FieldDescription, FieldLabel } from '#core/design/ui/field/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
-  import { Switch } from '#core/design/ui/switch/index.ts';
+  import { Field, FieldDescription, FieldLabel } from '#design/ui/field/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
+  import { Switch } from '#design/ui/switch/index.ts';
   import RecordingStorage from './RecordingStorage.svelte';
-  import { RadioGroup, RadioGroupItem } from '#core/design/ui/radio-group/index.ts';
-  import * as Select from '#core/design/ui/select/index.ts';
+  import { RadioGroup, RadioGroupItem } from '#design/ui/radio-group/index.ts';
+  import * as Select from '#design/ui/select/index.ts';
   import SettingsSection from '#core/platform/SettingsSection.svelte';
   import type { ModuleSettingsTabProps } from '#core/platform/moduleSettings.ts';
   import { localModels } from '#modules/scripts/frontend/lib/localRecognition.svelte.ts';

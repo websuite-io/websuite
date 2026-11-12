@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Button } from '#core/design/ui/button/index.ts';
+  import { action } from './protected.ts';
   import SettingsSection from '#core/platform/SettingsSection.svelte';
   import { language, t } from '#core/i18n/i18n.svelte.ts';
   import { loadLicense, type LicenseStatus } from '#core/api/license.ts';
@@ -47,11 +47,11 @@
 
     <div class="flex flex-wrap gap-2 border-t pt-4">
       {#each LICENSE_TEXTS as which (which)}
-        <Button variant="outline" size="sm" onclick={() => open(which)}>{t(LICENSE_TEXT_LABELS[which])}</Button>
+        <button type="button" class={action('outline', 'sm')} onclick={() => open(which)}>{t(LICENSE_TEXT_LABELS[which])}</button>
       {/each}
-      <Button variant="outline" size="sm" href={SOURCE_URL} target="_blank" rel="noopener noreferrer">
+      <a class={action('outline', 'sm')} href={SOURCE_URL} target="_blank" rel="noopener noreferrer">
         <ExternalLink size={14} class="mr-1" />{t('license.source.title')}
-      </Button>
+      </a>
     </div>
 
     <div class="space-y-1 text-xs text-muted-foreground">

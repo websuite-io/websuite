@@ -1,11 +1,11 @@
 <script lang="ts">
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { currentUser } from '#core/auth/auth.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Card, CardContent, CardHeader, CardTitle } from '#core/design/ui/card/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
-  import { Badge } from '#core/design/ui/badge/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Card, CardContent, CardHeader, CardTitle } from '#design/ui/card/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
+  import { Badge } from '#design/ui/badge/index.ts';
   import { Upload, X, FileText } from '@lucide/svelte';
   import type { ScriptSnapshot, ScriptVersion } from '#modules/scripts/frontend/types.ts';
   import { acceptedFiles, activeReaders, readScriptFile } from '#modules/scripts/frontend/lib/documentFormats.ts';

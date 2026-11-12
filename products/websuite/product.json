@@ -23,7 +23,8 @@
     "doku",
     "automationen", "kpi", "zugaenge", "ki",
     "demo",
-    "mail"
+    "mail",
+    "learn"
   ],
   "required": [
     "dashboard",
@@ -31,8 +32,9 @@
     "store"
   ],
   "extensions": [],
+  "design": "standard",
   "legal": {
-    "source_url": "https://github.com/websuite-io",
+    "source_url": "https://forgejo.bit-tag.com/websuite-io/websuite",
     "terms": "licenses/ADDITIONAL-TERMS.md",
     "trademarks": "licenses/TRADEMARKS.md",
     "commercial": "licenses/COMMERCIAL-LICENSING.md"

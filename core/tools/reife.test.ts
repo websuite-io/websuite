@@ -31,7 +31,7 @@ function input(overrides: Record<string, unknown> = {}) {
       hilfe: '# So geht’s',
       plan10: '| Punkt | Status |\n|---|---|\n| a | ✅ |\n'
     },
-    moduleTs: "register({ help: { '/x': 'module/x/hilfe/' } })",
+    moduleTs: "register({ help: { '/x': 'module/x/hilfe/' }, onboarding: [{ id: 'x.anlegen', title: 'x.t', href: '/x' }] })",
     i18n: { frontend: 0, server: 0 },
     tests: [
       { path: 'backend/test_api.py', text: 'BASE = "/api/x"\nclient.get(f"{BASE}/items/{item.id}")\nclient.post("/api/x/items")', extension: null },
@@ -76,6 +76,10 @@ describe('Reife-Prüfung', () => {
   it('findet Endpunkte in Tests, auch über Konstanten und f-Strings', () => {
     expect(endpointPattern('/api/x/items/{id}').test('f"/api/x/items/{row.id}"')).toBe(true);
     expect(endpointPattern('/api/x/items/{id}').test('`/api/x/items/${id}`')).toBe(true);
+    // Platzhalter mit Anführungszeichen (gefunden 30.10.2026).
+    expect(endpointPattern('/api/x/items/{id}/copy').test(`f"/api/x/items/{vorlage['id']}/copy"`)).toBe(true);
+    expect(endpointPattern('/api/x/items/{id}/copy').test('`/api/x/items/${row["id"]}/copy`')).toBe(true);
+    expect(endpointPattern('/api/x/items/{id}/copy').test(`f"/api/x/items/{vorlage['id']}/other"`)).toBe(false);
     // `/api/x` ist nicht getestet, nur weil `/api/x/items` es ist.
     expect(endpointPattern('/api/x').test('"/api/x/items"')).toBe(false);
     expect(endpointPattern('/api/x').test('"/api/x?q=1"')).toBe(true);
@@ -95,6 +99,13 @@ describe('Reife-Prüfung', () => {
     expect(result.rows.filter((r) => r.status !== GREEN).map((r) => r.key)).toEqual(['version']);
     expect(result.ready).toBe(true);
     expect(result.score).toEqual({ green: result.rows.length - 1, yellow: 0, red: 0 });
+  });
+
+  it('ohne erste Schritte ist das Onboarding gelb', () => {
+    const result = evaluate(input({ moduleTs: "register({ help: { '/x': 'module/x/hilfe/' } })" }));
+    expect(result.rows.find((r) => r.key === 'onboarding')).toMatchObject({ status: YELLOW });
+    const leer = evaluate(input({ moduleTs: "register({ help: { '/x': 'module/x/hilfe/' }, onboarding: [] })" }));
+    expect(leer.rows.find((r) => r.key === 'onboarding')).toMatchObject({ status: YELLOW });
   });
 
   it('ein System-Modul braucht nur hilfe.md', () => {

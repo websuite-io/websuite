@@ -3,7 +3,7 @@
  * ist eine Badge-Variante, der Name ein Schlüssel für `t()`.
  */
 
-import type { BadgeVariant } from '#core/design/ui/badge/index.ts';
+import type { BadgeVariant } from '#design/ui/badge/index.ts';
 import type { Milestone, Progress, Task, TaskStatus } from '../types';
 
 export const STATUSES = [

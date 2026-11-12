@@ -792,7 +792,7 @@ docker compose cp umzug.json api:/tmp/umzug.json
 docker compose exec api python manage.py loaddata /tmp/umzug.json
 ```
 
-Muss `Installed … object(s)` melden. **Kein `createsuperuser`** — `dustin` kommt mit, samt
+Muss `Installed … object(s)` melden. **Kein `createsuperuser`** — `admin` kommt mit, samt
 Passwort und Superuser-Flagge.
 
 Gegenprobe:

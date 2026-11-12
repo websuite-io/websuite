@@ -4,7 +4,7 @@
  *
  * Prüft maschinell, was die Kriterien für 1.0 (`docs/module/weg-zu-1-0.md`) prüfbar machen:
  * `module.json`, „Aktuelle Version“ der Doku, Seite der Version mit „Neu in dieser Version“,
- * Nutzer-Hilfe, Sprachen, Tests (je Endpunkt), Sicherheitsvertrag, „aus heißt aus“ je Erweiterung,
+ * Nutzer-Hilfe, Onboarding, Sprachen, Tests (je Endpunkt), Sicherheitsvertrag, „aus heißt aus“ je Erweiterung,
  * Sicherung, Demo, Suche, Leistung und die offenen Punkte im Plan für 1.0.
  *
  * Was die Registry weiß (Router, Tabellen, Sicherung, Demo …), liefert
@@ -110,7 +110,9 @@ export function endpointPattern(/** @type {string} */ path) {
   const escaped = path
     .split(/\{[^}]+\}/)
     .map((/** @type {string} */ part) => part.replace(/[.*+?^$()|[\]\\]/g, '\\$&'))
-    .join('[^/"\'`\\s]+');
+    // Ein Platzhalter im Test: ein Ausdruck in `{…}` (f-String) oder `${…}` als Ganzes - auch mit Anführungszeichen
+    // (`f"/api/x/{vorlage['id']}"`) -, sonst ein Stück ohne `/`, Anführungszeichen und Leerraum.
+    .join('(?:\\$?\\{[^}]+\\}|[^/"\'`\\s]+)');
   return new RegExp(`${escaped}(?![\\w-]|/[\\w])`);
 }
 
@@ -226,6 +228,13 @@ export function evaluate(input) {
   // Ein System-Modul (Desktop) hat keine eigenen Seiten, denen `help` eine Stelle zuordnen könnte.
   else if (m.kind === 'system' && hasPage) add('help', 'Nutzer-Hilfe', GREEN, 'hilfe.md (System-Modul ohne eigene Seiten)');
   else add('help', 'Nutzer-Hilfe', YELLOW, [!hasHelp && '`help` in register() fehlt', !hasPage && 'hilfe.md fehlt'].filter(Boolean).join(', '));
+
+  // Onboarding (Core 1.3.8, docs/roadmap/v1-3-8/onboarding.md): mindestens ein erster Schritt in register().
+  const steps = (input.moduleTs ?? '').match(/\bid:\s*'[a-z0-9_-]+\.[a-z0-9_.-]+'[^}]*\bhref:/g)?.length ?? 0;
+  const hasOnboarding = /\bonboarding\s*:\s*\[/.test(input.moduleTs ?? '') && steps > 0;
+  if (!input.hasFrontend || m.kind === 'system') add('onboarding', 'Onboarding', GREEN, 'ohne eigene Seiten');
+  else add('onboarding', 'Onboarding', hasOnboarding ? GREEN : YELLOW,
+    hasOnboarding ? `${steps} erste Schritte` : 'keine ersten Schritte (`onboarding` in register())');
 
   // Sprachen
   const lang = input.i18n ?? {};
@@ -394,6 +403,7 @@ function docFolders() {
 }
 
 export function moduleNames() {
+  if (!existsSync(join(ROOT, 'modules'))) return [];
   return readdirSync(join(ROOT, 'modules'))
     .filter((n) => existsSync(join(ROOT, 'modules', n, 'module.json')))
     .sort();

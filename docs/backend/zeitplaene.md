@@ -63,3 +63,24 @@ Unter **Einstellungen → Module** stehen die Aufgaben unter ihrem Modul, wie di
 Name, wie oft, der letzte Lauf als Punkt (grün, rot, grau; Zeit, Ergebnis oder Fehler im
 Tooltip) und ein Knopf „Jetzt ausführen“. Sehen und starten nur Administratoren; gestartet wird
 in einem eigenen Prozess (`run_schedules --only`), die Seite fragt nach, bis der Lauf fertig ist.
+
+## Dienste mit langer Laufzeit (Core 1.3.8)
+
+Was eine Verbindung halten muss (IMAP `IDLE` in Mail, später Websockets), ist kein Zeitplan, sondern ein
+**Dienst**:
+
+```python
+from core.backend.registry import register_service
+
+def idle(stop):              # stop: threading.Event
+    while not stop.is_set():
+        ...                  # arbeiten; warten mit stop.wait(sekunden), nie mit sleep
+register_service("mail.idle", idle, label="mail.idle.service", module="mail")
+```
+
+Betreut wird er vom selben Prozess wie die Zeitpläne (`run_schedules --loop`; systemd `modulstack-schedules`,
+im Container `websuite-scheduler`) in einem eigenen Faden (`platform/services.py`): er läuft, solange sein Modul
+an ist, hält an, wenn es aus ist, und startet nach einem Absturz neu – nach 5 s, dann länger, höchstens alle
+5 Minuten. Beim Beenden (SIGTERM) bekommt jeder Dienst `stop` und hat 10 s. Der Stand steht in
+`DATA_DIR/services.json` (läuft, wartet, Neustarts, letzter Fehler nur als Art, ohne Einzelheiten).
+

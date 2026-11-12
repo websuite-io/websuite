@@ -14,9 +14,10 @@
   import DataCatalogButton from '#core/platform/DataCatalogButton.svelte';
   import { onMount } from 'svelte';
   import { toast } from 'svelte-sonner';
-  import { Badge } from '#core/design/ui/badge/index.ts';
-  import { Switch } from '#core/design/ui/switch/index.ts';
-  import InfoHint from '#core/design/InfoHint.svelte';
+  import { Badge } from '#design/ui/badge/index.ts';
+  import { Switch } from '#design/ui/switch/index.ts';
+  import InfoHint from '#design/InfoHint.svelte';
+  import Hint from '#design/Hint.svelte';
   import SettingsSection from '#core/platform/SettingsSection.svelte';
   import {
     enabledIds,
@@ -86,7 +87,11 @@
           {#if ext.missing?.length}
             <span class="text-xs text-muted-foreground">{t('modules.extensions.needs', { names: ext.missing.join(', ') })}</span>
           {/if}
-          {#if ext.stage === 'beta'}<Badge variant="secondary">{t('shell.channel.beta')}</Badge>{/if}
+          {#if ext.preview}
+            <Hint text={t('modules.extensions.preview.hint')}>
+              <Badge variant="outline" class="border-primary/50 text-primary">{t('modules.extensions.preview')}</Badge>
+            </Hint>
+          {:else if ext.stage === 'beta'}<Badge variant="secondary">{t('shell.channel.beta')}</Badge>{/if}
           {#if module !== 'core'}<DataCatalogButton id={ext.id ?? `${module}.${ext.name}`} {label} />{/if}
           <Badge variant="outline" class="font-mono text-[0.7rem]">{ext.version}</Badge>
           {#key `${ext.enabled}-${attempt}`}

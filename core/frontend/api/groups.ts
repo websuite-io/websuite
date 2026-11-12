@@ -34,6 +34,19 @@ export interface AccountInfo {
   oidc: boolean;
   /** Rechte direkt an diesem Konto - dazu kommen die seiner Gruppen. */
   rights: string[];
+  /** Dienstkonto (Core 1.3.8): wofür es da ist - sonst `null`. Nur mit API-Schlüssel, nie im Browser. */
+  service?: string | null;
+}
+
+/** Ein Schlüssel eines Dienstkontos - das Geheimnis steht nur einmal in der Antwort beim Anlegen. */
+export interface ServiceKey {
+  id: string;
+  name: string;
+  scope: 'read' | 'write';
+  prefix: string;
+  created_at: string;
+  last_used_at: string | null;
+  secret?: string;
 }
 
 export interface GroupsOverview {
@@ -64,3 +77,23 @@ export const setGroupRights = async (name: string, rights: string[]) =>
   overview(await apiFetch(`/api/groups/${encodeURIComponent(name)}/rights`, json('PUT', { rights })));
 export const setAccountRights = async (id: string, rights: string[]) =>
   overview(await apiFetch(`/api/groups/accounts/${encodeURIComponent(id)}/rights`, json('PUT', { rights })));
+
+export const createServiceAccount = async (label: string) =>
+  overview(await apiFetch('/api/groups/service-accounts', json('POST', { label })));
+export const removeServiceAccount = async (id: string) =>
+  overview(await apiFetch(`/api/groups/service-accounts/${encodeURIComponent(id)}`, json('DELETE')));
+
+async function parsed<T>(response: Response): Promise<T> {
+  const body = await readJson<T>(response);
+  if (!response.ok || !body) throw new Error(failureMessage(response, body));
+  return body;
+}
+
+export const loadServiceKeys = async (id: string) =>
+  parsed<ServiceKey[]>(await apiFetch(`/api/groups/service-accounts/${encodeURIComponent(id)}/keys`));
+export const createServiceKey = async (id: string, name: string, scope: 'read' | 'write') =>
+  parsed<ServiceKey>(await apiFetch(`/api/groups/service-accounts/${encodeURIComponent(id)}/keys`, json('POST', { name, scope })));
+export const revokeServiceKey = async (id: string, keyId: string) =>
+  parsed<{ revoked: boolean }>(
+    await apiFetch(`/api/groups/service-accounts/${encodeURIComponent(id)}/keys/${encodeURIComponent(keyId)}`, json('DELETE'))
+  );

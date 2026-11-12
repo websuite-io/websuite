@@ -12,9 +12,9 @@
   import { chainState, chainText, SECURE_SCORE, type ChainState } from '#modules/scripts/frontend/lib/chain.ts';
   import { loadProgressMap } from '#modules/scripts/frontend/lib/progressStore.ts';
   import type { ScriptBranch } from '#modules/scripts/frontend/types.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Card, CardContent, CardHeader, CardTitle } from '#core/design/ui/card/index.ts';
-  import { Textarea } from '#core/design/ui/textarea/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Card, CardContent, CardHeader, CardTitle } from '#design/ui/card/index.ts';
+  import { Textarea } from '#design/ui/textarea/index.ts';
   import { Trophy, Pencil, FileCheck, CheckCircle, XCircle, Award, Sparkles } from '@lucide/svelte';
   import { useSpeechRecognition } from '#modules/scripts/frontend/lib/speechRecognition.svelte.ts';
   import { useLocalRecognition, hasLocalRecognition } from '#modules/scripts/frontend/lib/localRecognition.svelte.ts';

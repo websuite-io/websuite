@@ -3,11 +3,11 @@
   import { get } from 'svelte/store';
   import { toast } from 'svelte-sonner';
   import { currentUser, requireUser } from '#core/auth/auth.ts';
-  import PageShell from '#core/shell/PageShell.svelte';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
-  import { ToggleGroup } from '#core/design/ui/toggle-group/index.ts';
+  import PageShell from '#design/PageShell.svelte';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
+  import { ToggleGroup } from '#design/ui/toggle-group/index.ts';
   import { CheckCheck, User, Users } from '@lucide/svelte';
-  import InfoHint from '#core/design/InfoHint.svelte';
+  import InfoHint from '#design/InfoHint.svelte';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import FollowUpItem from '../components/FollowUpItem.svelte';
   import FollowUpSheet from '../components/FollowUpSheet.svelte';

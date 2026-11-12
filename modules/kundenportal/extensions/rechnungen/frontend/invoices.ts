@@ -5,7 +5,7 @@
 
 import { csrfToken } from '#core/api/csrf.ts';
 import { apiFetch, failureMessage, readJson } from '#core/api/http.ts';
-import type { BadgeVariant } from '#core/design/ui/badge/index.ts';
+import type { BadgeVariant } from '#design/ui/badge/index.ts';
 
 /** Eine gebuchte Rechnung, wie ein Kunde sie sieht (`modules/erpnext/public/`). */
 export interface PortalInvoice {

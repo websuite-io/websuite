@@ -184,3 +184,37 @@ def test_stream_schliesst_auch_ungelesen(db, monkeypatch):
     assert not response.is_closed
     chunks.close()
     assert response.is_closed
+
+
+def test_metadaten_der_cloud_nie_auch_ohne_public_only(monkeypatch):
+    """
+    Auch wo das eigene Netz erlaubt ist (Webhooks, Automationen, KI-Verbindung eines Admins): nie Link-Local und die
+    Metadaten-Dienste der Cloud (169.254.169.254, 100.100.100.200, fd00:ec2::254) - dort liegen Zugangsdaten des Servers.
+    Das eigene Netz und localhost bleiben erreichbar (Ollama auf 127.0.0.1).
+    """
+    import socket
+
+    import pytest
+
+    from core.backend.outbound import client as outbound
+    from core.backend.outbound import OutboundError, check_never
+
+    adressen = {"metadaten.example": "169.254.169.254", "alibaba.example": "100.100.100.200",
+                "aws6.example": "fd00:ec2::254", "linklocal.example": "169.254.10.1", "fe80.example": "fe80::1",
+                "intern.example": "192.168.1.5", "lokal.example": "127.0.0.1"}
+    monkeypatch.setattr(socket, "getaddrinfo", lambda host, *a, **k: [
+        (socket.AF_INET6 if ":" in adressen[host] else socket.AF_INET, 1, 6, "", (adressen[host], 80))])
+    monkeypatch.setattr(outbound, "_transport", None)
+    monkeypatch.setenv("MODULSTACK_OUTBOUND_ALLOW_PRIVATE", "1")
+    for host in ("metadaten.example", "alibaba.example", "aws6.example", "linklocal.example", "fe80.example"):
+        with pytest.raises(OutboundError, match="Metadaten|Link-Local"):
+            check_never(f"http://{host}/latest/meta-data/")
+        with pytest.raises(OutboundError):
+            outbound.request("GET", f"http://{host}/latest/meta-data/", purpose="test", retry=False)
+    # Auch als Adresse geschrieben - ohne DNS.
+    for literal in ("http://169.254.169.254/", "http://[fd00:ec2::254]/", "http://[::ffff:169.254.169.254]/"):
+        with pytest.raises(OutboundError, match="Metadaten"):
+            check_never(literal)
+    assert check_never("http://93.184.216.34/") is None
+    assert check_never("http://intern.example/") == "192.168.1.5"
+    assert check_never("http://lokal.example:11434/") == "127.0.0.1"

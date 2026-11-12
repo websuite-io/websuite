@@ -4,7 +4,7 @@
  * Schlüssel für `t()`, die Farbe des Status eine Badge-Variante.
  */
 
-import type { BadgeVariant } from '#core/design/ui/badge/index.ts';
+import type { BadgeVariant } from '#design/ui/badge/index.ts';
 
 export const BILLINGS = [
   { value: 'one_time', labelKey: 'leistungen.billing.one_time' },

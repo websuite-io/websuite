@@ -63,3 +63,7 @@ core/native/fuzz/artifacts/
 /Caddyfile.beta
 docs/websuite/beta.md
 docs/roadmap/v1-3/aufgaben.md
+
+# Lokale Werkzeuge (MCP-Verbindungen, Code-Abbilder) - nie ins Repository
+.mcp.json
+*.cc.json.gz

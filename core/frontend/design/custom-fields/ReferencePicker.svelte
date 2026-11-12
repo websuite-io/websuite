@@ -1,7 +1,7 @@
 <script lang="ts">
   import { ChevronsUpDown, X } from '@lucide/svelte';
-  import * as Popover from '#core/design/ui/popover/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
+  import * as Popover from '#design/ui/popover/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { knownLabel, resolveLabels, searchRecords } from './references';
 

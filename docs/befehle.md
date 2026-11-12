@@ -8,8 +8,9 @@ verlinkten Seiten; hier nur, was man kopiert.
 ```bash
 npm install
 python3 -m venv .venv
-.venv/bin/pip install -r core/backend/requirements.txt   # Backend
-.venv/bin/pip install -r docs/requirements.txt           # Doku, in dieselbe venv
+.venv/bin/pip install -r core/backend/requirements.txt       # Backend und Doku (mit Hashes)
+.venv/bin/pip install -r core/backend/requirements-dev.txt   # pytest, pip-tools - nur zum Entwickeln
+npm run pip:lock   # nach einer Aenderung an requirements.in: Fassungen und Hashes neu erzeugen
 ```
 
 ## Starten

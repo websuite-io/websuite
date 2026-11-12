@@ -3,11 +3,11 @@
   import { onMount } from 'svelte';
   import { Bot, Inbox, Paperclip, Search, Send } from '@lucide/svelte';
   import { requireUser } from '#core/auth/auth.ts';
-  import Hint from '#core/design/Hint.svelte';
-  import { Input } from '#core/design/ui/input/index.ts';
-  import { Skeleton } from '#core/design/ui/skeleton/index.ts';
+  import Hint from '#design/Hint.svelte';
+  import { Input } from '#design/ui/input/index.ts';
+  import { Skeleton } from '#design/ui/skeleton/index.ts';
   import Contributions from '#core/shell/Contributions.svelte';
-  import PageShell from '#core/shell/PageShell.svelte';
+  import PageShell from '#design/PageShell.svelte';
   import { language, t } from '#core/i18n/i18n.svelte.ts';
   import { loadThreads, type MailMessage } from '../api';
   import { mailboxes } from '../lib/mailboxes.svelte';

@@ -3,10 +3,10 @@
   import { csrfToken } from '#core/api/csrf.ts';
   import { apiFetch, failureMessage, readJson } from '#core/api/http.ts';
   import { currentUser } from '#core/auth/auth.ts';
-  import { Button } from '#core/design/ui/button/index.ts';
-  import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '#core/design/ui/dialog/index.ts';
-  import { Input } from '#core/design/ui/input/index.ts';
-  import { Label } from '#core/design/ui/label/index.ts';
+  import { Button } from '#design/ui/button/index.ts';
+  import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '#design/ui/dialog/index.ts';
+  import { Input } from '#design/ui/input/index.ts';
+  import { Label } from '#design/ui/label/index.ts';
   import { t } from '#core/i18n/i18n.svelte.ts';
   import { onDestroy } from 'svelte';
   import { REAUTH_CHANNEL, acceptReauthMessage, reauthErrorKey } from './reauthPopup';
@@ -27,6 +27,9 @@
   let { onDone, onCancel }: Props = $props();
 
   let password = $state('');
+  /** Mit zweitem Faktor auch der Code aus der App (oder ein Wiederherstellungscode). */
+  let code = $state('');
+  const withCode = $derived($currentUser?.two_factor?.enabled === true);
   let busy = $state(false);
   let error = $state('');
   const viaOidc = $derived($currentUser?.reauth === 'oidc');
@@ -41,13 +44,14 @@
       const response = await apiFetch('/api/auth/reauth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken() },
-        body: JSON.stringify({ password })
+        body: JSON.stringify(withCode ? { password, code } : { password })
       });
       if (!response.ok) {
         error = failureMessage(response, await readJson(response));
         return;
       }
       password = '';
+      code = '';
       onDone();
     } finally {
       busy = false;
@@ -126,11 +130,18 @@
           <Label for="reauth-password">{t('auth.login.password')}</Label>
           <!-- svelte-ignore a11y_autofocus -->
           <Input id="reauth-password" type="password" autocomplete="current-password" bind:value={password} autofocus />
-          {#if error}<p class="text-xs text-destructive">{error}</p>{/if}
+          {#if error && !withCode}<p class="text-xs text-destructive">{error}</p>{/if}
         </div>
+        {#if withCode}
+          <div class="space-y-1.5">
+            <Label for="reauth-code">{t('auth.twoFactor.codeToConfirm')}</Label>
+            <Input id="reauth-code" autocomplete="one-time-code" inputmode="text" bind:value={code} />
+            {#if error}<p class="text-xs text-destructive">{error}</p>{/if}
+          </div>
+        {/if}
         <DialogFooter>
           <Button type="button" variant="ghost" onclick={onCancel}>{t('common.cancel')}</Button>
-          <Button type="submit" disabled={busy || !password}>{t('auth.reauth.confirm')}</Button>
+          <Button type="submit" disabled={busy || !password || (withCode && !code.trim())}>{t('auth.reauth.confirm')}</Button>
         </DialogFooter>
       </form>
     {/if}
